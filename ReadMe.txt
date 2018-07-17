@@ -15,6 +15,11 @@
     •	removes certain folders/files that not necessary for SiC folder.
     •	It need no argument, execute it directly.
 
+4.  fetch_log_ex.bat
+    •   extended from "fetch_log.bat", it only needs 1 argument that is the branch name.
+    •   it will fetch the log from "origin/master" to "branch name". (origin/master..[branch name])
+    •   For example: fetch_log_ex.bat origin/staging
+    
 The above tools, all needs to execute under the CNL/ICL git folder directly and use Command Line instead of GitBash.
 
 For example: (fetch_log.bat)
