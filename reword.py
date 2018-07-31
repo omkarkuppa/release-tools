@@ -35,6 +35,12 @@ for line in loglines:
 		continue
 	if "This reverts commit" in line:
 		continue
+	if "Attestation-link:" in line:
+		continue
+    if "Tracker-link:" in line:
+        continue
+    if "https://hsdes.intel.com/" in line:
+        continue
 	if not line.split():
 		continue
 	logtext.append(line.strip(' '))
