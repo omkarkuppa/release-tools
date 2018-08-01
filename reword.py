@@ -39,7 +39,7 @@ for line in loglines:
 		continue
 	if "Tracker-link:" in line:
 		continue
-	if "https://hsdes.intel.com/" in line:
+	if "https://" in line:
 		continue
 	if not line.split():
 		continue
