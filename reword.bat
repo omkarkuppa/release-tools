@@ -6,6 +6,8 @@
 
 @setlocal EnableDelayedExpansion
 
+@set Path=C:\Python27;%Path%
+
 @set "reword_py=%~dp0"
 @set "reword_py=%reword_py:\=\\\%"
 
