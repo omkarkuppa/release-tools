@@ -23,8 +23,6 @@ for line in loglines:
 		continue
 	if "Original commit date:" in line:
 		continue
-	if "Change-Id:" in line:
-		continue
 	if "HSD:" in line:
 		continue
 	if "Hsd-es-id:" in line:
