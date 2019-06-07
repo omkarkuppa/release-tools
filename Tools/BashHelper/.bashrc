@@ -1,0 +1,1322 @@
+#
+#rev 0.9.1.3 Bash Helper
+#
+
+#
+# Changes in revision
+#
+
+#
+# Todo
+# -	Make all aliases and functions work in Mac
+# - add Nuke function to generate nuke payload and send to a repo
+# - 100% functional equivalence in mac
+# - have gitexport function record last exported tags history in text file for following week
+# - make getmrc getsic getversion work in current working directory, not just apple and iafw repos
+# - make all useful functions work on CML
+# - add clone bios release tools repo
+#
+
+#
+# rev 0.9.1.3
+#
+# added abstractions for all helper tools to handle spreadsheets, markdown, gitlog, text editing, diffing
+# lots of cleanup
+# made getmrc, getsic, getversion work in apple and iafw repos
+#
+
+#
+#rev 0.9.1.2
+#
+# fixed scrub to take parameters scrub() rebases changes between master and staging, scrub 1 2 rebases between ref 1 and ref 2
+# fixed version to open BiosId.evn rather than open folder containing it and changed to getversion
+# added shortcut to open gitexport.py in notepad gepy
+# added shortlog() git log $1..$2 > gitlog="$base/logs" then open in text editor
+# added getsic() function input first letter of program getsic c,t,i,cm
+# added mrc() function for mrc c,t,i opens mrcversion.h and changed to getmrc
+# removed mrcc, mrci, mrct
+# added lastrelease c,t,i to open last release notes for program
+# added apple github urls aliases ghtgl ghicl ghcnl ghaml
+# added base64 convert convertb64()
+# added apply patch to apply patch from $base/patches dir on current repo
+# added open HSD-ES cheat sheet for filing RCRs
+#
+
+#rev 0.9.1.1
+#
+# Added scrub function Usage: scrub() calls rb $(revlist master staging) to scrub commit messages for last export
+#
+
+#rev 0.9.1.0
+#
+# added newsh and newsh k to MAC
+#
+
+#rev 0.9.1.0
+#
+# added release function Usage: CB program(c,t,i) version_number1 version_number2
+#
+
+#rev 0.9.0.5
+#
+# fixed CB function Usage: CB program(c,t,i) version_number1 version_number2
+#
+
+#rev 0.9.0.4
+#
+# Added tag function Usage: tag version_number hash -> git tag BIOS_Version_version_number hash
+#
+
+#
+# Initial Setup Considerations
+#
+
+# Proxy to get outside intel
+export https_proxy=http://proxy-us.intel.com:911
+
+#
+# Mac or GitBash for Windows
+#
+export OS_TYPE="WIN"
+export my_idsid=""
+export passw="" #restricted content always remove
+export gitlog_networkshare=""
+export networkshare=""
+
+#
+# Tool selections
+#
+if [ "$OS_TYPE" == MAC ]
+then
+
+    alias difftool="compare2" #use meld if no araxis license 
+    export texttool="TextEdit"
+    export gitvisualtool="SourceTree"
+    export markdowntool="MacDown"
+    alias browser="chrome"
+    alias spreadsheettool="open"
+
+else
+
+    alias difftool="compare"
+    alias texttool="Notepad++.exe"
+    alias gitvisualtool="TortoiseGitProc"
+    alias markdowntool="start"
+    alias browser="chrome"
+    alias spreadsheettool="start"
+
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# Re-used items
+#
+export bv="BIOS_Version_"
+
+#
+# Add main git source directory here along with any other non-standard locations
+#
+#    base
+#     |-CB_Check
+#     |-Ext_Check
+#     |-GitLogReleases
+#     |-client_sil_code-ccg-bios-release-tool
+#     |-logs
+#     |-patches
+#     |-crtools
+
+if [ "$OS_TYPE" == MAC ]
+then
+
+    source ~/.git-bash-for-mac.sh #setup bash or git on mac   #setup git bash env for mac shell
+
+    export base="/Users/$my_idsid/git-source"
+    export basew="/Users/$my_idsid/git-source"
+    export myutils="/Users/$my_idsid/MyUtils"
+    export gitlog="$base/logs"
+    export relnotesbase="/Volumes/Git_Release_Notes"
+    export gitlogcsv="/Volumes/git-source/GitLogReleases"
+    export CB_Targ="/Volumes/git-source/CB_Check/"
+    export crtools="/Users/$my_idsid/git-source/iafw-cr-tools"
+
+    # Add path location for Util override
+    export PATH=$myutils:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+else
+    export base="/c/git-source"
+    export basew="C:\git-source"
+    export gitlog="$base/logs"
+    export relnotesbase="/c/Users/$my_idsid/Documents/Enabling/Git_Release_Notes"
+    export gitlogcsv="$gitlog_networkshare/git-source/GitLogReleases"
+    export Merge_Base="/c/Program Files (x86)/Araxis/Araxis Merge/"
+    export CB_Targ="$base/CB_Check/"
+    export crtools="/c/git-source/crtools/iafw-cr-tools"
+
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# Add re-used paths here for easy maintainence
+#
+    #Apple repos
+    export baseAML="client_sil_code_ccg-aml-kc"
+    export baseICL="client_sil_code-icl_prod"
+    export baseCNL="client_sil_code-ccg-cr-all-intel"
+    export baseTGL="client_sil_code-ccg-tgl-pss"
+    export baseCML="client_sil_code-ccg-cml-kc"
+
+    #ROW repos
+    export baseCMROW="client_sil_code-ccg-cr-cml-intel"
+    export baseCROW="client_sil_code-ccg-cr-cnl-intel"
+    export baseIROW="client_sil_code-ccg-cr-icl-intel"
+
+#
+# Mac Specific Program shortcuts
+#
+if [ "$OS_TYPE" == MAC ]
+then
+    alias textedit="open -a $texttool"
+    alias actpy="source /Users/$my_idsid/python3/bin/activate"
+    alias dact="deactivate"
+    alias oe="open ."
+    alias oet="open "
+    alias chrome="/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome"
+    alias checkbash="difftool ~/.bash_profile ~/git-source/src/.bash_profile_mac"
+    alias bookmarks="cp '/Users/$my_idsid/git-source/src/Bookmarks.bak' '/Users/$my_idsid/Library/Application Support/Google/Chrome/Default/Bookmarks'"
+    alias showfiles="defaults write com.apple.finder AppleShowAllFiles YES; killall Finder /System/Library/CoreServices/Finder.app"
+    alias connectgit="open 'smb://$my_idsid:$passw@$networkshare/git-source' && open 'smb://$my_idsid:$passw@$networkshare/Git_Release_Notes'"
+else
+    alias python36="/c/python36/python.exe"
+    alias textedit="texttool"
+    alias oe="explorer.exe /e root, ."
+    alias oet="explorer.exe /e root, "
+    alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
+    alias checkbash="difftool /c/src/.bashrc /c/src/.bash_profile_mac"
+    alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Profile 1/Bookmarks' /c/src/Bookmarks.bak"
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# File ShortCuts
+#
+if [ "$OS_TYPE" == MAC ]
+then
+    alias bashrc="textedit ~/.bash_profile"
+    alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
+    else
+    alias bashrc="textedit /c/src/.bashrc"
+    alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
+    alias rcr="start /c/Users/$my_idsid/Documents/Enabling/HSD-ES_CheatSheet.pptx"
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# Source Code Shortcuts
+#
+if [ "$OS_TYPE" == MAC ]
+then
+    alias AMLG="browser https://teamforge-amr-01.devtools.intel.com/ctf/code/projects.iafw/git/scm.kabylake/tree"
+    alias IAFW="browser https://teamforge-amr-01.devtools.intel.com/ctf/code/projects.iafw/repositories"
+    alias CSIL="browser https://teamforge-amr-01.devtools.intel.com/sf/projects/client_sil_code/"
+else
+    alias AMLG="browser --new-window  --profile-directory='Profile 1' https://teamforge-amr-01.devtools.intel.com/ctf/code/projects.iafw/git/scm.kabylake/tree"
+    alias IAFW="browser --new-window  --profile-directory='Profile 1' https://teamforge-amr-01.devtools.intel.com/ctf/code/projects.iafw/repositories"
+    alias CSIL="browser --new-window  --profile-directory='Profile 1' https://teamforge-amr-01.devtools.intel.com/sf/projects/client_sil_code/"
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# Github URLS
+#
+    export ghcml="https://github.com/otcshare/CCG-CML-APPLE.git"
+    export ghicl="https://github.com/otcshare/CCG-ICL-APPLE.git"
+    export ghtgl="https://github.com/otcshare/CCG-TGL-APPLE.git"
+    export ghcnl="https://github.com/otcshare/CCG-APPLE-Intel.git"
+    export ghaml="https://github.com/otcshare/CCG-AML-APPLE.git"
+    export ghcml="https://github.com/otcshare/CCG-CML-APPLE.git"
+
+#
+#Navigation Shortcuts
+#
+if [ "$OS_TYPE" == MAC ]
+then
+    alias GH="cd $base"
+    alias CNL="cd '$base/CNL/Intel'"
+    alias ICL="cd '$base/ICL/Intel'"
+    alias TGL="cd '$base/C1S/Intel'"
+    alias CML="cd '$base/CML/Intel'"
+    alias AML="cd '$base/KBL/KBL'"
+    alias CML="cd '$base/CML/Intel'"
+    alias GE="cd '$crtools/xpg-tools/GitExport'"
+    alias IPC="cd '$crtools/xpg-tools/IpClean'"
+    alias CNLA="cd '$base/$baseCNL'"
+    alias TGLA="cd '$base/$baseTGL'"
+    alias ICLA="cd '$base/$baseICL'"
+    alias AMLA="cd '$base/$baseAML'"
+    alias EDK2=""
+    alias TIANO=""
+
+    alias CMLA="cd '$base/$baseCML'"
+    alias CROW="cd '$base/$baseCROW'"
+    alias IROW="cd '$base/$baseIROW'"
+    alias CMROW="cd '$base/$baseCMROW'"
+    alias INI="cd oet $base/src/IniFiles"
+
+    alias shlog="oet '$basew\logs'"
+    alias gh="oet $base"
+    alias ini="oet $base/src/IniFiles"
+    alias src="cd $base/src/"
+    alias patch="cd $base/patches"
+else
+    alias GH="cd $base"
+    alias CNL="cd '$base/CNL/Intel'"
+    alias ICL="cd '$base/ICL/Intel'"
+    alias TGL="cd '$base/C1S/Intel'"
+	alias CML="cd '$base/CML/Intel'"
+    alias AML="cd '$base/KBL/KBL'"
+	alias CML="cd '$base/CML/Intel'"
+    alias GE="cd '$crtools/xpg-tools/GitExport'"
+    alias IPC="cd '$crtools/xpg-tools/IpClean'"
+    alias CNLA="cd '$base/$baseCNL'"
+    alias TGLA="cd '$base/$baseTGL'"
+    alias ICLA="cd '$base/$baseICL'"
+    alias AMLA="cd '$base/$baseAML'"
+    alias EDK2="cd '$base/CCG-Generic-Edk2'"
+    alias TIANO="cd '$base/edk2'"
+    alias EDK2_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
+
+    alias CMLA="cd '$base/$baseCML'"
+    alias CROW="cd '$base/$baseCROW'"
+    alias IROW="cd '$base/$baseIROW'"
+    alias CMROW="cd '$base/$baseCMROW'"
+    alias INI="cd /c/src/IniFiles"
+
+    alias shlog="oet '$basew\logs'"
+    alias gh="oet '$basew'"
+    alias ini="oet 'C:\src\IniFiles'"
+    alias src="cd /c/src"
+    alias patch="cd $base/patches"
+    alias scripts="cd $base/ScriptDevelopment"
+    alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
+fi #end [ "$OS_TYPE" == MAC ]
+
+#
+# Git Shortcuts
+#
+alias stagb="git checkout -b staging"
+alias stagd="git branch -D staging"
+alias mater="git checkout master"
+alias master="git checkout master"
+alias staging="git checkout staging"
+
+#
+# Create git tag at certain hash
+# call tag biosversion hash
+#
+function tag() { 
+    git tag "$bv${1:0:${#1}}" $2
+} 
+
+#
+# checkout either bios version or specific hash
+#
+function ck() { 
+    if [[ $1 == b* ]]
+    then
+        git checkout "$bv${1:1:${#1}}"
+        export bv="BIOS_Version_"
+    else
+        git checkout $1
+    fi
+} 
+
+#
+# git log bewteen 2 points param1 -> param2 and open in text editor
+#
+function shortlog() { 
+    git log "$1".."$2" > $gitlog/"$1".."$2".txt
+    textedit $gitlog/"$1".."$2".txt&
+} 
+
+#
+# function takes base64 patch file from gerrit and converts to .patch in same directory
+#
+function cb64() { 
+    if [ "$2" == '' ]
+    then
+        base64 --decode $1 > "$1.patch"
+    else
+        base64 --decode $1 > "$2.patch" 
+    fi
+} 
+
+#
+# function applies patch from patches location on current repo
+#
+function applypatch() { 
+    git apply "$base/patches/$1"
+} 
+
+#
+# Open folder to check BIOS version of currently checked out repo
+#
+getversion() { 
+    if [ $1 == t ]
+    then
+        export temptgl="$baseTGL"
+        if [[ $PWD == *"/C1S/"* ]]
+        then 
+            export baseTGL="C1S"
+        fi
+        textedit "$basew/$baseTGL/Intel/TigerLakeBoardPkg/BiosId.env"
+        export baseTGL=$temptgl
+    fi
+    if [ $1 == i ]
+    then
+        export temptgl="$baseICL"
+        if [[ $PWD == *"/ICL/"* ]]
+        then 
+            export baseICL="ICL"
+        fi
+        textedit "$basew/$baseICL/Intel/IceLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export baseICL=$temptgl
+    fi
+    if [ $1 == c ]
+    then
+        export temptgl="$baseCNL"
+        if [[ $PWD == *"/CNL/"* ]]
+        then 
+        export baseCNL="CNL/Intel"
+        fi
+        textedit "$basew/$baseCNL/CannonLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export baseCNL=$temptgl
+    fi
+    if [ $1 == cm ]
+    then
+        export temptgl="$baseCML"
+        if [[ $PWD == *"/CML/"* ]]
+        then 
+        export baseCML="CML/Intel"
+        fi
+        textedit "$basew/$baseCML/CometLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export baseCML=$temptgl
+    fi
+    if [ $1 == a ]
+    then
+        export temptgl="$baseAML"
+        if [[ $PWD == *"/KBL/"* ]]
+        then 
+        export baseAML="KBL/KBL"
+        fi
+        textedit "$basew/$baseAML/KabyLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export baseAML=$temptgl
+    fi
+}
+
+#
+# Open dec to get SiC Version
+#
+getsic() {
+    if [ $1 == t ]
+    then
+        export temptgl="$baseTGL"
+        if [[ $PWD == *"/C1S/"* ]]
+        then 
+            export baseTGL="C1S"
+            export template=".template"
+        fi
+        textedit "$base/$baseTGL/Intel/ClientOneSiliconPkg/SiPkg.dec$template"
+        export baseTGL=$temptgl
+        export template=""
+    fi
+    if [ $1 == i ]
+    then
+        export temptgl="$baseICL"
+        if [[ $PWD == *"/ICL/"* ]]
+        then 
+            export baseICL="ICL"
+        fi
+        textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" 
+        export baseICL=$temptgl
+    fi
+    if [ $1 == c ]
+    then
+        export temptgl="$baseCNL"
+        if [[ $PWD == *"/CNL/"* ]]
+        then 
+        export baseCNL="CNL/Intel"
+        fi
+        textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec"
+        export baseCNL=$temptgl
+    fi
+    if [ $1 == cm ]
+    then
+        export temptgl="$baseCML"
+        if [[ $PWD == *"/CML/"* ]]
+        then 
+        export baseCML="CML/Intel"
+        export template=".template"
+        fi
+        textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template" | cut -f1 -d:) "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template"
+        export baseCML=$temptgl
+        export template=""
+    fi
+}
+
+#
+# Open MrcVersion.h to get MRC version
+#
+getmrc() {
+    if [ $1 == t ]
+    then
+        export temptgl="$baseTGL"
+        if [[ $PWD == *"/C1S/"* ]]
+        then 
+        export baseTGL="C1S"
+        fi
+        textedit "$base/$baseTGL/Intel/ClientOneSiliconPkg/IpBlock/MemoryInit/Tgl/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export baseTGL=$temptgl
+    fi
+    if [ $1 == i ]
+    then
+        export temptgl="$baseICL"
+        if [[ $PWD == *"/ICL/"* ]]
+        then 
+        export baseICL="ICL"
+        fi
+        textedit "$base/$baseICL/Intel/IceLakeSiliconPkg/SystemAgent/MemoryInit/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export baseICL=$temptgl
+    fi
+    if [ $1 == c ]
+    then
+        export temptgl="$baseCNL"
+        if [[ $PWD == *"/CNL/"* ]]
+        then 
+        export baseCNL="CNL/Intel"
+        fi
+        textedit "$base/$baseCNL/CannonLakeSiliconPkg/SystemAgent/MemoryInitCfl/Library/Private/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export baseCNL=$temptgl
+    fi
+    if [ $1 == cm ]
+    then
+        export temptgl="$baseCML"
+        if [[ $PWD == *"/CML/"* ]]
+        then 
+        export baseCML="CML/Intel"
+        fi
+        textedit "$base/$baseCML/CometLakeSiliconPkg/SystemAgent/MemoryInitCml/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export baseCML=$temptgl
+    fi
+}
+
+#
+# Kill all open bash shells \\TODO make this work correctly
+#
+if [ "$OS_TYPE" == WIN ]
+then
+ka() {
+    for pid in $(ps -ef | grep bin/bash | sort | awk '{print $2}'); do echo $pid; done
+#    for pid in $(ps -ef | grep bin/bash | sort | awk '{print $2}' #| sed 1d); do kill -9 $pid; done
+}
+fi #end [ "$OS_TYPE" == WIN ]
+
+#
+# counts # of commits between 2 commits
+#
+function revlist () { 
+    git rev-list --count $1..$2
+}
+
+#
+# rebases commits between 2 tags and allows changing of commit messages
+#
+function rb() { 
+	git rebase -i $2~$(revlist $1 $2)
+}
+
+#
+# opens up git log between two tags and also sets up rebase operation to select commits that need log message updates
+#
+function scrub () { 
+if [ "$1" == '' ]
+then
+    shortlog master staging
+    rb master staging
+else
+	shortlog $1 $2
+    rb $1 $2
+fi
+}
+
+#
+# Applies patch from patches folder under Git Home dir to current repo
+#
+function applypatch () { 
+    git apply "$base/patches/$1"
+}
+
+#
+# Open new bash shell and optional kill current  
+#
+newsh() {
+if [ "$OS_TYPE" == WIN ]
+then
+    if [ "$1" == k ]
+    then
+        cd "/c/Program Files/Git"
+        ./git-bash.exe& 
+        exit
+    else
+        export ret=$PWD
+	    cd "/c/Program Files/Git"
+        ./git-bash.exe&
+    fi
+    cd $ret
+else 
+    if [ "$1" == k ]
+    then
+        open -a Terminal ~/git-source
+        exit
+    else
+        export ret=$PWD
+        open -a Terminal ~/git-source
+    fi
+    cd $ret
+fi #end [ "$OS_TYPE" == WIN ]
+}
+
+#
+# Open git graphical log window for current workind directory
+#
+log() {
+if [ "$OS_TYPE" == WIN ]
+then
+    #todo things with parameters like $1 such as
+    gitvisualtool /command:log /path:.
+else
+    open -a $gitvisualtool .
+fi #end [ "$OS_TYPE" == WIN ]
+}
+
+#
+# Clone Client_Sil_Code repos often used
+#
+clone() {
+    if [ $1 == t ]
+    then
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseTGL
+    fi
+    if [ $1 == i ]
+    then
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseICL 
+    fi
+    if [ $1 == c ]
+    then
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCNL
+    fi
+    if [ $1 == cm ]
+    then
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCML
+    fi
+    if [ $1 == a ]
+    then
+        git clone ssh://$my_idsid@git-amr-10.devtools.intel.com:29418/client_sil_code_ccg-aml-kc
+    fi
+    if [ $1 == 'af' ]
+    then
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/client_sil_code-ccg-aml-apple-full
+    fi
+    if [ $1 == crow ]
+    then
+        git clone ssh://$my_idsid@git-amr-4.devtools.intel.com:29418/$baseCROW
+    fi
+    if [ $1 == irow ]
+    then
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseIROW
+    fi
+    if [ $1 == cmrow ]
+    then
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCMROW
+    fi
+    if [ $1 == tiano ]
+    then
+        git clone https://github.com/tianocore/edk2.git
+    fi
+    if [ $1 == edk_otc ]
+    then
+        git clone https://github.com/otcshare/CCG-Generic-Edk2.git
+    fi	
+    if [ $1 == edk_tf ]
+    then
+        git clone ssh://$my_idsid@git-amr-7.devtools.intel.com:29418/client_sil_code-ccg-cr-edk2.git
+    fi	
+}
+
+#
+# Open Apple radar provided in param 1 in chrome
+#
+function radar() { 
+    browser https://bugreport.apple.com/problem/viewproblem?problemID=$1
+}
+
+#
+# calls edkrepo sync
+#
+sync() { 
+    if [[ $1 == u ]]
+    then
+        edkrepo sync --update-local-manifest
+    else
+        edkrepo sync
+    fi
+}
+
+if [ "$OS_TYPE" == WIN ]
+then
+#
+# Use EDK REPO to update to latest tip of tree or update all repos
+#
+function update() {
+    if [ $1 == t ]
+    then
+        TGL
+        master
+        edkrepo sync
+    fi
+    if [ $1 == i ]
+    then
+        ICL
+        master
+        edkrepo sync
+    fi
+    if [ $1 == c ]
+    then
+        CNL
+        ck CNLBranch
+        edkrepo sync
+    fi
+    if [ $1 == a ]
+    then
+        AML
+        master
+        edkrepo sync
+    fi
+    if [ $1 == cm ]
+    then
+        CML
+        ck CMLBranch
+        edkrepo sync
+    fi
+    if [ $1 == all ]
+    then
+        #AML
+        #master
+        #edkrepo sync --update-local-manifest
+        CNL
+        ck CNLBranch
+        edkrepo sync --update-local-manifest
+        #ICL
+        #master
+        #edkrepo sync --update-local-manifest
+        TGL
+        master
+        edkrepo sync --update-local-manifest
+        CML
+        ck CMLBranch
+        edkrepo sync --update-local-manifest
+    fi
+}
+else 
+update() {
+    if [ $1 == t ]
+    then
+        TGL
+        master
+        actpy
+        edkrepo sync
+        dact
+    fi
+    if [ $1 == i ]
+    then
+        ICL
+        master
+        actpy
+        edkrepo sync
+        dact
+    fi
+    if [ $1 == c ]
+    then
+        CNL
+        ck CNLBranch
+        actpy
+        edkrepo sync
+        dact
+    fi
+    if [ $1 == a ]
+    then
+        AML
+        master
+        actpy
+        edkrepo sync
+        dact
+    fi
+    if [ $1 == all ]
+    then
+        #AML
+        #master
+        #actpy
+        #edkrepo sync --update-local-manifest
+        actpy
+        CNL
+        ck CNLBranch
+        edkrepo sync --update-local-manifest
+        ICL
+        master
+        edkrepo sync --update-local-manifest
+        TGL
+        master
+        edkrepo sync --update-local-manifest
+        dact 
+    fi
+}
+fi #end [ "$OS_TYPE" == WIN ]
+
+#//TODO make this work on MAC
+if [ "$OS_TYPE" == WIN ]
+then
+ipclean() {
+    export ret=$PWD
+    IPC
+    if [ $1 == t ]
+    then
+        /c/python36/python.exe ipclean.py -c ./IniFiles/ipclean_TigerLake.ini -l log.txt -B $base/C1S/Intel -O $base/C1S/Intel_cl
+    fi
+    if [ $1 == i ]
+    then
+        /c/python36/python.exe ipclean.py -c ./IniFiles/ipclean_IceLake.ini -l log.txt -B $base/ICL/Intel -O $base/ICL/Intel_cl
+    fi
+    if [ $1 == c ]
+    then
+        /c/python36/python.exe ipclean.py -c ./IniFiles/ipclean_CannonLake.ini log.txt -B $base/CNL/Intel -O $base/CNL/Intel_cl
+    fi
+    cd $ret
+}
+fi #end [ "$OS_TYPE" == WIN ]
+
+#
+#Usage CB program v1 v2 (optional c to use commit vs BIOS_Version_x)
+# Usage: CB program(c,t,i) version_number1 version_number2
+#
+CB(){
+
+    #
+    # export local variables
+    #
+    export  CB_Base=$PWD
+    export  two=1
+    export  three=1
+
+    #ICL
+    if [ $1 == i ]
+    then
+        export CB_SI="IceLakeSiliconPkg"
+        export CB_Me="Me"
+        export CB_Amt="Amt"
+        export  CB_Base="$PWD/Intel"
+    fi
+
+    # TGL
+    if [ $1 == t ]
+    then
+        export CB_SI="ClientOneSiliconPkg"
+        export CB_Amt="Amt"
+        export CB_Me="IpBlock/Me"
+        export  CB_Base="$PWD/Intel"
+    fi
+    # CNL
+    if [ $1 == c ]
+    then
+        export CB_SI="CannonLakeSiliconPkg"
+        export CB_Amt="Me"
+        export CB_Me="Me"
+    fi
+    # CML
+    if [ $1 == cm ]
+    then
+        export CB_SI="CometLakeSiliconPkg"
+        export CB_Amt="Me"
+        export CB_Me="Me"
+    fi
+
+
+    if [ ! -d $CB_Targ/$2 ]
+    then
+    echo "$2 not exists"
+    export  two=0
+    #
+    # Start creating directories in Target location for $2
+    #
+    mkdir -p $CB_Targ/$2/$CB_SI/Include/ConfigBlock/
+    mkdir -p $CB_Targ/$2/$CB_SI/$CB_Amt/Include/ConfigBlock/
+    mkdir -p $CB_Targ/$2/$CB_SI/Cpu/Include/ConfigBlock/
+
+    if [ $1 != t ]
+    then
+        mkdir -p $CB_Targ/$2/$CB_SI/$CB_Me/Include/ConfigBlock/
+    else
+        mkdir -p $CB_Targ/$2/$CB_SI/Include/ConfigBlock/Me
+    fi
+        mkdir -p $CB_Targ/$2/$CB_SI/Pch/Include/ConfigBlock/
+        mkdir -p $CB_Targ/$2/$CB_SI/SystemAgent/Include/ConfigBlock/
+    if [ $1 != c ]
+    then
+        mkdir -p $CB_Targ/$2/$CB_SI/Tbt/Include/ConfigBlock/
+    fi
+
+        mkdir -p $CB_Targ/$2/$CB_SI/$CB_Amt/Library/DxeAmtPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/$CB_Amt/Library/PeiAmtPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/Cpu/Library/PeiCpuPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/$CB_Me/Library/DxeMePolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/$CB_Me/Library/PeiMePolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/Pch/Library/DxePchPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/Pch/Library/PeiPchPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/SystemAgent/Library/DxeSystemAgentPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/SystemAgent/Library/PeiSystemAgentPolicyLib/
+    if [ $1 != c ]
+    then
+        mkdir -p $CB_Targ/$2/$CB_SI/Tbt/Library/DxeITbtPolicyLib/
+        mkdir -p $CB_Targ/$2/$CB_SI/Tbt/Library/PeiITbtPolicyLib/
+    fi
+
+    fi
+
+    if [ ! -d $CB_Targ/$3 ]
+    then
+    echo "$3 not exists"
+    export  three=0
+    #
+    # Start creating directories in Target location for $3
+    #
+        mkdir -p $CB_Targ/$3/$CB_SI/Include/ConfigBlock/
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Amt/Include/ConfigBlock/
+        mkdir -p $CB_Targ/$3/$CB_SI/Cpu/Include/ConfigBlock/
+    if [ $1 != t ]
+    then
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Me/Include/ConfigBlock/
+    else
+        mkdir -p $CB_Targ/$3/$CB_SI/Include/ConfigBlock/Me
+    fi
+        mkdir -p $CB_Targ/$3/$CB_SI/Pch/Include/ConfigBlock/
+        mkdir -p $CB_Targ/$3/$CB_SI/SystemAgent/Include/ConfigBlock/
+    if [ $1 != c ]
+    then
+        mkdir -p $CB_Targ/$3/$CB_SI/Tbt/Include/ConfigBlock/
+    fi
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Amt/Library/DxeAmtPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Amt/Library/PeiAmtPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/Cpu/Library/PeiCpuPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Me/Library/DxeMePolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/$CB_Me/Library/PeiMePolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/Pch/Library/DxePchPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/Pch/Library/PeiPchPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/SystemAgent/Library/DxeSystemAgentPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/SystemAgent/Library/PeiSystemAgentPolicyLib/
+    if [ $1 != c ]
+    then
+        mkdir -p $CB_Targ/$3/$CB_SI/Tbt/Library/DxeITbtPolicyLib/
+        mkdir -p $CB_Targ/$3/$CB_SI/Tbt/Library/PeiITbtPolicyLib/
+    fi
+
+    fi
+
+    if [ $two != 1 ]
+    then
+    echo "[ two != 1 ]"
+    #
+    # Check out $2 and copy over config blocks
+    #
+    if [[ $4 != c* ]]
+    then
+        echo "$bv$2"
+        #ICL
+        if [ $1 == i ]
+        then
+            echo "workaround disable" #rm /c/git-source/client_sil_code-icl_prod/Intel/IceLakePlatSamplePkg/Features/Hsti/HstiIhvDxe/SecurePCHConfiguration.c #remove later ToDo
+        fi
+        ck "$bv$2"
+    else
+        #ICL
+        if [ $1 == i ]
+        then
+            echo "workaround disable" #rm /c/git-source/client_sil_code-icl_prod/Intel/IceLakePlatSamplePkg/Features/Hsti/HstiIhvDxe/SecurePCHConfiguration.c #remove later ToDo
+        fi
+        ck $2
+    fi
+
+        cp -r $CB_Base/$CB_SI/Include/ConfigBlock $CB_Targ/$2/$CB_SI/Include/
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Include/ConfigBlock $CB_Targ/$2/$CB_SI/$CB_Amt/Include/
+        cp -r $CB_Base/$CB_SI/Cpu/Include/ConfigBlock $CB_Targ/$2/$CB_SI/Cpu/Include/
+    if [ $1 != t ]
+    then
+        cp -r $CB_Base/$CB_SI/$CB_Me/Include/ConfigBlock $CB_Targ/$2/$CB_SI/$CB_Me/Include/
+    fi
+        cp -r $CB_Base/$CB_SI/Pch/Include/ConfigBlock $CB_Targ/$2/$CB_SI/Pch/Include/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Include/ConfigBlock $CB_Targ/$2/$CB_SI/SystemAgent/Include/
+    if [ $1 != c ]
+    then
+        cp -r $CB_Base/$CB_SI/Tbt/Include/ConfigBlock $CB_Targ/$2/$CB_SI/Tbt/Include/
+    fi
+
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Library/DxeAmtPolicyLib/ $CB_Targ/$2/$CB_SI/$CB_Amt/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Library/PeiAmtPolicyLib/ $CB_Targ/$2/$CB_SI/$CB_Amt/Library/
+        cp -r $CB_Base/$CB_SI/Cpu/Library/PeiCpuPolicyLib/ $CB_Targ/$2/$CB_SI/Cpu/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Me/Library/DxeMePolicyLib/ $CB_Targ/$2/$CB_SI/$CB_Me/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Me/Library/PeiMePolicyLib/ $CB_Targ/$2/$CB_SI/$CB_Me/Library/
+        cp -r $CB_Base/$CB_SI/Pch/Library/DxePchPolicyLib/ $CB_Targ/$2/$CB_SI/Pch/Library/
+        cp -r $CB_Base/$CB_SI/Pch/Library/PeiPchPolicyLib/ $CB_Targ/$2/$CB_SI/Pch/Library/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Library/DxeSAPolicyLib/ $CB_Targ/$2/$CB_SI/SystemAgent/Library/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Library/PeiSAPolicyLib/ $CB_Targ/$2/$CB_SI/SystemAgent/Library/
+    if [ $1 != c ]
+    then
+        cp -r $CB_Base/$CB_SI/Tbt/Library/DxeITbtPolicyLib/ $CB_Targ/$2/$CB_SI/Tbt/Library/
+        cp -r $CB_Base/$CB_SI/Tbt/Library/PeiITbtPolicyLib/ $CB_Targ/$2/$CB_SI/Tbt/Library/
+    fi
+
+    fi
+
+    if [ $three != 1 ]
+    then
+    echo "[ three != 1 ]"
+    if [[ $4 != c* ]]
+    then
+        echo "$bv$3"
+        #ICL
+        if [ $1 == i ]
+        then
+            echo "workaround disable" #rm /c/git-source/client_sil_code-icl_prod/Intel/IceLakePlatSamplePkg/Features/Hsti/HstiIhvDxe/SecurePCHConfiguration.c #remove later ToDo
+        fi
+        ck "$bv$3"
+    else
+        #ICL
+        if [ $1 == i ]
+        then
+            echo "workaround disable" #rm /c/git-source/client_sil_code-icl_prod/Intel/IceLakePlatSamplePkg/Features/Hsti/HstiIhvDxe/SecurePCHConfiguration.c #remove later ToDo
+        fi
+        ck $3
+    fi
+
+        cp -r $CB_Base/$CB_SI/Include/ConfigBlock $CB_Targ/$3/$CB_SI/Include/
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Include/ConfigBlock $CB_Targ/$3/$CB_SI/$CB_Amt/Include/
+        cp -r $CB_Base/$CB_SI/Cpu/Include/ConfigBlock $CB_Targ/$3/$CB_SI/Cpu/Include/
+    if [ $1 != t ]
+    then
+        cp -r $CB_Base/$CB_SI/$CB_Me/Include/ConfigBlock $CB_Targ/$3/$CB_SI/$CB_Me/Include/
+    fi
+        cp -r $CB_Base/$CB_SI/Pch/Include/ConfigBlock $CB_Targ/$3/$CB_SI/Pch/Include/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Include/ConfigBlock $CB_Targ/$3/$CB_SI/SystemAgent/Include/
+    if [ $1 != c ]
+    then
+        cp -r $CB_Base/$CB_SI/Tbt/Include/ConfigBlock $CB_Targ/$3/$CB_SI/Tbt/Include/
+    fi
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Library/DxeAmtPolicyLib/ $CB_Targ/$3/$CB_SI/$CB_Amt/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Amt/Library/PeiAmtPolicyLib/ $CB_Targ/$3/$CB_SI/$CB_Amt/Library/
+        cp -r $CB_Base/$CB_SI/Cpu/Library/PeiCpuPolicyLib/ $CB_Targ/$3/$CB_SI/Cpu/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Me/Library/DxeMePolicyLib/ $CB_Targ/$3/$CB_SI/$CB_Me/Library/
+        cp -r $CB_Base/$CB_SI/$CB_Me/Library/PeiMePolicyLib/ $CB_Targ/$3/$CB_SI/$CB_Me/Library/
+        cp -r $CB_Base/$CB_SI/Pch/Library/DxePchPolicyLib/ $CB_Targ/$3/$CB_SI/Pch/Library/
+        cp -r $CB_Base/$CB_SI/Pch/Library/PeiPchPolicyLib/ $CB_Targ/$3/$CB_SI/Pch/Library/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Library/DxeSAPolicyLib/ $CB_Targ/$3/$CB_SI/SystemAgent/Library/
+        cp -r $CB_Base/$CB_SI/SystemAgent/Library/PeiSAPolicyLib/ $CB_Targ/$3/$CB_SI/SystemAgent/Library/
+    if [ $1 != c ]
+    then
+        cp -r $CB_Base/$CB_SI/Tbt/Library/DxeITbtPolicyLib/ $CB_Targ/$3/$CB_SI/Tbt/Library/
+        cp -r $CB_Base/$CB_SI/Tbt/Library/PeiITbtPolicyLib/ $CB_Targ/$3/$CB_SI/Tbt/Library/
+    fi
+
+    fi
+#
+# Below for debugging this function
+#
+    #"$Merge_Base/Merge.exe" $CB_Targ/$2 $CB_Targ/$3
+
+}
+
+#
+# outputs changes from tag1 -> tag2 into CSV with commit and title columns
+# Usage: chg program tag1 tag2
+#
+chg() { 
+    if [[ $4 != c* ]]
+    then
+        echo "$bv$2".."$bv$3"
+        git log "$bv$2".."$bv$3" --pretty=format:'%H,|||||%B|||||' | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed 's/|||||/"/g' > $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+    else
+        git log "$2".."$3" --pretty=format:'%H,|||||%B|||||' | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed 's/|||||/"/g' > $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+    fi
+}
+
+#
+# using for external build from source
+#
+ext() { 
+
+cp -R /c/git-source/ICL/Intel/IceLakePlatSamplePkg/Binaries/ /c/git-source/client_sil_code-ccg-cr-icl-intel/IceLakePlatSamplePkg/
+
+cp -R /c/git-source/ICL/Intel/CryptoPkg/ /c/git-source/client_sil_code-ccg-cr-icl-intel/
+
+ cp -R /c/git-source/ICL/Intel/IceLakePlatSamplePkg/Tools/ToolScripts/ /c/git-source/client_sil_code-ccg-cr-icl-intel/IceLakePlatSamplePkg/Tools/
+
+mkdir /c/git-source/client_sil_code-ccg-cr-icl-intel/Conf
+cp /c/git-source/ICL/Conf/target.txt /c/git-source/client_sil_code-ccg-cr-icl-intel/Conf/target.txt
+cp /c/git-source/ICL/Edk2/BaseTools/Conf/build_rule.template /c/git-source/client_sil_code-ccg-cr-icl-intel/Conf/build_rule.txt
+cp /c/git-source/ICL/Conf/tools_def.txt  /c/git-source/client_sil_code-ccg-cr-icl-intel/Conf/tools_def.txt
+
+cp /c/git-source/ICL/Intel/IceLakeFspPkg/IceLakeFspPkgExtConfig.dsc /c/git-source/client_sil_code-ccg-cr-icl-intel/IceLakeFspPkg/IceLakeFspPkgExtConfig.dsc
+}
+
+
+#
+# outputs changes from tag1 -> tag2 into CSV with commit and title columns
+# Usage: chg program tag1 tag2
+#
+chg2() {
+
+    if [[ $4 == c* ]]
+    then
+        echo "$2".."$3"
+		git log "$2".."$3" --pretty=format:'START %s%n%H,|||||%B|||||%nEND' | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed '/START \[TeamCity\]/,/END/d' | sed '/START Update MRC Release Notes/,/END/d' | sed 's/|||||/"/g' | sed '/^END/d'| sed '/^START/d'> $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+    else
+    if [[ $4 != d* ]]
+    then
+		echo "$bv$2".."$bv$3"
+		git log "$bv$2".."$bv$3" --pretty=format:'START %s%n%H,|||||%B|||||%nEND' | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed '/START \[TeamCity\]/,/END/d' | sed '/START Update MRC Release Notes/,/END/d' | sed 's/|||||/"/g' | sed '/^END/d'| sed '/^START/d'> $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+	else
+		echo "$bv$2".."$bv$3"
+		git log "$bv$2".."$bv$3" --pretty=format:'START %s%n%H,|||||%B|||||%nEND' $5 | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed '/START \[TeamCity\]/,/END/d' | sed '/START Update MRC Release Notes/,/END/d' | sed 's/|||||/"/g' | sed '/^END/d'| sed '/^START/d'> $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+	fi
+    fi
+}	
+
+#
+# shortcut for generating log for ROW code review optimizations work
+#
+prettylog() { 
+    #git log "$1".."$2" --name-only --pretty=format:'==========================START=================================================%nCommit: %H%nAuthor: %an %ae%nDate:  %cd%n--------------------------------------------------------------------------------%nIP Tags:%n%n%B%n--------------------------------------------------------------------------------%n[Changed Files]' ./IceLakeSiliconPkg ./IceLakePlatSamplePkg | sed '/^Test-Verified:/d' | sed '/^Reviewed-on:/d' | sed '/^Attestation-link:/d' | sed '/^Signed-off-by:/d' | sed '/^Original commit date:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' > ../../ICL_review_scripts/text.log
+git log "$1".."$2" --pretty=format:"================================================================================ %nCommit: %H %%nAuthor: %cn <%ce> %nDate: %cd %n-------------------------------------------------------------------------------- %n%B%n-------------------------------------------------------------------------------- %n[Changed Files]" --name-only
+}
+
+#
+# Opens last apple release notes in notepad and word //todo make it open in word
+#
+lastrelease() { 
+    export dir_ret=$PWD
+
+    if [ $1 == t ]
+    then
+        cd "$relnotesbase/TGL"
+    fi
+    if [ $1 == i ]
+    then
+        cd "$relnotesbase/ICL"
+    fi
+    if [ $1 == c ]
+    then
+        cd "$relnotesbase/CFLCNL"
+    fi
+    if [ $1 == cm ]
+    then
+        cd "$relnotesbase/CML"
+    fi
+    if [ $1 == a ]
+    then
+        cd "$relnotesbase/AML"
+    fi
+
+    export dir=$PWD
+    unset -v latest
+
+      if [ "$OS_TYPE" == WIN ]
+      then
+    for file in "$dir"/*; do
+      [[ $file -nt $latest ]] && latest=$file
+    done
+      else
+        export file=$(ls -tp | grep -v /$ | head -1)
+      fi   
+    start $file
+    textedit $file
+    cd $dir_ret
+}
+
+#
+# Used for Apple release notes process
+# gets delta between 2 tags and creates release notes file along with opening diff and .csv in excel for review
+#
+release() { 
+    export dir_ret=$PWD
+    echo $dir_ret
+    if [ $1 == t ]
+    then
+        cd "$relnotesbase/TGL"
+    fi
+    if [ $1 == i ]
+    then
+        cd "$relnotesbase/ICL"
+    fi
+    if [ $1 == c ]
+    then
+        cd "$relnotesbase/CFLCNL"
+    fi
+    if [ $1 == cm ]
+    then
+        cd "$relnotesbase/CML"
+    fi
+    if [ $1 == a ]
+    then
+        cd "$relnotesbase/AML"
+    fi
+
+    export dir=$PWD
+    unset -v latest
+      if [ "$OS_TYPE" == WIN ]
+      then
+        for file in "$dir"/*; do
+          [[ $file -nt $latest ]] && latest=$file
+        done
+        echo $file
+        echo $3${file:4}
+        export fn=$(basename $file)
+        export dn=$(dirname $file)
+      else
+        export file=$(ls -tp | grep -v /$ | head -1)
+        echo $file
+        echo $3${file:4}
+        export fn=$(basename $file)
+        export dn=$PWD	    
+      fi #end [ "$OS_TYPE" == WIN ]   
+    
+    if [ $1 == c ]
+    then
+        export nn=${fn:4}
+    else
+        export nn=${fn:5}
+    fi
+
+    if [[ $nn == *"."*"."* ]]; then
+        echo $nn
+        export nn=${nn:2}
+        echo $nn
+    fi
+
+    cp $file $dn/v$3$nn
+    cd $dir_ret
+
+    #chg $1 $2 $3 old function does not remove automatically all the teamcity and mrc autocheckins
+    chg2 "$1" $2 $3
+    CB $1 $2 $3 
+
+if [ "$OS_TYPE" == WIN ]
+then
+    
+    markdowntool "$dn/v$3$nn" &
+    difftool $CB_Targ/$2 $CB_Targ/$3 &
+    spreadsheettool "$base/GitLogReleases/gitLogOutput__$1_$2--$3.csv"
+    textedit $dn/v$3$nn &
+else
+    Open -a $markdowntool $dn/v$3$nn &
+    difftool $CB_Targ/$2 $CB_Targ/$3 &
+    spreadsheettool $gitlogcsv/gitLogOutput__$1_$2--$3.csv
+    textedit $dn/v$3$nn &
+fi #end [ "$OS_TYPE" == WIN ]
+}
+
+#
+# helper function to call gitexport without having to enter a bunch of text
+# Usage gitexport program commitstart commitend (Optional) b for base export type
+#
+gitexport() {
+    #do things with parameters like $1 such as
+    GE
+
+    if [ "$4" == b ]
+    then
+        export extype="B"
+    else
+        export extype="S"
+    fi
+
+    if [ "$5" == p ]
+    then
+        export Gexport="gitexport_Plugin_Arch.py"
+    else
+        export Gexport="gitexport.py"
+    fi
+
+if [ "$OS_TYPE" == WIN ]
+then
+    if [ $1 == t ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        #/c/python36/python.exe gitexport.py -c /c/src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == i ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == c ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == a ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == cm ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == crow ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntel_ReleaseRepo.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == irow ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == cmrow ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == plug ]
+    then
+        /c/python36/python.exe gitexport_Plugin_Arch.py -c /c/src/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == edk2 ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == test ]
+    then
+        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+else
+    if [ $1 == t ]
+    then
+        python gitexport.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoTGL.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == i ]
+    then
+        python gitexport.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoICL.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == c ]
+    then
+        python gitexport.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoCNL.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == a ]
+    then
+        python gitexport.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoKBL.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == crow ]
+    then
+        python gitexport.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntel_ReleaseRepo.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == nvs ]
+    then
+        python gitexport_plugin.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoTGL_NVS.ini' -l export_log.text -q -$extype $2 -E $3
+    fi
+fi #end [ "$OS_TYPE" == WIN ]
+} 
