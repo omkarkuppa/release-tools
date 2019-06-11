@@ -39,14 +39,14 @@ def check_line_for_signals( signal_list, line ,signal_name,FoundList,Found, verb
 
 	for signal in signal_list:
 		for char in SpecialChars:
-			if (char + signal.lower() + char in line.lower()) or (signal.lower() + char in line.lower()) or (char + signal.lower() in line.lower()) :
-				if 'true' in verbose.lower():
-					print(signal)
-					print(line)
-
+			if ((char + signal.lower() + char) in line.lower()) or ((signal.lower() + char) in line.lower()) or ((char + signal.lower()) in line.lower()) or (signal.lower()+ "\n" == line.lower()) :
 				Found = 1
+
 				if '  --Commit Message Contains '+ signal_name + ': ' + signal + '\n' not in FoundList:
 					FoundList.append('  --Commit Message Contains '+ signal_name + ': ' + signal + '\n')
+					if 'true' in verbose.lower():
+						print(signal)
+						print(line)
 
 	return Found, FoundList
 
@@ -68,23 +68,29 @@ def generate_report_content(loglines, verbose):
 
 	ReportText = []
 	Found = 0
+	IgnoreLine = 0
 	SuspectCommitCount = 0
 	CommitHash = ""
 	FoundList = []
+	CommitNumber = 0
 
 
 	for index, line in enumerate(loglines):
 		if "================================================================================" in line and index == 0:
-			if 'true' in verbose.lower():
-				print("First")
 			del WarningBuffer[:]
 			del CommitContent[:]
-
-		if "================================================================================" in line:
+			CommitNumber = 1
 			if 'true' in verbose.lower():
-				print("Middle")
-			if len(WarningBuffer) != 0 and index != 0:
-
+				print("Signal found at line: " + str(index+1) + ": 0")
+			continue
+		if "================================================================================" in line:
+			if 'true' in verbose.lower() and CommitNumber != 0:
+				print("Commit Number: " + str(CommitNumber) + " end")
+				for warning in WarningBuffer:
+					print(warning)
+			CommitNumber += 1
+			if len(WarningBuffer) != 0:
+				SuspectCommitCount += 1
 				#
 				# Add commit hash to report entry
 				#
@@ -109,7 +115,7 @@ def generate_report_content(loglines, verbose):
 				for item in CommitContent:
 					if "Changed Files" not in item:
 						ReportText.append("    " + item.strip(' '))
-				SuspectCommitCount += 1
+
 
 				#
 				# Add detected errors to report entry
@@ -136,40 +142,61 @@ def generate_report_content(loglines, verbose):
 				del CommitContent[:]
 			else:
 				del CommitContent[:] #Clear commit comment info for commit that did not have any warnings
-			continue
+			IgnoreLine = 1
 		if "HSD:" in line:
-			continue
+			IgnoreLine = 1
 		if "Signed-off-by:" in line:
-			continue
+			IgnoreLine = 1
 		if "Tested-by:" in line:
-			continue
+			IgnoreLine = 1
 		if "Test-Verified:" in line:
-			continue
+			IgnoreLine = 1
 		if "Reviewed-by:" in line:
-			continue
+			IgnoreLine = 1
 		if "Original commit date:" in line:
-			continue
+			IgnoreLine = 1
 		if "Reviewed-by:" in line:
-			continue
+			IgnoreLine = 1
 		if "Hsd-es-id:" in line:
-			continue
+			IgnoreLine = 1
 		if "--------------------------------------------------------------------------------" in line:
-			continue
+			IgnoreLine = 1
 		if "Author:" in line:
-			continue
+			IgnoreLine = 1
 		if "Date:" in line:
-			continue
+			IgnoreLine = 1
 		if "IP Tags:" in line:
-			continue
+			IgnoreLine = 1
 		if "Reviewed-on:" in line:
-			continue
+			IgnoreLine = 1
 		if "Tracker-link:" in line:
-			continue
+			IgnoreLine = 1
 		if "Attestation-link:" in line:
-			continue
+			IgnoreLine = 1
 
 		if "Commit:" in line:
 			CommitHash = line.strip(' ')
+			IgnoreLine = 1
+
+		#
+		# Check Commit message line against warning signals
+		#
+		Found = 0
+		Found, FoundList = check_line_for_signals( IBVNames, line , 'IBV',FoundList, Found, verbose)
+		Found, FoundList = check_line_for_signals( WarningSignals, line , 'Key Word',FoundList, Found, verbose) #todo change Warning to 'Key'
+		Found, FoundList = check_line_for_signals( OEMNames, line , 'Oem',FoundList, Found, verbose)
+		Found, FoundList = check_line_for_signals( MemoryVendors, line , 'Memory Vendor',FoundList, Found, verbose)
+		Found, FoundList = check_line_for_signals( CodeNames, line , 'Code Name',FoundList, Found, verbose)
+		Found, FoundList = check_line_for_signals( RestrictedTechnologies, line , 'Restricted Technology',FoundList, Found, verbose)
+		if 'true' in verbose.lower():
+			print("Signal found at line: " + str(index+1) + ": " + str(Found))
+		if Found == 1:
+			append_warnings(FoundList, WarningBuffer)
+			del FoundList[:]
+			CommitContent.append(line.strip(' '))
+
+		if IgnoreLine == 1:
+			IgnoreLine = 0
 			continue
 
 		if "[Changed Files]" in line:
@@ -181,6 +208,10 @@ def generate_report_content(loglines, verbose):
 		if "PlatSamplePkg" in line:
 			if '[PlatformPkg]' not in TagBuffer:
 				TagBuffer.append('[PlatformPkg]')
+
+		if "BoardPkg" in line:
+			if '[BoardPkg]' not in TagBuffer:
+				TagBuffer.append('[BoardPkg]')
 
 		if "SiliconPkg/SystemAgent/MemoryInit" in line:
 
@@ -216,28 +247,19 @@ def generate_report_content(loglines, verbose):
 			
 		if len(TagBuffer) == 0 and "SiliconPkg/" in line:
 			if '[SiliconPkg]' not in TagBuffer:
-				TagBuffer.append('[SiliconPkg]')	
-
-		#
-		# Check Commit message line against warning signals
-		#
-		Found, FoundList = check_line_for_signals( IBVNames, line , 'IBV',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( WarningSignals, line , 'Key Word',FoundList, Found, verbose) #todo change Warning to 'Key'
-		Found, FoundList = check_line_for_signals( OEMNames, line , 'Oem',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( MemoryVendors, line , 'Memory Vendor',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( CodeNames, line , 'Code Name',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( RestrictedTechnologies, line , 'Restricted Technology',FoundList, Found, verbose)
-
-		if Found == 1:
-			append_warnings(FoundList, WarningBuffer)
-			del FoundList[:]
-			CommitContent.append(line.strip(' '))
+				TagBuffer.append('[SiliconPkg]')
 
 		#
 		# Copy Commit Line Content for last commit in log
 		#
 		if len(WarningBuffer) != 0 and loglines[-1] in line:
 			if not index == 0:
+				if 'true' in verbose.lower() and CommitNumber != 0:
+					print("Commit Number: " + str(CommitNumber) + " end")
+					for warning in WarningBuffer:
+						print(warning)
+				if 'true' in verbose.lower():
+					print("Last Commit End")
 				#
 				# Add commit hash to report entry
 				#
