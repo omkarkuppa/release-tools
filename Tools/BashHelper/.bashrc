@@ -184,6 +184,7 @@ then
     alias connectgit="open 'smb://$my_idsid:$passw@$networkshare/git-source' && open 'smb://$my_idsid:$passw@$networkshare/Git_Release_Notes'"
 else
     alias python36="/c/python36/python.exe"
+    alias backstop="python36 $base/client_sil_code-ccg-bios-release-tool/Tools/Backstop/BackStopTool.py"
     alias textedit="texttool"
     alias oe="explorer.exe /e root, ."
     alias oet="explorer.exe /e root, "
@@ -534,7 +535,10 @@ function rb() {
 function scrub () { 
 if [ "$1" == '' ]
 then
-    shortlog master staging
+    prettylog master staging > $gitlog/scrub.log
+    backstop $gitlog/scrub.log false
+    mv ReportText.txt $gitlog/ReportText.text
+    textedit $gitlog/ReportText.text&
     rb master staging
 else
 	shortlog $1 $2
@@ -1096,7 +1100,7 @@ chg2() {
 #
 prettylog() { 
     #git log "$1".."$2" --name-only --pretty=format:'==========================START=================================================%nCommit: %H%nAuthor: %an %ae%nDate:  %cd%n--------------------------------------------------------------------------------%nIP Tags:%n%n%B%n--------------------------------------------------------------------------------%n[Changed Files]' ./IceLakeSiliconPkg ./IceLakePlatSamplePkg | sed '/^Test-Verified:/d' | sed '/^Reviewed-on:/d' | sed '/^Attestation-link:/d' | sed '/^Signed-off-by:/d' | sed '/^Original commit date:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' > ../../ICL_review_scripts/text.log
-git log "$1".."$2" --pretty=format:"================================================================================ %nCommit: %H %%nAuthor: %cn <%ce> %nDate: %cd %n-------------------------------------------------------------------------------- %n%B%n-------------------------------------------------------------------------------- %n[Changed Files]" --name-only
+git log "$1".."$2" --pretty=format:"================================================================================ %nCommit: %H %nAuthor: %cn <%ce> %nDate: %cd %n-------------------------------------------------------------------------------- %n%B%n-------------------------------------------------------------------------------- %n[Changed Files]" --name-only
 }
 
 #
@@ -1232,18 +1236,18 @@ gitexport() {
     #do things with parameters like $1 such as
     GE
 
-    if [ "$4" == b ]
-    then
-        export extype="B"
-    else
-        export extype="S"
-    fi
-
-    if [ "$5" == p ]
+    if [ "$4" == p ]
     then
         export Gexport="gitexport_Plugin_Arch.py"
     else
         export Gexport="gitexport.py"
+    fi
+
+    if [ "$5" == b ]
+    then
+        export extype="B"
+    else
+        export extype="S"
     fi
 
 if [ "$OS_TYPE" == WIN ]
