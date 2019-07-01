@@ -1,5 +1,5 @@
 #
-#rev 0.9.1.3 Bash Helper
+#rev 0.9.1.4 Bash Helper
 #
 
 #
@@ -15,6 +15,14 @@
 # - make getmrc getsic getversion work in current working directory, not just apple and iafw repos
 # - make all useful functions work on CML
 # - add clone bios release tools repo
+#
+
+#
+# rev 0.9.1.4
+#
+# Fixed many functions, added arax to diff unstaged changes or diff between 2 branches or commits
+# lots of cleanup
+# 
 #
 
 #
@@ -98,9 +106,9 @@ then
 
 else
 
-    alias difftool="compare"
-    alias texttool="Notepad++.exe"
-    alias gitvisualtool="TortoiseGitProc"
+    alias difftool="'/c/Program Files/Araxis/Araxis Merge/Compare.exe'"
+    alias texttool="'/c/Program Files/NotePad++/notepad++.exe'"
+    alias gitvisualtool="'/c/Program Files/TortoiseGit/bin/TortoiseGitProc.exe'"
     alias markdowntool="start"
     alias browser="chrome"
     alias spreadsheettool="start"
@@ -143,6 +151,7 @@ then
 else
     export base="/c/git-source"
     export basew="C:\git-source"
+    export src="$base" #location of IniFiles
     export gitlog="$base/logs"
     export relnotesbase="/c/Users/$my_idsid/Documents/Enabling/Git_Release_Notes"
     export gitlogcsv="$gitlog_networkshare/git-source/GitLogReleases"
@@ -168,7 +177,7 @@ fi #end [ "$OS_TYPE" == MAC ]
     export baseIROW="client_sil_code-ccg-cr-icl-intel"
 
 #
-# Mac Specific Program shortcuts
+# Specific Program shortcuts
 #
 if [ "$OS_TYPE" == MAC ]
 then
@@ -189,8 +198,8 @@ else
     alias oe="explorer.exe /e root, ."
     alias oet="explorer.exe /e root, "
     alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
-    alias checkbash="difftool /c/src/.bashrc /c/src/.bash_profile_mac"
-    alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Profile 1/Bookmarks' /c/src/Bookmarks.bak"
+    alias checkbash="difftool $src/.bashrc $src/.bash_profile_mac"
+    alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Profile 1/Bookmarks' $src/Bookmarks.bak"
 fi #end [ "$OS_TYPE" == MAC ]
 
 #
@@ -201,7 +210,7 @@ then
     alias bashrc="textedit ~/.bash_profile"
     alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
     else
-    alias bashrc="textedit /c/src/.bashrc"
+    alias bashrc="textedit $src/.bashrc"
     alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
     alias rcr="start /c/Users/$my_idsid/Documents/Enabling/HSD-ES_CheatSheet.pptx"
 fi #end [ "$OS_TYPE" == MAC ]
@@ -284,12 +293,12 @@ else
     alias CROW="cd '$base/$baseCROW'"
     alias IROW="cd '$base/$baseIROW'"
     alias CMROW="cd '$base/$baseCMROW'"
-    alias INI="cd /c/src/IniFiles"
+    alias INI="cd $src/IniFiles"
 
     alias shlog="oet '$basew\logs'"
     alias gh="oet '$basew'"
     alias ini="oet 'C:\src\IniFiles'"
-    alias src="cd /c/src"
+    alias src="cd $src"
     alias patch="cd $base/patches"
     alias scripts="cd $base/ScriptDevelopment"
     alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
@@ -303,6 +312,24 @@ alias stagd="git branch -D staging"
 alias mater="git checkout master"
 alias master="git checkout master"
 alias staging="git checkout staging"
+alias tagd="git log --tags --simplify-by-decoration --pretty='format:%ai %d'"
+
+function arax() { 
+    export elipsis=".."
+    if [[ $1 == 'b' ]]
+    then
+        export elipsis="..."
+    fi
+    if [[ $1 != '' ]]
+    then
+        echo $1$elipsis$2
+        git difftool --dir-diff $1$elipsis$2
+    else
+        git difftool --dir-diff
+    fi
+
+
+} 
 
 #
 # Create git tag at certain hash
@@ -1254,48 +1281,48 @@ if [ "$OS_TYPE" == WIN ]
 then
     if [ $1 == t ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
-        #/c/python36/python.exe gitexport.py -c /c/src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        #/c/python36/python.exe gitexport.py -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == i ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == c ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == a ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == cm ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == crow ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntel_ReleaseRepo.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntel_ReleaseRepo.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == irow ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == cmrow ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == plug ]
     then
-        /c/python36/python.exe gitexport_Plugin_Arch.py -c /c/src/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe gitexport_Plugin_Arch.py -c $src/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == edk2 ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == test ]
     then
-        /c/python36/python.exe $Gexport -c /c/src/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
     fi
 else
     if [ $1 == t ]
