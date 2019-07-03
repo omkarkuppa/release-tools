@@ -107,6 +107,7 @@ then
 else
 
     alias difftool="'/c/Program Files/Araxis/Araxis Merge/Compare.exe'"
+    #alias difftool="'/c/Program Files (x86)/Beyond Compare 3/Bcompare.exe'"
     alias texttool="'/c/Program Files/NotePad++/notepad++.exe'"
     alias gitvisualtool="'/c/Program Files/TortoiseGit/bin/TortoiseGitProc.exe'"
     alias markdowntool="start"
@@ -141,10 +142,14 @@ then
     export basew="/Users/$my_idsid/git-source"
     export myutils="/Users/$my_idsid/MyUtils"
     export gitlog="$base/logs"
-    export relnotesbase="/Volumes/Git_Release_Notes"
-    export gitlogcsv="/Volumes/git-source/GitLogReleases"
-    export CB_Targ="/Volumes/git-source/CB_Check/"
+    #export relnotesbase="/Volumes/Git_Release_Notes"
+    export relnotesbase="$base/Git_Release_Notes"
+    #export gitlogcsv="/Volumes/git-source/GitLogReleases"
+    export gitlogcsv="$base/GitLogReleases"
+    #export CB_Targ="/Volumes/git-source/CB_Check/"
+    export CB_Targ="$base/CB_Check/"
     export crtools="/Users/$my_idsid/git-source/iafw-cr-tools"
+    export src="$base/src" #location of IniFiles
 
     # Add path location for Util override
     export PATH=$myutils:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
@@ -157,9 +162,22 @@ else
     export gitlogcsv="$gitlog_networkshare/git-source/GitLogReleases"
     export Merge_Base="/c/Program Files (x86)/Araxis/Araxis Merge/"
     export CB_Targ="$base/CB_Check/"
-    export crtools="/c/git-source/crtools/iafw-cr-tools"
+    export crtools="$base/crtools/iafw-cr-tools"
 
 fi #end [ "$OS_TYPE" == MAC ]
+
+if [ ! -f "$base/newsh_path" ]; then
+    echo "New Instance"
+else
+	# Return to last path from new shell op
+	input="$base/newsh_path"
+	while IFS= read -r line
+	do
+	  echo "Last location: $line"
+	  cd $line
+	done < "$input"
+	rm $base/newsh_path
+fi
 
 #
 # Add re-used paths here for easy maintainence
@@ -266,7 +284,7 @@ then
     alias CMROW="cd '$base/$baseCMROW'"
     alias INI="cd oet $base/src/IniFiles"
 
-    alias shlog="oet '$basew\logs'"
+    alias shlog="oet '$base/logs'"
     alias gh="oet $base"
     alias ini="oet $base/src/IniFiles"
     alias src="cd $base/src/"
@@ -294,6 +312,8 @@ else
     alias IROW="cd '$base/$baseIROW'"
     alias CMROW="cd '$base/$baseCMROW'"
     alias INI="cd $src/IniFiles"
+    alias LOGS="cd '$base/logs'"
+    alias PATCH="cd $base/patches"
 
     alias shlog="oet '$basew\logs'"
     alias gh="oet '$basew'"
@@ -458,7 +478,12 @@ getsic() {
         then 
             export baseICL="ICL"
         fi
+        if [ "$OS_TYPE" == WIN ]
+        then
         textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" 
+        else
+            textedit "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
+        fi 
         export baseICL=$temptgl
     fi
     if [ $1 == c ]
@@ -468,7 +493,12 @@ getsic() {
         then 
         export baseCNL="CNL/Intel"
         fi
+        if [ "$OS_TYPE" == WIN ]
+        then
         textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec"
+        else
+            textedit "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec"
+        fi 
         export baseCNL=$temptgl
     fi
     if [ $1 == cm ]
@@ -479,7 +509,14 @@ getsic() {
         export baseCML="CML/Intel"
         export template=".template"
         fi
+
+        if [ "$OS_TYPE" == WIN ]
+        then
         textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template" | cut -f1 -d:) "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template"
+        else
+            textedit "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template"
+        fi 
+
         export baseCML=$temptgl
         export template=""
     fi
@@ -586,6 +623,7 @@ function applypatch () {
 newsh() {
 if [ "$OS_TYPE" == WIN ]
 then
+    echo $PWD > $base/newsh_path
     if [ "$1" == k ]
     then
         cd "/c/Program Files/Git"
@@ -1168,7 +1206,13 @@ lastrelease() {
       else
         export file=$(ls -tp | grep -v /$ | head -1)
       fi   
+
+    if [ "$OS_TYPE" == MAC ]
+    then
+        Open -a $markdowntool $file
+    else
     start $file
+    fi
     textedit $file
     cd $dir_ret
 }
@@ -1253,6 +1297,67 @@ else
     spreadsheettool $gitlogcsv/gitLogOutput__$1_$2--$3.csv
     textedit $dn/v$3$nn &
 fi #end [ "$OS_TYPE" == WIN ]
+}
+
+#
+# Setup directory structure on new machine
+#
+#
+# Add main git source directory here along with any other non-standard locations
+#
+#    base
+#     |-CB_Check
+#     |-Ext_Check
+#     |-GitLogReleases
+#     |-client_sil_code-ccg-bios-release-tool
+#     |-logs
+#     |-patches
+#     |-crtools
+#     |-IniFiles
+#     |-Plugins
+#     |-Git_Release_Notes
+setupdirs() {
+    if [ ! -d $base/CB_Check ]
+    then
+        mkdir $base/CB_Check
+    fi
+    if [ ! -d $base/Ext_Check ]
+    then
+        mkdir $base/Ext_Check
+    fi
+    if [ ! -d $base/GitLogReleases ]
+    then
+        mkdir $base/GitLogReleases
+    fi
+    if [ ! -d $base/Git_Release_Notes ]
+    then
+        mkdir $base/Git_Release_Notes
+    fi
+    if [ ! -d $base/logs ]
+    then
+        mkdir $base/logs
+    fi
+    if [ ! -d $base/patches ]
+    then
+        mkdir $base/patches
+    fi
+    if [ ! -d $base/Plugins ]
+    then
+        cp -r $base/client_sil_code-ccg-bios-release-tool/Tools/GitExport/Plugins/ $base/Plugins/
+    fi
+    if [ ! -d $base/IniFiles ]
+    then
+        cp -r $base/client_sil_code-ccg-bios-release-tool/Tools/GitExport/Inis/ $base/IniFiles/
+    fi
+    if [ ! -d $base/crtools ]
+    then
+        GH
+        edkrepo clone ./crtools CrTools
+    fi
+    if [ ! -f $crtools/xpg-tools/GitExport/gitexport_Plugin_Arch.py ]
+    then
+        cp $base/client_sil_code-ccg-bios-release-tool/Tools/GitExport/gitexport_Plugin_Arch.py $crtools/xpg-tools/GitExport/gitexport_Plugin_Arch.py
+    fi
 }
 
 #
