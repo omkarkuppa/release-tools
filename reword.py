@@ -56,4 +56,5 @@ for line in logtext:
 		content.append(line)
 		continue
 
-print "".join(content)
+str = "".join(content)
+print(str)
