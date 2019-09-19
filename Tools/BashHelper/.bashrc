@@ -1418,7 +1418,7 @@ then
     fi
     if [ $1 == crow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntel_ReleaseRepo.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == irow ]
     then
