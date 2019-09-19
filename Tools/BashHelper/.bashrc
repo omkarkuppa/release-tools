@@ -193,6 +193,7 @@ fi
     export baseCMROW="client_sil_code-ccg-cr-cml-intel"
     export baseCROW="client_sil_code-ccg-cr-cnl-intel"
     export baseIROW="client_sil_code-ccg-cr-icl-intel"
+    export baseTROW="client_sil_code-ccg-cr-tgl-intel"
 
 #
 # Specific Program shortcuts
@@ -311,9 +312,11 @@ else
     alias CROW="cd '$base/$baseCROW'"
     alias IROW="cd '$base/$baseIROW'"
     alias CMROW="cd '$base/$baseCMROW'"
+    alias TROW="cd '$base/$baseTROW'"
     alias INI="cd $src/IniFiles"
     alias LOGS="cd '$base/logs'"
     alias PATCH="cd $base/patches"
+    alias REVIEW="cd $base/CCG-CNLCFL-SiCReleaseNote"
 
     alias shlog="oet '$basew\logs'"
     alias gh="oet '$basew'"
@@ -701,6 +704,10 @@ clone() {
     then
         git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCMROW
     fi
+    if [ $1 == trow ]
+    then
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseTROW
+    fi
     if [ $1 == tiano ]
     then
         git clone https://github.com/tianocore/edk2.git
@@ -712,6 +719,10 @@ clone() {
     if [ $1 == edk_tf ]
     then
         git clone ssh://$my_idsid@git-amr-7.devtools.intel.com:29418/client_sil_code-ccg-cr-edk2.git
+    fi	
+    if [ $1 == review ]
+    then
+        git clone https://github.com/otcshare/CCG-CNLCFL-SiCReleaseNote.git
     fi	
 }
 
@@ -1416,6 +1427,10 @@ then
     if [ $1 == cmrow ]
     then
         /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == trow ]
+    then
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_TROW.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == plug ]
     then

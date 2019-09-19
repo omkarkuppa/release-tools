@@ -114,7 +114,7 @@ def generate_report_content(loglines, verbose):
 				#
 				for item in CommitContent:
 					if "Changed Files" not in item:
-						ReportText.append("    " + item.strip(' '))
+						ReportText.append("  " + item.strip(' '))
 
 
 				#
@@ -140,6 +140,7 @@ def generate_report_content(loglines, verbose):
 				#
 				del WarningBuffer[:]
 				del CommitContent[:]
+				Found = 0
 			else:
 				del CommitContent[:] #Clear commit comment info for commit that did not have any warnings
 			IgnoreLine = 1
@@ -157,8 +158,8 @@ def generate_report_content(loglines, verbose):
 			IgnoreLine = 1
 		if "Reviewed-by:" in line:
 			IgnoreLine = 1
-		if "Hsd-es-id:" in line:
-			IgnoreLine = 1
+#		if "Hsd-es-id:" in line:
+#			IgnoreLine = 1
 		if "--------------------------------------------------------------------------------" in line:
 			IgnoreLine = 1
 		if "Author:" in line:
@@ -181,7 +182,6 @@ def generate_report_content(loglines, verbose):
 		#
 		# Check Commit message line against warning signals
 		#
-		Found = 0
 		Found, FoundList = check_line_for_signals( IBVNames, line , 'IBV',FoundList, Found, verbose)
 		Found, FoundList = check_line_for_signals( WarningSignals, line , 'Key Word',FoundList, Found, verbose) #todo change Warning to 'Key'
 		Found, FoundList = check_line_for_signals( OEMNames, line , 'Oem',FoundList, Found, verbose)
@@ -193,7 +193,10 @@ def generate_report_content(loglines, verbose):
 		if Found == 1:
 			append_warnings(FoundList, WarningBuffer)
 			del FoundList[:]
-			CommitContent.append(line.strip(' '))
+		if IgnoreLine == 1:
+			IgnoreLine = 0
+			continue
+		CommitContent.append(line.strip(' '))
 
 		if IgnoreLine == 1:
 			IgnoreLine = 0
@@ -283,7 +286,7 @@ def generate_report_content(loglines, verbose):
 				#
 				for item in CommitContent:
 					if "Changed Files" not in item:
-						ReportText.append("    " + item.strip(' '))
+						ReportText.append("  " + item.strip(' '))
 				SuspectCommitCount += 1
 
 				#
