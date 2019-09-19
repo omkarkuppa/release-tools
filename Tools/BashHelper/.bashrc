@@ -1397,7 +1397,7 @@ if [ "$OS_TYPE" == WIN ]
 then
     if [ $1 == t ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        #/c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
         #/c/python36/python.exe gitexport.py -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == i ]
@@ -1430,7 +1430,7 @@ then
     fi
     if [ $1 == trow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_TROW.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == plug ]
     then
