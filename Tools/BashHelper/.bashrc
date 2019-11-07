@@ -1,5 +1,5 @@
 #
-#rev 0.9.1.4 Bash Helper
+#rev 0.9.2.0 Bash Helper
 #
 
 #
@@ -15,6 +15,14 @@
 # - make getmrc getsic getversion work in current working directory, not just apple and iafw repos
 # - make all useful functions work on CML
 # - add clone bios release tools repo
+#
+
+#
+# rev 0.9.2.0
+#
+# added configuration file support to make it easy for anyone to install and update as new functions 
+# show up.
+# 
 #
 
 #
@@ -82,14 +90,18 @@
 # Proxy to get outside intel
 export https_proxy=http://proxy-us.intel.com:911
 
+#Config Key
+export BashHelperKey="1"
+alias xmlparse="/c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools/xml.exe"
+export bh_config=/c/Users/$(whoami)/bash_helper_config.xml
 #
 # Mac or GitBash for Windows
 #
-export OS_TYPE="WIN"
-export my_idsid=""
-export passw="" #restricted content always remove
+export OS_TYPE=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/OS/@V" $bh_config)
+export my_idsid=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/idsid/@V" $bh_config)
+export passw=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/passw/@V" $bh_config)
 export gitlog_networkshare=""
-export networkshare=""
+export networkshare=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/networkshare/@V" $bh_config)
 
 #
 # Tool selections
@@ -106,10 +118,9 @@ then
 
 else
 
-    alias difftool="'/c/Program Files/Araxis/Araxis Merge/Compare.exe'"
-    #alias difftool="'/c/Program Files (x86)/Beyond Compare 3/Bcompare.exe'"
-    alias texttool="'/c/Program Files/NotePad++/notepad++.exe'"
-    alias gitvisualtool="'/c/Program Files/TortoiseGit/bin/TortoiseGitProc.exe'"
+    alias difftool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/difftool/@V" $bh_config)
+    alias texttool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/texttool/@V" $bh_config)
+    alias gitvisualtool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/gitvisualtool/@V" $bh_config)
     alias markdowntool="start"
     alias browser="chrome"
     alias spreadsheettool="start"
@@ -138,7 +149,7 @@ then
 
     source ~/.git-bash-for-mac.sh #setup bash or git on mac   #setup git bash env for mac shell
 
-    export base="/Users/$my_idsid/git-source"
+    export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
     export basew="/Users/$my_idsid/git-source"
     export myutils="/Users/$my_idsid/MyUtils"
     export gitlog="$base/logs"
@@ -148,18 +159,20 @@ then
     export gitlogcsv="$base/GitLogReleases"
     #export CB_Targ="/Volumes/git-source/CB_Check/"
     export CB_Targ="$base/CB_Check/"
-    export crtools="/Users/$my_idsid/git-source/iafw-cr-tools"
+    export crtools="$base/crtools/iafw-cr-tools"
     export src="$base/src" #location of IniFiles
 
     # Add path location for Util override
     export PATH=$myutils:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
 else
-    export base="/c/git-source"
-    export basew="C:\git-source"
-    export src="$base" #location of IniFiles
+    export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
+    export basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
+    export src="/c/src" 
+    export inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
+    export bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
     export gitlog="$base/logs"
-    export relnotesbase="/c/Users/$my_idsid/Documents/Enabling/Git_Release_Notes"
-    export gitlogcsv="$gitlog_networkshare/git-source/GitLogReleases"
+    export relnotesbase="$base/Git_Release_Notes"
+    export gitlogcsv="$base/GitLogReleases"   
     export Merge_Base="/c/Program Files (x86)/Araxis/Araxis Merge/"
     export CB_Targ="$base/CB_Check/"
     export crtools="$base/crtools/iafw-cr-tools"
@@ -184,7 +197,7 @@ fi
 #
     #Apple repos
     export baseAML="client_sil_code_ccg-aml-kc"
-    export baseICL="client_sil_code-icl_prod"
+    export baseICL="CCG-ICL-APPLE"
     export baseCNL="client_sil_code-ccg-cr-all-intel"
     export baseTGL="client_sil_code-ccg-tgl-pss"
     export baseCML="client_sil_code-ccg-cml-kc"
@@ -194,6 +207,7 @@ fi
     export baseCROW="client_sil_code-ccg-cr-cnl-intel"
     export baseIROW="client_sil_code-ccg-cr-icl-intel"
     export baseTROW="client_sil_code-ccg-cr-tgl-intel"
+    export baseTSIC="client_sil_code-ccg-cr-tgl-sic"
 
 #
 # Specific Program shortcuts
@@ -206,7 +220,10 @@ then
     alias oe="open ."
     alias oet="open "
     alias chrome="/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome"
-    alias checkbash="difftool ~/.bash_profile ~/git-source/src/.bash_profile_mac"
+    alias checkbashmac="difftool ~/.bash_profile ~/git-source/src/.bash_profile_mac"
+    alias checkbash="difftool ~/.bash_profile $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
+    
+    alias checkini="difftool $inihome/IniFiles $crtools/xpg-tools/GitExport/IniFiles"  
     alias bookmarks="cp '/Users/$my_idsid/git-source/src/Bookmarks.bak' '/Users/$my_idsid/Library/Application Support/Google/Chrome/Default/Bookmarks'"
     alias showfiles="defaults write com.apple.finder AppleShowAllFiles YES; killall Finder /System/Library/CoreServices/Finder.app"
     alias connectgit="open 'smb://$my_idsid:$passw@$networkshare/git-source' && open 'smb://$my_idsid:$passw@$networkshare/Git_Release_Notes'"
@@ -217,8 +234,10 @@ else
     alias oe="explorer.exe /e root, ."
     alias oet="explorer.exe /e root, "
     alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
-    alias checkbash="difftool $src/.bashrc $src/.bash_profile_mac"
-    alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Profile 1/Bookmarks' $src/Bookmarks.bak"
+    alias checkbash="difftool $bashhome/.bashrc $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
+    alias checkbashmac="difftool $bashhome/.bashrc $bashhome/.bash_profile_mac"
+    alias checkini="difftool $src/IniFiles $crtools/xpg-tools/GitExport/IniFiles"
+    alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Default/Bookmarks' $src/Bookmarks.bak"
 fi #end [ "$OS_TYPE" == MAC ]
 
 #
@@ -227,9 +246,11 @@ fi #end [ "$OS_TYPE" == MAC ]
 if [ "$OS_TYPE" == MAC ]
 then
     alias bashrc="textedit ~/.bash_profile"
+    alias bashconfig="textedit ~/bash_helper_config.xml"
     alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
     else
-    alias bashrc="textedit $src/.bashrc"
+    alias bashrc="textedit $bashhome/.bashrc"
+    alias bashconfig="textedit $bashhome/bash_helper_config.xml"
     alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
     alias rcr="start /c/Users/$my_idsid/Documents/Enabling/HSD-ES_CheatSheet.pptx"
 fi #end [ "$OS_TYPE" == MAC ]
@@ -251,12 +272,25 @@ fi #end [ "$OS_TYPE" == MAC ]
 #
 # Github URLS
 #
-    export ghcml="https://github.com/otcshare/CCG-CML-APPLE.git"
-    export ghicl="https://github.com/otcshare/CCG-ICL-APPLE.git"
-    export ghtgl="https://github.com/otcshare/CCG-TGL-APPLE.git"
-    export ghcnl="https://github.com/otcshare/CCG-APPLE-Intel.git"
-    export ghaml="https://github.com/otcshare/CCG-AML-APPLE.git"
-    export ghcml="https://github.com/otcshare/CCG-CML-APPLE.git"
+    #Apple Repositories
+    export ghcmla="https://github.com/otcshare/CCG-CML-APPLE.git"
+    export ghicla="https://github.com/otcshare/CCG-ICL-APPLE.git"
+    export ghtgla="https://github.com/otcshare/CCG-TGL-APPLE.git"
+    export ghcnla="https://github.com/otcshare/CCG-APPLE-Intel.git"
+    export ghamla="https://github.com/otcshare/CCG-AML-APPLE.git"
+    export ghkbla="https://github.com/otcshare/CCG-KBL-APPLE.git"
+
+    #ROW Repositories
+    export ghcrow="https://github.com/otcshare/CCG-CNLCFL-Generic-FULL.git"
+    export ghirow="https://github.com/otcshare/CCG-ICL-Generic-FULL.git"
+    export ghtrow="https://github.com/otcshare/CCG-TGL-Generic-FULL.git"
+    export ghcmrow="https://github.com/otcshare/CCG-CML-Generic-FULL.git"
+
+    export ghcsic="https://github.com/otcshare/CCG-CNLCFL-Generic-SiC.git"
+    export ghisic="https://github.com/otcshare/CCG-ICL-Generic-SiC.git"
+    export ghtsic="https://github.com/otcshare/CCG-TGL-Generic-SiC.git"
+    export ghcmsic="https://github.com/otcshare/CCG-CML-Generic-SiC.git"
+
 
 #
 #Navigation Shortcuts
@@ -267,6 +301,7 @@ then
     alias CNL="cd '$base/CNL/Intel'"
     alias ICL="cd '$base/ICL/Intel'"
     alias TGL="cd '$base/C1S/Intel'"
+    alias C1S="cd '$base/C1S/Intel'"
     alias CML="cd '$base/CML/Intel'"
     alias AML="cd '$base/KBL/KBL'"
     alias CML="cd '$base/CML/Intel'"
@@ -290,33 +325,47 @@ then
     alias ini="oet $base/src/IniFiles"
     alias src="cd $base/src/"
     alias patch="cd $base/patches"
+    alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
 else
     alias GH="cd $base"
     alias CNL="cd '$base/CNL/Intel'"
     alias ICL="cd '$base/ICL/Intel'"
     alias TGL="cd '$base/C1S/Intel'"
-	alias CML="cd '$base/CML/Intel'"
+    alias C1S="cd '$base/C1S/Intel'"
+    alias CML="cd '$base/CML/Intel'"
     alias AML="cd '$base/KBL/KBL'"
-	alias CML="cd '$base/CML/Intel'"
+    
     alias GE="cd '$crtools/xpg-tools/GitExport'"
     alias IPC="cd '$crtools/xpg-tools/IpClean'"
+    
     alias CNLA="cd '$base/$baseCNL'"
     alias TGLA="cd '$base/$baseTGL'"
     alias ICLA="cd '$base/$baseICL'"
     alias AMLA="cd '$base/$baseAML'"
-    alias EDK2="cd '$base/CCG-Generic-Edk2'"
+
+    alias EDK="cd '$base/CCG-Generic-Edk2'"
     alias TIANO="cd '$base/edk2'"
-    alias EDK2_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
+    alias EDK_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
+    alias EDK_CR="cd $base/Edk2Platforms_IAFW/Edk2"
+
+    alias EDKP="cd '$base/CCG-Generic-EDK2Platforms'"
+    alias TIANOP="cd '$base/edk2-platforms'"
+    alias EDKP_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
+    alias EDKP_CR="cd $base/Edk2Platforms_IAFW/Edk2Platforms"
+
 
     alias CMLA="cd '$base/$baseCML'"
     alias CROW="cd '$base/$baseCROW'"
     alias IROW="cd '$base/$baseIROW'"
     alias CMROW="cd '$base/$baseCMROW'"
     alias TROW="cd '$base/$baseTROW'"
-    alias INI="cd $src/IniFiles"
+    alias TSIC="cd $base/$baseTSIC"
+    alias INI="cd $inihome/IniFiles"
     alias LOGS="cd '$base/logs'"
     alias PATCH="cd $base/patches"
-    alias REVIEW="cd $base/CCG-CNLCFL-SiCReleaseNote"
+    alias RN="cd $base/CCG-CNLCFL-SiCReleaseNote"
+    alias CRT="cd $crtools"
+    alias MF="cd $base/Manifests/iafw-cr-manifest"
 
     alias shlog="oet '$basew\logs'"
     alias gh="oet '$basew'"
@@ -350,9 +399,70 @@ function arax() {
     else
         git difftool --dir-diff
     fi
-
-
 } 
+
+function tagfinder() {
+    if [[ $1 != '' ]]
+    then
+        git tag | grep --ignore-case $1
+    else
+        git tag
+    fi
+}
+
+function branchfinder() {
+    if [[ $1 != '' ]]
+    then
+        git branch -a | grep --ignore-case $1
+    else
+        git branch -a
+    fi
+    
+}
+
+
+alias tf="tagfinder"
+alias bf="branchfinder"
+
+function nav() { 
+
+echo "Navigation Shortcuts: 
+    GH:         (Git Home)      default: $basew or ($base)
+
+    base refers to $base
+    CNL:        (IAFW CNL/CFL)  default: base/CNL/Intel
+    ICL:        (IAFW ICL)      default: base/ICL/Intel
+    TGL:        (IAFW TGL)      default: base/C1S/Intel
+    C1S:        (IAFW C1S)      default: base/C1S/Intel
+    CML:        (IAFW CML)      default: base/CML/Intel
+    AML:        (IAFW AML)      default: base/KBL/KBL
+    KBL:        (IAFW KBL)      default: base/KBL/KBL
+
+    CNLA:       (APL CNL)       default: base/$baseCNL
+    ICLA:       (APL ICL)       default: base/$baseICL
+    CMLA:       (APL CML)       default: base/$baseCML
+    AMLA:       (APL AML)       default: base/$baseAML
+    TGLA:       (APL TGL)       default: base/$baseTGL
+
+    EDK:        (OTC EDK2)      default: base/edk2
+    TIANO:      (OTC EDK2)      default: base/CCG-Generic-Edk2
+    EDK2_TF:    (OTC EDK2)      default: base/client_sil_code-ccg-cr-edk2
+
+    CROW:       (ROW CNL)       default: base/$baseCROW
+    IROW:       (ROW ICL)       default: base/$baseIROW
+    CMROW:      (ROW CML)       default: base/$baseCMROW
+    TROW:       (ROW TGL)       default: base/$baseTROW
+    TSIC:       (ROW TSIC)      default: base/$baseTSIC
+
+    crtools refers to $crtools
+    GE:         (GitExport)     default: crtools/xpg-tools/GitExport
+    IPC:        (IpClean)       default: crtools/xpg-tools/IpClean
+    INI:        (GitExport)     default: $src/IniFiles
+    LOGS:       (IpClean)       default: base/logs
+    PATCH:      (GitExport)     default: base/patches
+    REVIEW:     (IpClean)       default: base/CCG-CNLCFL-SiCReleaseNote
+"
+} #end nav function
 
 #
 # Create git tag at certain hash
@@ -674,7 +784,7 @@ clone() {
     fi
     if [ $1 == i ]
     then
-        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseICL 
+        git clone https://github.com/otcshare/CCG-ICL-APPLE.git
     fi
     if [ $1 == c ]
     then
@@ -707,6 +817,10 @@ clone() {
     if [ $1 == trow ]
     then
         git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseTROW
+    fi
+    if [ $1 == tsic ]
+    then
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseTSIC
     fi
     if [ $1 == tiano ]
     then
@@ -1327,26 +1441,27 @@ fi #end [ "$OS_TYPE" == WIN ]
 #     |-IniFiles
 #     |-Plugins
 #     |-Git_Release_Notes
+
 setupdirs() {
-    if [ ! -d $base/CB_Check ]
-    then
-        mkdir $base/CB_Check
-    fi
+#    if [ ! -d $base/CB_Check ]
+#    then
+#        mkdir $base/CB_Check
+#    fi
     if [ ! -d $base/Ext_Check ]
     then
         mkdir $base/Ext_Check
     fi
-    if [ ! -d $base/GitLogReleases ]
+#    if [ ! -d $base/GitLogReleases ]
+#    then
+#        mkdir $base/GitLogReleases
+#    fi
+#    if [ ! -d $base/Git_Release_Notes ]
+#    then
+#        mkdir $base/Git_Release_Notes
+#    fi
+    if [ ! -d $base/staginglogs ]
     then
-        mkdir $base/GitLogReleases
-    fi
-    if [ ! -d $base/Git_Release_Notes ]
-    then
-        mkdir $base/Git_Release_Notes
-    fi
-    if [ ! -d $base/logs ]
-    then
-        mkdir $base/logs
+        mkdir $base/staginglogs
     fi
     if [ ! -d $base/patches ]
     then
@@ -1369,6 +1484,10 @@ setupdirs() {
     then
         cp $base/client_sil_code-ccg-bios-release-tool/Tools/GitExport/gitexport_Plugin_Arch.py $crtools/xpg-tools/GitExport/gitexport_Plugin_Arch.py
     fi
+    if [ ! -f $bashhome/bash_helper_config.xml ]
+    then
+        cp $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/bash_helper_config.xml $bashhome/bash_helper_config.xml
+    fi
 }
 
 #
@@ -1378,7 +1497,7 @@ setupdirs() {
 gitexport() {
     #do things with parameters like $1 such as
     GE
-
+    date
     if [ "$4" == p ]
     then
         export Gexport="gitexport_Plugin_Arch.py"
@@ -1397,52 +1516,60 @@ if [ "$OS_TYPE" == WIN ]
 then
     if [ $1 == t ]
     then
-        #/c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
-        #/c/python36/python.exe gitexport.py -c $src/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        #/c/python36/python.exe gitexport.py -c $inihome/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == i ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == c ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == a ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == cm ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == crow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == irow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == cmrow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == trow ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -q -s /c/git-source/C1S/Intel -t /c/git-source/client_sil_code-ccg-cr-tgl-intel -$extype $2 -E $3
+    fi
+    if [ $1 == tsic ]
+    then
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL_SIC.ini -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == plug ]
     then
-        /c/python36/python.exe gitexport_Plugin_Arch.py -c $src/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe gitexport_Plugin_Arch.py -c $inihome/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
     fi
     if [ $1 == edk2 ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
+    fi
+    if [ $1 == edkp ]
+    then
+        /c/python36/python.exe $Gexport -c $crtools/xpg-tools/GitExport/DcgEdk2PlatformsRepo.ini -l export_log.text -q -s /c/git-source/Edk2Platforms_IAFW/Edk2Platforms -t  /c/git-source/CCG-Generic-EDK2Platforms -$extype $2 -E $3
     fi
     if [ $1 == test ]
     then
-        /c/python36/python.exe $Gexport -c $src/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
     fi
 else
     if [ $1 == t ]
@@ -1470,4 +1597,5 @@ else
         python gitexport_plugin.py -c '/Users/$my_idsid/git-source/src/IniFiles/Mac Copies/ClientIntelRepoTGL_NVS.ini' -l export_log.text -q -$extype $2 -E $3
     fi
 fi #end [ "$OS_TYPE" == WIN ]
+date
 } 

@@ -1,0 +1,32 @@
+<DATA VERSION="1.0">
+  <USER>
+    <PROFILE>
+      <Key V="1"></Key>
+      <OS V="WIN"></OS>
+      <idsid V="example_idsid"></idsid>
+      <passw V=""></passw>
+      <base V="/c/git-source"></base>
+      <basew V="C:\git-source"></basew>
+      <bashhome V="/c/Users/example_idsid"></bashhome>
+      <inihome V="/c/git-source"></inihome>
+      <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"></difftool>
+      <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"></texttool>
+      <networkshare V=""></networkshare>
+      <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"></gitvisualtool>
+    </PROFILE>
+    <PROFILE>
+      <Key V="2"></Key>
+      <OS V=""></OS>
+      <idsid V=""></idsid>
+      <passw V=""></passw>
+      <base V=""></base>
+      <basew V=""></basew>
+      <bashhome V=""></bashhome>
+      <inihome V=""></inihome>
+      <difftool V=""></difftool>
+      <texttool V=""></texttool>
+      <networkshare V=""></networkshare>
+      <gitvisualtool V=""></gitvisualtool>
+    </PROFILE>
+  </USER>
+</DATA>
