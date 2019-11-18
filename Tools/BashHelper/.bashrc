@@ -106,26 +106,23 @@ export networkshare=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelper
 #
 # Tool selections
 #
+
 if [ "$OS_TYPE" == MAC ]
 then
-
-    alias difftool="compare2" #use meld if no araxis license 
-    export texttool="TextEdit"
-    export gitvisualtool="SourceTree"
-    export markdowntool="MacDown"
-    alias browser="chrome"
-    alias spreadsheettool="open"
-
+    export toolopen="open -a"
+    export excel="Microsoft\ Excel"
+    export word="Microsoft\ Word"
 else
+    export toolopen=""
+    export excel="start excel"
+    export word="start winword"
+fi #end [ "$OS_TYPE" == MAC ]
 
     alias difftool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/difftool/@V" $bh_config)
-    alias texttool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/texttool/@V" $bh_config)
-    alias gitvisualtool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/gitvisualtool/@V" $bh_config)
-    alias markdowntool="start"
-    alias browser="chrome"
-    alias spreadsheettool="start"
-
-fi #end [ "$OS_TYPE" == MAC ]
+    alias texttool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/texttool/@V" $bh_config)"
+    alias gitvisualtool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/gitvisualtool/@V" $bh_config)"
+    alias markdowntool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/markdowntool/@V" $bh_config)"
+    alias spreadsheettool="$toolopen $excel"
 
 #
 # Re-used items
@@ -140,45 +137,41 @@ export bv="BIOS_Version_"
 #     |-Ext_Check
 #     |-GitLogReleases
 #     |-client_sil_code-ccg-bios-release-tool
-#     |-logs
+#     |-staginglogs
 #     |-patches
 #     |-crtools
 
-if [ "$OS_TYPE" == MAC ]
-then
-
-    source ~/.git-bash-for-mac.sh #setup bash or git on mac   #setup git bash env for mac shell
-
-    export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
-    export basew="/Users/$my_idsid/git-source"
-    export myutils="/Users/$my_idsid/MyUtils"
-    export gitlog="$base/logs"
-    #export relnotesbase="/Volumes/Git_Release_Notes"
-    export relnotesbase="$base/Git_Release_Notes"
-    #export gitlogcsv="/Volumes/git-source/GitLogReleases"
-    export gitlogcsv="$base/GitLogReleases"
-    #export CB_Targ="/Volumes/git-source/CB_Check/"
-    export CB_Targ="$base/CB_Check/"
-    export crtools="$base/crtools/iafw-cr-tools"
-    export src="$base/src" #location of IniFiles
-
-    # Add path location for Util override
-    export PATH=$myutils:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
-else
     export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
     export basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
-    export src="/c/src" 
     export inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
     export bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
+
     export gitlog="$base/logs"
     export relnotesbase="$base/Git_Release_Notes"
-    export gitlogcsv="$base/GitLogReleases"   
-    export Merge_Base="/c/Program Files (x86)/Araxis/Araxis Merge/"
+    export gitlogcsv="$base/GitLogReleases"
     export CB_Targ="$base/CB_Check/"
     export crtools="$base/crtools/iafw-cr-tools"
+
+if [ "$OS_TYPE" == MAC ]
+then
+    source ~/.git-bash-for-mac.sh #setup bash or git on mac   #setup git bash env for mac shell
+
+    # Add path location for Util override
+    export PATH=$myutils:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Araxis\ Merge.app/Contents/Utilities:$PATH
+
+    export myutils="/Users/$my_idsid/MyUtils"
+    export src="$base/src" #location of IniFiles
+
+else
+    export src="/c/src" 
+    export relnotesbase="/c/Users/$my_idsid/Documents/Enabling/Git_Release_Notes"
+    export gitlogcsv="$gitlog_networkshare/git-source/GitLogReleases"
 
 fi #end [ "$OS_TYPE" == MAC ]
 
+#
+# jump to last folder, if closed in non home folder
+#
 if [ ! -f "$base/newsh_path" ]; then
     echo "New Instance"
 else
@@ -197,6 +190,7 @@ fi
 #
     #Apple repos
     export baseAML="client_sil_code_ccg-aml-kc"
+    #export baseICL="client_sil_code-icl_prod"
     export baseICL="CCG-ICL-APPLE"
     export baseCNL="client_sil_code-ccg-cr-all-intel"
     export baseTGL="client_sil_code-ccg-tgl-pss"
@@ -212,32 +206,37 @@ fi
 #
 # Specific Program shortcuts
 #
+    alias textedit=texttool
+    alias browser="chrome"
+
 if [ "$OS_TYPE" == MAC ]
 then
-    alias textedit="open -a $texttool"
     alias actpy="source /Users/$my_idsid/python3/bin/activate"
     alias dact="deactivate"
     alias oe="open ."
     alias oet="open "
     alias chrome="/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome"
+    
     alias checkbashmac="difftool ~/.bash_profile ~/git-source/src/.bash_profile_mac"
     alias checkbash="difftool ~/.bash_profile $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
-    
+    alias checkbashconfig="difftool $bashhome/bash_helper_config.xml $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/bash_helper_config.xml"
     alias checkini="difftool $inihome/IniFiles $crtools/xpg-tools/GitExport/IniFiles"  
     alias bookmarks="cp '/Users/$my_idsid/git-source/src/Bookmarks.bak' '/Users/$my_idsid/Library/Application Support/Google/Chrome/Default/Bookmarks'"
     alias showfiles="defaults write com.apple.finder AppleShowAllFiles YES; killall Finder /System/Library/CoreServices/Finder.app"
-    alias connectgit="open 'smb://$my_idsid:$passw@$networkshare/git-source' && open 'smb://$my_idsid:$passw@$networkshare/Git_Release_Notes'"
+    alias connectgit="open 'smb://$my_idsid:$passw@$networkshare/git-source'"
+
 else
     alias python36="/c/python36/python.exe"
     alias backstop="python36 $base/client_sil_code-ccg-bios-release-tool/Tools/Backstop/BackStopTool.py"
-    alias textedit="texttool"
     alias oe="explorer.exe /e root, ."
     alias oet="explorer.exe /e root, "
     alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
     alias checkbash="difftool $bashhome/.bashrc $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
+    alias checkbashconfig="difftool $bashhome/bash_helper_config.xml $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/bash_helper_config.xml"
     alias checkbashmac="difftool $bashhome/.bashrc $bashhome/.bash_profile_mac"
-    alias checkini="difftool $src/IniFiles $crtools/xpg-tools/GitExport/IniFiles"
+    alias checkini="difftool $inihome/IniFiles $crtools/xpg-tools/GitExport/IniFiles"
     alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Default/Bookmarks' $src/Bookmarks.bak"
+
 fi #end [ "$OS_TYPE" == MAC ]
 
 #
@@ -246,7 +245,7 @@ fi #end [ "$OS_TYPE" == MAC ]
 if [ "$OS_TYPE" == MAC ]
 then
     alias bashrc="textedit ~/.bash_profile"
-    alias bashconfig="textedit ~/bash_helper_config.xml"
+    alias bashconfig="textedit $base/src/bash_helper_config.xml"
     alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
     else
     alias bashrc="textedit $bashhome/.bashrc"
@@ -295,38 +294,6 @@ fi #end [ "$OS_TYPE" == MAC ]
 #
 #Navigation Shortcuts
 #
-if [ "$OS_TYPE" == MAC ]
-then
-    alias GH="cd $base"
-    alias CNL="cd '$base/CNL/Intel'"
-    alias ICL="cd '$base/ICL/Intel'"
-    alias TGL="cd '$base/C1S/Intel'"
-    alias C1S="cd '$base/C1S/Intel'"
-    alias CML="cd '$base/CML/Intel'"
-    alias AML="cd '$base/KBL/KBL'"
-    alias CML="cd '$base/CML/Intel'"
-    alias GE="cd '$crtools/xpg-tools/GitExport'"
-    alias IPC="cd '$crtools/xpg-tools/IpClean'"
-    alias CNLA="cd '$base/$baseCNL'"
-    alias TGLA="cd '$base/$baseTGL'"
-    alias ICLA="cd '$base/$baseICL'"
-    alias AMLA="cd '$base/$baseAML'"
-    alias EDK2=""
-    alias TIANO=""
-
-    alias CMLA="cd '$base/$baseCML'"
-    alias CROW="cd '$base/$baseCROW'"
-    alias IROW="cd '$base/$baseIROW'"
-    alias CMROW="cd '$base/$baseCMROW'"
-    alias INI="cd oet $base/src/IniFiles"
-
-    alias shlog="oet '$base/logs'"
-    alias gh="oet $base"
-    alias ini="oet $base/src/IniFiles"
-    alias src="cd $base/src/"
-    alias patch="cd $base/patches"
-    alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
-else
     alias GH="cd $base"
     alias CNL="cd '$base/CNL/Intel'"
     alias ICL="cd '$base/ICL/Intel'"
@@ -353,27 +320,35 @@ else
     alias EDKP_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
     alias EDKP_CR="cd $base/Edk2Platforms_IAFW/Edk2Platforms"
 
-
     alias CMLA="cd '$base/$baseCML'"
     alias CROW="cd '$base/$baseCROW'"
     alias IROW="cd '$base/$baseIROW'"
     alias CMROW="cd '$base/$baseCMROW'"
     alias TROW="cd '$base/$baseTROW'"
     alias TSIC="cd $base/$baseTSIC"
+
     alias INI="cd $inihome/IniFiles"
     alias LOGS="cd '$base/logs'"
     alias PATCH="cd $base/patches"
     alias RN="cd $base/CCG-CNLCFL-SiCReleaseNote"
     alias CRT="cd $crtools"
     alias MF="cd $base/Manifests/iafw-cr-manifest"
+    alias shlog="oet '$basew\staginglogs'"
+    alias patch="cd $base/patches"    
+    alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
+    alias scripts="cd $base/ScriptDevelopment"
+    
+if [ "$OS_TYPE" == MAC ]
+then
+    alias gh="oet $base"
+    alias ini="oet $base/src/IniFiles"
+    alias src="cd $base/src/"
 
-    alias shlog="oet '$basew\logs'"
+else
     alias gh="oet '$basew'"
     alias ini="oet 'C:\src\IniFiles'"
     alias src="cd $src"
-    alias patch="cd $base/patches"
-    alias scripts="cd $base/ScriptDevelopment"
-    alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
+
 fi #end [ "$OS_TYPE" == MAC ]
 
 #
@@ -734,9 +709,10 @@ function applypatch () {
 # Open new bash shell and optional kill current  
 #
 newsh() {
+
+    echo $PWD > $base/newsh_path
 if [ "$OS_TYPE" == WIN ]
 then
-    echo $PWD > $base/newsh_path
     if [ "$1" == k ]
     then
         cd "/c/Program Files/Git"
@@ -770,7 +746,7 @@ then
     #todo things with parameters like $1 such as
     gitvisualtool /command:log /path:.
 else
-    open -a $gitvisualtool .
+    gitvisualtool .
 fi #end [ "$OS_TYPE" == WIN ]
 }
 

@@ -3,14 +3,15 @@
     <PROFILE>
       <Key V="1"></Key>
       <OS V="WIN"></OS>
-      <idsid V="example_idsid"></idsid>
+      <idsid V="InsertYourIdsid"></idsid>
       <passw V=""></passw>
       <base V="/c/git-source"></base>
       <basew V="C:\git-source"></basew>
-      <bashhome V="/c/Users/example_idsid"></bashhome>
+      <bashhome V="/c/Users/InsertYourIdsid"></bashhome>
       <inihome V="/c/git-source"></inihome>
       <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"></difftool>
       <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"></texttool>
+      <markdowntool V="start winword"></markdowntool>
       <networkshare V=""></networkshare>
       <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"></gitvisualtool>
     </PROFILE>
