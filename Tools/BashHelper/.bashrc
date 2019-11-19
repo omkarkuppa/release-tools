@@ -141,9 +141,9 @@ export bv="BIOS_Version_"
 #     |-patches
 #     |-crtools
 
-    export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
-    export basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
-    export inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
+    eval base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
+    eval basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
+    eval inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
     eval bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
 
     export gitlog="$base/logs"
@@ -360,6 +360,7 @@ alias mater="git checkout master"
 alias master="git checkout master"
 alias staging="git checkout staging"
 alias tagd="git log --tags --simplify-by-decoration --pretty='format:%ai %d'"
+alias status="git status"
 
 function arax() { 
     export elipsis=".."
