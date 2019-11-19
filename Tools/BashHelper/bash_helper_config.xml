@@ -3,11 +3,11 @@
     <PROFILE>
       <Key V="1"></Key>
       <OS V="WIN"></OS>
-      <idsid V="InsertYourIdsid"></idsid>
+      <idsid V="$(whoami)"></idsid>
       <passw V=""></passw>
       <base V="/c/git-source"></base>
       <basew V="C:\git-source"></basew>
-      <bashhome V="/c/Users/InsertYourIdsid"></bashhome>
+      <bashhome V="/c/Users/$(whoami)"></bashhome>
       <inihome V="/c/git-source"></inihome>
       <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"></difftool>
       <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"></texttool>

@@ -98,7 +98,7 @@ export bh_config=/c/Users/$(whoami)/bash_helper_config.xml
 # Mac or GitBash for Windows
 #
 export OS_TYPE=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/OS/@V" $bh_config)
-export my_idsid=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/idsid/@V" $bh_config)
+eval my_idsid=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/idsid/@V" $bh_config)
 export passw=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/passw/@V" $bh_config)
 export gitlog_networkshare=""
 export networkshare=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/networkshare/@V" $bh_config)
@@ -144,7 +144,7 @@ export bv="BIOS_Version_"
     export base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
     export basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
     export inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
-    export bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
+    eval bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
 
     export gitlog="$base/logs"
     export relnotesbase="$base/Git_Release_Notes"
