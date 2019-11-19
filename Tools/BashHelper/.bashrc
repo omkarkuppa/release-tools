@@ -15,7 +15,7 @@
 #
 #rev 0.9.5.0 Bash Helper
 #
-add support for installer, custom config locations, config xml input, navigation
+#add support for installer, custom config locations, config xml input, navigation
 
 #
 # rev 0.9.2.0
@@ -138,14 +138,13 @@ else
         echo "/c/Users/$(whoami)/bash_helper_config.xml \n"
         echo "Please go to client_sil_code-ccg-bios-release-tool repository \n"
         echo "and run client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py" 
-        export no_config="y"
+        return
     else
         export configpath="/c/Users/$(whoami)"
     fi
 fi
 
-if [ "$no_config" != "y" ]
-then
+
     export bh_config="$configpath/bash_helper_config.xml" 
     #
     # Mac or GitBash for Windows
@@ -1629,4 +1628,3 @@ then
     fi #end [ "$OS_TYPE" == WIN ]
     date
     } 
-fi
