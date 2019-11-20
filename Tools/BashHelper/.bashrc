@@ -288,6 +288,8 @@ fi
         alias checkbashmac="difftool $bashhome/.bashrc $bashhome/.bash_profile_mac"
         alias checkini="difftool $inihome/IniFiles $crtools/xpg-tools/GitExport/IniFiles"
         alias bookmarks="cp '/C/Users/$my_idsid/AppData/Local/Google/Chrome/User Data/Default/Bookmarks' $src/Bookmarks.bak"
+        alias connectgit="net use Z: '\\\\$networkshare\\git-source' "
+        alias dconnectgit="net use Z: //delete"
 
     fi #end [ "$OS_TYPE" == MAC ]
 
@@ -413,6 +415,11 @@ fi
     alias staging="git checkout staging"
     alias tagd="git log --tags --simplify-by-decoration --pretty='format:%ai %d'"
     alias status="git status"
+	
+    function setgitdiff() {
+        git config --global diff.tool bc
+        git config --global difftool.bc.cmd "'c:/program files (x86)/beyond compare 3/bcompare.exe' "\$LOCAL" "\$REMOTE""
+    }
 
     function arax() { 
         export elipsis=".."
