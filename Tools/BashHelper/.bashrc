@@ -114,6 +114,8 @@ else
         echo "Temporary base: $tempbase"
         export xmlpath="$tempbase/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
         echo $tempbase > /c/Users/$(whoami)/custom_path
+        echo "Opening config xml so that you may update your configuration entries for git-source to $tempbase"
+        Notepad ~/bash_helper_config.xml&
     else
         export xmlpath="/c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
     fi
