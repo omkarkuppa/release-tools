@@ -1,3 +1,4 @@
+echo "BashHelper Start" 
 #
 #rev 0.9.5.0 Bash Helper
 #
@@ -88,45 +89,67 @@
 #
 
 # Proxy to get outside intel
-export https_proxy=http://proxy-us.intel.com:911
+export https_proxy="http://proxy-us.intel.com:911"
 
 #Config Key
 export BashHelperKey="1"
 
-if [ -f /c/Users/$(whoami)/custom_path ]
+if [ -f /c/Users/$(whoami)/custom_path ] || [ -f /Users/$(whoami)/custom_path ]
 then
     # read non-standard path for xmlprofile parse
+if [ -f /c/Users/$(whoami)/custom_path ]
+then
     input="/c/Users/$(whoami)/custom_path"
+    else
+        input="/Users/$(whoami)/custom_path"
+    fi
+
     while IFS= read -r line
     do
       echo "Custom base: $line"
-      export tempbase=$line
+      export tempbase="$line"
     done < "$input"
     export xmlpath="$tempbase/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
-else
-    if [ ! -f /c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools/xml.exe ]
+
+elif [ -f /usr/local/bin/xmlstarlet ]
+    then
+        export xmlpath=/usr/local/bin
+
+elif [ -f /c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools/xml.exe ]
+    then
+        export xmlpath="/c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
+
+elif [ ! -f /c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools/xml.exe ]
     then
         echo "xmlstarlet tool is not present in default location: \n"
-        echo "/c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools/xml.exe \n"
-        echo "If needed, download from http://xmlstar.sourceforge.net/download.php \n"
-        echo "Please enter only the folder path where you downloaded client_sil_code-ccg-bios-release-tool repository (/c/git-source):" 
+        echo "If needed, download from http://xmlstar.sourceforge.net/download.php or brew install xmlstarlet \n"
+        echo "Did you download the client_sil_code-ccg-bios-release-tool repository to a different place than /c/git-source:" 
+        read answer
+        if [ $answer = y* ]
+        then
+            echo "Please enter the location where you downloaded client_sil_code-ccg-bios-release-tool repository:"
         read tempbase
-        echo "Temporary base: $tempbase"
+            echo "Custom biostool base: $tempbase"
         export xmlpath="$tempbase/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
         echo $tempbase > /c/Users/$(whoami)/custom_path
-        echo "Opening config xml so that you may update your configuration entries for git-source to $tempbase"
-        Notepad ~/bash_helper_config.xml&
     else
-        export xmlpath="/c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
+            return
     fi
 fi
 
 alias xmlparse="$xmlpath/xml.exe"
 
+if [ -f /c/Users/$(whoami)/custom_config ] || [ -f /Users/$(whoami)/custom_config ]
+then
 if [ -f /c/Users/$(whoami)/custom_config ]
 then
     # read non-standard path for config
     input="/c/Users/$(whoami)/custom_config"
+    else
+        # read non-standard path for config
+        input="/Users/$(whoami)/custom_config"    
+    fi
+
     while IFS= read -r line
     do
       echo "Custom config path: $line"
@@ -134,28 +157,78 @@ then
     done < "$input"
     eval configpath="$custom_config_path"
 else
-    if [ ! -f /c/Users/$(whoami)/bash_helper_config.xml ]
+    if [[ ! -f /c/Users/$(whoami)/bash_helper_config.xml ]] && [[ ! -f /Users/$(whoami)/git-source/src/bash_helper_config.xml ]]
     then
         echo "bash_helper_config is missing from default location: \n"
-        echo "/c/Users/$(whoami)/bash_helper_config.xml \n"
+        echo "~/bash_helper_config.xml \n"
         echo "Please go to client_sil_code-ccg-bios-release-tool repository \n"
         echo "and run client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py" 
         return
     else
+        if [ -f /c/Users/$(whoami)/bash_helper_config.xml ]
+        then
         export configpath="/c/Users/$(whoami)"
+        else
+            export configpath="/Users/$(whoami)/git-source/src"
+        fi
     fi
 fi
-
-
     export bh_config="$configpath/bash_helper_config.xml" 
-    #
-    # Mac or GitBash for Windows
-    #
-    export OS_TYPE=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/OS/@V" $bh_config)
-    eval my_idsid=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/idsid/@V" $bh_config)
-    export passw=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/passw/@V" $bh_config)
+
+    function fixpaths() {
+        local _output=$1
+		eval _input=\$$_output
+		#echo $_input
+        if [[ $_input == *":/"* ]]
+            then
+                #echo "It's there!"
+		        eval $_output="'/${_input//:}'"
+				#eval display=\$$_output
+				#echo $display
+            fi
+    }
+
+    function makewinpath() {
+        local _output=$1
+		eval _input=\$$_output
+		#echo $_input
+		fixpaths _input
+		eval $_output=$(echo $_input |  sed 's/^\///' | sed 's/\//\\\\/g' | sed 's/^./\0:/')
+		#eval display=\$$_output
+		#echo $display     	
+	}
+
+export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/OS/@V" \
+             -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/idsid/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/passw/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/networkshare/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/difftool/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/texttool/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/gitvisualtool/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/markdowntool/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" \
+			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
+
+    OS_TYPE=$(echo $profile | cut -d '|' -f1 )
+    eval my_idsid=$(echo $profile | cut -d '|' -f2 )
+    export passw=$(echo $profile | cut -d '|' -f3 )
+    export networkshare=$(echo $profile | cut -d '|' -f4 )
+
+	alias difftool=$(echo $profile | cut -d '|' -f5 )
+	alias texttool="$toolopen $(echo $profile | cut -d '|' -f6 )"
+	alias gitvisualtool="$toolopen $(echo $profile | cut -d '|' -f7 )"
+	alias markdowntool="$toolopen $(echo $profile | cut -d '|' -f8 )"
+	
+	eval base=$(echo $profile | cut -d '|' -f9 )
+	eval inihome=$(echo $profile | cut -d '|' -f10 )
+	eval bashhome=$(echo $profile | cut -d '|' -f11 )
+	
+    fixpaths base
+    fixpaths inihome
+    fixpaths bashhome
+
     export gitlog_networkshare=""
-    export networkshare=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/networkshare/@V" $bh_config)
 
     #
     # Tool selections
@@ -172,11 +245,7 @@ fi
         export word="start winword"
     fi #end [ "$OS_TYPE" == MAC ]
 
-        alias difftool=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/difftool/@V" $bh_config)
-        alias texttool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/texttool/@V" $bh_config)"
-        alias gitvisualtool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/gitvisualtool/@V" $bh_config)"
-        alias markdowntool="$toolopen $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/markdowntool/@V" $bh_config)"
-        alias spreadsheettool="$toolopen $excel"
+    alias spreadsheettool="$toolopen $excel"
 
     #
     # Re-used items
@@ -194,11 +263,6 @@ fi
     #     |-staginglogs
     #     |-patches
     #     |-crtools
-
-        eval base=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/base/@V" $bh_config)
-        eval basew=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/basew/@V" $bh_config)
-        eval inihome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" $bh_config)  #location of IniFiles
-        eval bashhome=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
 
         export gitlog="$base/logs"
         export relnotesbase="$base/Git_Release_Notes"
@@ -268,7 +332,7 @@ fi
         alias actpy="source /Users/$my_idsid/python3/bin/activate"
         alias dact="deactivate"
         alias oe="open ."
-        alias oet="open "
+
         alias chrome="/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome"
         
         alias checkbashmac="difftool ~/.bash_profile ~/git-source/src/.bash_profile_mac"
@@ -283,7 +347,7 @@ fi
         alias python36="/c/python36/python.exe"
         alias backstop="python36 $base/client_sil_code-ccg-bios-release-tool/Tools/Backstop/BackStopTool.py"
         alias oe="explorer.exe /e root, ."
-        alias oet="explorer.exe /e root, "
+
         alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
         alias checkbash="difftool $bashhome/.bashrc $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
         alias checkbashconfig="difftool $bashhome/bash_helper_config.xml $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/bash_helper_config.xml"
@@ -295,6 +359,16 @@ fi
 
     fi #end [ "$OS_TYPE" == MAC ]
 
+    function oet () {
+	    export target=$1
+	    if [ "$OS_TYPE" == MAC ]
+        then
+	        open $1
+	    else
+		    makewinpath target
+		    explorer.exe /e root, "$target"
+	    fi
+	}
     #
     # File ShortCuts
     #
@@ -389,20 +463,18 @@ fi
         alias RN="cd $base/CCG-CNLCFL-SiCReleaseNote"
         alias CRT="cd $crtools"
         alias MF="cd $base/Manifests/iafw-cr-manifest"
-        alias shlog="oet '$basew\staginglogs'"
+        alias shlog="oet '$base/staginglogs'"
         alias patch="cd $base/patches"    
         alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
         alias scripts="cd $base/ScriptDevelopment"
         
     if [ "$OS_TYPE" == MAC ]
     then
-        alias gh="oet $base"
         alias ini="oet $base/src/IniFiles"
         alias src="cd $base/src/"
 
     else
-        alias gh="oet '$basew'"
-        alias ini="oet 'C:\src\IniFiles'"
+        alias ini="oet '$inihome/IniFiles'"
         alias src="cd $src"
 
     fi #end [ "$OS_TYPE" == MAC ]
@@ -418,6 +490,29 @@ fi
     alias tagd="git log --tags --simplify-by-decoration --pretty='format:%ai %d'"
     alias status="git status"
 	
+    function setconfig() {
+	    xmlparse ed -O --inplace -u "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/$1/@V" -v "$2" $bh_config
+	}
+
+    function getconfig() {
+	    echo $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/$1/@V" $bh_config)
+	}
+	
+	function dumpprofile() {
+	    echo "Key = $BashHelperKey"
+		echo "OS = $OS_TYPE"
+		echo "idsid = $my_idsid"
+		echo "passw = $passw"		
+		echo "base = $base"
+		echo "bashhome = $bashhome"
+		echo "inihome = $inihome"
+		echo "difftool = $(alias | grep difftool= )"
+		echo "texttool = $(alias | grep texttool= )"
+		echo "markdowntool = $(alias | grep markdowntool= )"
+		echo "networkshare = $networkshare"
+		echo "gitvisualtool = $(alias | grep gitvisualtool= )"
+	}
+
     function setgitdiff() {
         git config --global diff.tool bc
         git config --global difftool.bc.cmd "'c:/program files (x86)/beyond compare 3/bcompare.exe' "\$LOCAL" "\$REMOTE""
@@ -464,7 +559,7 @@ fi
     function nav() { 
 
     echo "Navigation Shortcuts: 
-        GH:         (Git Home)      default: $basew or ($base)
+        GH:         (Git Home)      default: ($base)
 
         base refers to $base
         CNL:        (IAFW CNL/CFL)  default: base/CNL/Intel
@@ -560,7 +655,7 @@ fi
             then 
                 export baseTGL="C1S"
             fi
-            textedit "$basew/$baseTGL/Intel/TigerLakeBoardPkg/BiosId.env"
+            textedit "$base/$baseTGL/Intel/TigerLakeBoardPkg/BiosId.env"
             export baseTGL=$temptgl
         fi
         if [ $1 == i ]
@@ -570,7 +665,7 @@ fi
             then 
                 export baseICL="ICL"
             fi
-            textedit "$basew/$baseICL/Intel/IceLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+            textedit "$base/$baseICL/Intel/IceLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
             export baseICL=$temptgl
         fi
         if [ $1 == c ]
@@ -580,7 +675,7 @@ fi
             then 
             export baseCNL="CNL/Intel"
             fi
-            textedit "$basew/$baseCNL/CannonLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+            textedit "$base/$baseCNL/CannonLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
             export baseCNL=$temptgl
         fi
         if [ $1 == cm ]
@@ -590,7 +685,7 @@ fi
             then 
             export baseCML="CML/Intel"
             fi
-            textedit "$basew/$baseCML/CometLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+            textedit "$base/$baseCML/CometLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
             export baseCML=$temptgl
         fi
         if [ $1 == a ]
@@ -600,7 +695,7 @@ fi
             then 
             export baseAML="KBL/KBL"
             fi
-            textedit "$basew/$baseAML/KabyLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+            textedit "$base/$baseAML/KabyLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
             export baseAML=$temptgl
         fi
     }
@@ -630,7 +725,7 @@ fi
             fi
             if [ "$OS_TYPE" == WIN ]
             then
-            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" 
+                textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
             else
                 textedit "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
             fi 
@@ -1368,7 +1463,7 @@ fi
         done
           else
             export file=$(ls -tp | grep -v /$ | head -1)
-          fi   
+          fi
 
         if [ "$OS_TYPE" == MAC ]
         then
