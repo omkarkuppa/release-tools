@@ -11,7 +11,16 @@ echo "BashHelper Start"
 # Todo
 # - add Nuke function to generate nuke payload and send to a repo
 # - make getmrc getsic getversion work in current working directory, not just apple and iafw repos
-#
+# -    Custom navigation commands
+# -    Helper file
+#     Generate a text file that can be open in the screen
+#     Display test on bash window
+# -    External build command
+# -    Rename arax  (and debug why it didnâ€™t work on always machine)
+# -    Uninstall bash helper
+# -    Optimize load time
+# -    Bash helper upgrade should preserve our configurations and only upgrade the features
+
 
 #
 #rev 0.9.5.0 Bash Helper
@@ -173,8 +182,10 @@ else
         fi
     fi
 fi
+
     export bh_config="$configpath/bash_helper_config.xml" 
 
+# Help Function: usage: fixpaths <environmental_var_with_path> Parameters: Environmental Variable containing a path
     function fixpaths() {
         local _output=$1
 		eval _input=\$$_output
@@ -188,6 +199,7 @@ fi
             fi
     }
 
+# Help Function: usage: makewinpath <environmental_var_with_path> Parameters: Environmental Variable containing a path
     function makewinpath() {
         local _output=$1
 		eval _input=\$$_output
@@ -195,7 +207,7 @@ fi
 		fixpaths _input
 		eval $_output=$(echo $_input |  sed 's/^\///' | sed 's/\//\\\\/g' | sed 's/^./\0:/')
 		#eval display=\$$_output
-		#echo $display     	
+	#echo $display         
 	}
 
 export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/OS/@V" \
@@ -211,6 +223,23 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
 
     OS_TYPE=$(echo $profile | cut -d '|' -f1 )
+#
+# Tool selections
+#
+
+if [ "$OS_TYPE" == MAC ]
+then
+    export toolopen="open -a"
+    export excel="Microsoft\ Excel"
+    export word="Microsoft\ Word"
+else
+    export toolopen=""
+    export excel="start excel"
+    export word="start winword"
+fi #end [ "$OS_TYPE" == MAC ]
+
+
+alias spreadsheettool="$toolopen $excel"
     eval my_idsid=$(echo $profile | cut -d '|' -f2 )
     export passw=$(echo $profile | cut -d '|' -f3 )
     export networkshare=$(echo $profile | cut -d '|' -f4 )
@@ -223,6 +252,8 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 	eval base=$(echo $profile | cut -d '|' -f9 )
 	eval inihome=$(echo $profile | cut -d '|' -f10 )
 	eval bashhome=$(echo $profile | cut -d '|' -f11 )
+export bashhome=$bashhome
+
 	
     fixpaths base
     fixpaths inihome
@@ -230,22 +261,6 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 
     export gitlog_networkshare=""
 
-    #
-    # Tool selections
-    #
-
-    if [ "$OS_TYPE" == MAC ]
-    then
-        export toolopen="open -a"
-        export excel="Microsoft\ Excel"
-        export word="Microsoft\ Word"
-    else
-        export toolopen=""
-        export excel="start excel"
-        export word="start winword"
-    fi #end [ "$OS_TYPE" == MAC ]
-
-    alias spreadsheettool="$toolopen $excel"
 
     #
     # Re-used items
@@ -261,6 +276,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #     |-GitLogReleases
     #     |-client_sil_code-ccg-bios-release-tool
     #     |-staginglogs
+#     |-logs
     #     |-patches
     #     |-crtools
 
@@ -359,7 +375,8 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 
     fi #end [ "$OS_TYPE" == MAC ]
 
-    function oet () {
+# Help Function: usage: oet <folder_path> Parameters: path to folder you want to open in explorer OET(open explorer to)
+function oet() {
 	    export target=$1
 	    if [ "$OS_TYPE" == MAC ]
         then
@@ -490,19 +507,22 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     alias tagd="git log --tags --simplify-by-decoration --pretty='format:%ai %d'"
     alias status="git status"
 	
+# Help Function: usage: setconfig <config_var_name> <value_to_write> Parameters: (1) the profile variable name (2) the value to set
     function setconfig() {
 	    xmlparse ed -O --inplace -u "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/$1/@V" -v "$2" $bh_config
 	}
 
+# Help Function: usage: getconfig <config_var_name> Parameters: (1) the profile variable name
     function getconfig() {
 	    echo $(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/$1/@V" $bh_config)
 	}
 	
+# Help Function: usage: dummprofile Parameters: None
 	function dumpprofile() {
 	    echo "Key = $BashHelperKey"
 		echo "OS = $OS_TYPE"
 		echo "idsid = $my_idsid"
-		echo "passw = $passw"		
+	echo "passw = $passw"        
 		echo "base = $base"
 		echo "bashhome = $bashhome"
 		echo "inihome = $inihome"
@@ -513,12 +533,14 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 		echo "gitvisualtool = $(alias | grep gitvisualtool= )"
 	}
 
+# Help Function: usage: setgitdiff Parameters: None, Sets git diff to beyond compare default
     function setgitdiff() {
         git config --global diff.tool bc
         git config --global difftool.bc.cmd "'c:/program files (x86)/beyond compare 3/bcompare.exe' "\$LOCAL" "\$REMOTE""
     }
 
-    function arax() { 
+# Help Function: usage: arax Parameters: None Opens diff of unstaged changes in a git repo in the default tool
+function arax() {
         export elipsis=".."
         if [[ $1 == 'b' ]]
         then
@@ -533,6 +555,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
         fi
     } 
 
+# Help Function: usage: tagfinder optional:<partial substring of tag> Parameters: (1) a part of the tag name to search for
     function tagfinder() {
         if [[ $1 != '' ]]
         then
@@ -542,6 +565,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
         fi
     }
 
+# Help Function: usage: branchfinder optional:<partial substring of branch> Parameters: (1) a part of the branch name to search for
     function branchfinder() {
         if [[ $1 != '' ]]
         then
@@ -556,7 +580,8 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     alias tf="tagfinder"
     alias bf="branchfinder"
 
-    function nav() { 
+# Help Function: usage: nav Parameters: None Returns list of navigation shortcuts
+function nav() {
 
     echo "Navigation Shortcuts: 
         GH:         (Git Home)      default: ($base)
@@ -596,31 +621,24 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     "
     } #end nav function
 
-    #
-    # Create git tag at certain hash
-    # call tag biosversion hash
-    #
-    function tag() { 
+# Help Function: usage: tag <tag name> <hash> Parameters: (1) tag name (2) hash to tag
+function tag() {
         git tag "$bv${1:0:${#1}}" $2
     } 
 
-    #
-    # checkout either bios version or specific hash
-    #
-    function ck() { 
-        if [[ $1 == b* ]]
+# Help Function: usage: ck <hash/tag/branch> or <b_version #> Parameters: item to checkout
+function ck() {
+	if [[ $1 == b_* ]]
         then
-            git checkout "$bv${1:1:${#1}}"
+		git checkout "$bv${1:2:${#1}}"
             export bv="BIOS_Version_"
         else
             git checkout $1
         fi
     } 
 
-    #
-    # git log bewteen 2 points param1 -> param2 and open in text editor
-    #
-    function shortlog() { 
+# Help Function: usage: shortlog <hash1> <hash2> Parameters: (1) start hash (2) end hash
+function shortlog() {
         git log "$1".."$2" > $gitlog/"$1".."$2".txt
         textedit $gitlog/"$1".."$2".txt&
     } 
@@ -628,7 +646,8 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # function takes base64 patch file from gerrit and converts to .patch in same directory
     #
-    function cb64() { 
+# Help Function: usage: cb64 <base64 file> optional: <output_name> Parameters: (1) base64 (2) name of output file
+function cb64() {
         if [ "$2" == '' ]
         then
             base64 --decode $1 > "$1.patch"
@@ -640,14 +659,15 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # function applies patch from patches location on current repo
     #
-    function applypatch() { 
+# Help Function: usage: applypatch <patchfilename_in_patches_folder> Parameters: (1) patch file to apply 
+function applypatch() {
         git apply "$base/patches/$1"
     } 
 
     #
     # Open folder to check BIOS version of currently checked out repo
     #
-    getversion() { 
+function getversion() {
         if [ $1 == t ]
         then
             export temptgl="$baseTGL"
@@ -703,7 +723,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # Open dec to get SiC Version
     #
-    getsic() {
+function getsic() {
         if [ $1 == t ]
         then
             export temptgl="$baseTGL"
@@ -770,7 +790,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # Open MrcVersion.h to get MRC version
     #
-    getmrc() {
+function getmrc() {
         if [ $1 == t ]
         then
             export temptgl="$baseTGL"
@@ -814,34 +834,37 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     }
 
     #
-    # Kill all open bash shells \\TODO make this work correctly
+# Kill all open bash shells
     #
     if [ "$OS_TYPE" == WIN ]
     then
-    ka() {
-        for pid in $(ps -ef | grep bin/bash | sort | awk '{print $2}'); do echo $pid; done
-    #    for pid in $(ps -ef | grep bin/bash | sort | awk '{print $2}' #| sed 1d); do kill -9 $pid; done
+function ka() {
+    declare -a stack
+    for pid in $(ps -ef | grep bin/bash | sort -k5 | awk '{print $2}'); do echo $pid; stack=($pid "${stack[@]}");done
+    for i in ${stack[@]}; do echo $i; kill $i ; done
+    exit
     }
+
     fi #end [ "$OS_TYPE" == WIN ]
 
     #
     # counts # of commits between 2 commits
     #
-    function revlist () { 
+function revlist () {
         git rev-list --count $1..$2
     }
 
     #
     # rebases commits between 2 tags and allows changing of commit messages
     #
-    function rb() { 
+function rb() {
         git rebase -i $2~$(revlist $1 $2)
     }
 
     #
     # opens up git log between two tags and also sets up rebase operation to select commits that need log message updates
     #
-    function scrub () { 
+function scrub () {
     if [ "$1" == '' ]
     then
         prettylog master staging > $gitlog/scrub.log
@@ -858,14 +881,14 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # Applies patch from patches folder under Git Home dir to current repo
     #
-    function applypatch () { 
+function applypatch () {
         git apply "$base/patches/$1"
     }
 
     #
     # Open new bash shell and optional kill current  
     #
-    newsh() {
+function newsh() {
 
         echo $PWD > $base/newsh_path
     if [ "$OS_TYPE" == WIN ]
@@ -894,10 +917,13 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     fi #end [ "$OS_TYPE" == WIN ]
     }
 
+alias newshell="newsh"
+alias ns="newsh"
+
     #
     # Open git graphical log window for current workind directory
     #
-    log() {
+function log() {
     if [ "$OS_TYPE" == WIN ]
     then
         #todo things with parameters like $1 such as
@@ -910,7 +936,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # Clone Client_Sil_Code repos often used
     #
-    clone() {
+function clone() {
         if [ $1 == t ]
         then
             git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseTGL
@@ -962,28 +988,28 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
         if [ $1 == edk_otc ]
         then
             git clone https://github.com/otcshare/CCG-Generic-Edk2.git
-        fi	
+	fi    
         if [ $1 == edk_tf ]
         then
             git clone ssh://$my_idsid@git-amr-7.devtools.intel.com:29418/client_sil_code-ccg-cr-edk2.git
-        fi	
+	fi    
         if [ $1 == review ]
         then
             git clone https://github.com/otcshare/CCG-CNLCFL-SiCReleaseNote.git
-        fi	
+	fi    
     }
 
     #
     # Open Apple radar provided in param 1 in chrome
     #
-    function radar() { 
-        browser https://bugreport.apple.com/problem/viewproblem?problemID=$1
+function radar() {
+	browser https://chirp.apple.com/problem/$1
     }
 
     #
     # calls edkrepo sync
     #
-    sync() { 
+function sync() {
         if [[ $1 == u ]]
         then
             edkrepo sync --update-local-manifest
@@ -1048,7 +1074,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
         fi
     }
     else 
-    update() {
+function update() {
         if [ $1 == t ]
         then
             TGL
@@ -1105,7 +1131,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #//TODO make this work on MAC
     if [ "$OS_TYPE" == WIN ]
     then
-    ipclean() {
+function ipclean() {
         export ret=$PWD
         IPC
         if [ $1 == t ]
@@ -1128,7 +1154,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #Usage CB program v1 v2 (optional c to use commit vs BIOS_Version_x)
     # Usage: CB program(c,t,i) version_number1 version_number2
     #
-    CB(){
+function CB(){
 
         #
         # export local variables
@@ -1366,7 +1392,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     # outputs changes from tag1 -> tag2 into CSV with commit and title columns
     # Usage: chg program tag1 tag2
     #
-    chg() { 
+function chg() {
         if [[ $4 != c* ]]
         then
             echo "$bv$2".."$bv$3"
@@ -1379,7 +1405,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # using for external build from source
     #
-    ext() { 
+function ext() {
 
     cp -R /c/git-source/ICL/Intel/IceLakePlatSamplePkg/Binaries/ /c/git-source/client_sil_code-ccg-cr-icl-intel/IceLakePlatSamplePkg/
 
@@ -1400,7 +1426,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     # outputs changes from tag1 -> tag2 into CSV with commit and title columns
     # Usage: chg program tag1 tag2
     #
-    chg2() {
+function chg2() {
 
         if [[ $4 == c* ]]
         then
@@ -1416,12 +1442,12 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
             git log "$bv$2".."$bv$3" --pretty=format:'START %s%n%H,|||||%B|||||%nEND' $5 | sed '/^Change-Id:/d' | sed '/^$/d' | sed '/^Original commit date:/d' | sed '/^Original commit hash:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' | sed '/START \[TeamCity\]/,/END/d' | sed '/START Update MRC Release Notes/,/END/d' | sed 's/|||||/"/g' | sed '/^END/d'| sed '/^START/d'> $gitlogcsv/gitLogOutput__$1_$2--$3.csv
         fi
         fi
-    }	
+}    
 
     #
     # shortcut for generating log for ROW code review optimizations work
     #
-    prettylog() { 
+function prettylog() {
         #git log "$1".."$2" --name-only --pretty=format:'==========================START=================================================%nCommit: %H%nAuthor: %an %ae%nDate:  %cd%n--------------------------------------------------------------------------------%nIP Tags:%n%n%B%n--------------------------------------------------------------------------------%n[Changed Files]' ./IceLakeSiliconPkg ./IceLakePlatSamplePkg | sed '/^Test-Verified:/d' | sed '/^Reviewed-on:/d' | sed '/^Attestation-link:/d' | sed '/^Signed-off-by:/d' | sed '/^Original commit date:/d' | sed '/^Hsd-es-id:/d' | sed '/^Reviewed-by:/d' | sed '/^Tested-by:/d' | tr -d '\r' | tr -d '"' > ../../ICL_review_scripts/text.log
     git log "$1".."$2" --pretty=format:"================================================================================ %nCommit: %H %nAuthor: %cn <%ce> %nDate: %cd %n-------------------------------------------------------------------------------- %n%B%n-------------------------------------------------------------------------------- %n[Changed Files]" --name-only
     }
@@ -1429,7 +1455,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #
     # Opens last apple release notes in notepad and word //todo make it open in word
     #
-    lastrelease() { 
+function lastrelease() {
         export dir_ret=$PWD
 
         if [ $1 == t ]
@@ -1479,7 +1505,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     # Used for Apple release notes process
     # gets delta between 2 tags and creates release notes file along with opening diff and .csv in excel for review
     #
-    release() { 
+function release() {
         export dir_ret=$PWD
         echo $dir_ret
         if [ $1 == t ]
@@ -1519,7 +1545,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
             echo $file
             echo $3${file:4}
             export fn=$(basename $file)
-            export dn=$PWD	    
+		export dn=$PWD        
           fi #end [ "$OS_TYPE" == WIN ]   
         
         if [ $1 == c ]
@@ -1575,7 +1601,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     #     |-Plugins
     #     |-Git_Release_Notes
 
-    setupdirs() {
+function setupdirs() {
     #    if [ ! -d $base/CB_Check ]
     #    then
     #        mkdir $base/CB_Check
@@ -1596,6 +1622,10 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
         then
             mkdir $base/staginglogs
         fi
+	if [ ! -d $base/logs ]
+	then
+		mkdir $base/logs
+	fi
         if [ ! -d $base/patches ]
         then
             mkdir $base/patches
@@ -1627,7 +1657,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
     # helper function to call gitexport without having to enter a bunch of text
     # Usage gitexport program commitstart commitend (Optional) b for base export type
     #
-    gitexport() {
+function gitexport() {
         #do things with parameters like $1 such as
         GE
         date

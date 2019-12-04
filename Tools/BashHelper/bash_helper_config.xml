@@ -1,33 +1,17 @@
 <DATA VERSION="1.0">
   <USER>
     <PROFILE>
-      <Key V="1"></Key>
-      <OS V="WIN"></OS>
-      <idsid V="$(whoami)"></idsid>
-      <passw V=""></passw>
-      <base V="/c/git-source"></base>
-      <basew V="C:\git-source"></basew>
-      <bashhome V="/c/Users/$(whoami)"></bashhome>
-      <inihome V="/c/git-source"></inihome>
-      <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"></difftool>
-      <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"></texttool>
-      <markdowntool V="start winword"></markdowntool>
-      <networkshare V=""></networkshare>
-      <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"></gitvisualtool>
-    </PROFILE>
-    <PROFILE>
-      <Key V="2"></Key>
-      <OS V=""></OS>
-      <idsid V=""></idsid>
-      <passw V=""></passw>
-      <base V=""></base>
-      <basew V=""></basew>
-      <bashhome V=""></bashhome>
-      <inihome V=""></inihome>
-      <difftool V=""></difftool>
-      <texttool V=""></texttool>
-      <networkshare V=""></networkshare>
-      <gitvisualtool V=""></gitvisualtool>
-    </PROFILE>
-  </USER>
+      <Key V="1"/>
+      <OS V="WIN"/>
+      <idsid V="$(whoami)"/>
+      <passw V="blank"/>
+      <networkshare V=""/>
+      <base V="/c/git-source"/>
+      <bashhome V="/c/Users/$(whoami)"/>
+      <inihome V="/c/git-source"/>
+      <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"/>
+      <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"/>
+      <markdowntool V="start winword"/>
+            <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"/>
+    </PROFILE>  </USER>
 </DATA>
