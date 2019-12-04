@@ -132,18 +132,19 @@ elif [ ! -f /c/git-source/client_sil_code-ccg-bios-release-tool/Tools/BashHelper
     then
         echo "xmlstarlet tool is not present in default location: \n"
         echo "If needed, download from http://xmlstar.sourceforge.net/download.php or brew install xmlstarlet \n"
-        echo "Did you download the client_sil_code-ccg-bios-release-tool repository to a different place than /c/git-source:" 
-        read answer
-        if [ $answer = y* ]
-        then
-            echo "Please enter the location where you downloaded client_sil_code-ccg-bios-release-tool repository:"
-        read tempbase
-            echo "Custom biostool base: $tempbase"
-        export xmlpath="$tempbase/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools"
-        echo $tempbase > /c/Users/$(whoami)/custom_path
-    else
-            return
-    fi
+		
+	while true; do
+		read -p "Did you download the client_sil_code-ccg-bios-release-tool repository to a different place than /c/git-source?" yn
+		case $yn in
+			[Yy]* ) read -p "Please enter the location where you downloaded client_sil_code-ccg-bios-release-tool repository:" tempbase;
+                   echo "Custom biostool base: $tempbase";
+                   export xmlpath="$tempbase/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Third\ Party\ Tools";
+                   echo $tempbase > /c/Users/$(whoami)/custom_path;
+            break;;
+			[Nn]* ) return;;
+			* ) echo "Please answer yes or no.";;
+		esac
+	done
 fi
 
 alias xmlparse="$xmlpath/xml.exe"

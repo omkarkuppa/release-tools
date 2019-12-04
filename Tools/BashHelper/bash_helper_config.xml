@@ -10,8 +10,9 @@
       <bashhome V="/c/Users/$(whoami)"/>
       <inihome V="/c/git-source"/>
       <difftool V="/c/Program\ Files\ \(x86\)/Beyond\ Compare\ 3/Bcompare.exe"/>
-      <texttool V="/c/Program\ Files/NotePad++/notepad++.exe"/>
+      <texttool V="/c/Program\ Files\ \(x86\)/NotePad++/notepad++.exe"/>
       <markdowntool V="start winword"/>
-            <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"/>
-    </PROFILE>  </USER>
+      <gitvisualtool V="/c/Program\ Files/TortoiseGit/bin/TortoiseGitProc.exe"/>
+    </PROFILE>
+  </USER>
 </DATA>
