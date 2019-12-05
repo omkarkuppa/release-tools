@@ -1,6 +1,6 @@
-echo "BashHelper Start" 
+echo "BashHelper Version 0.9.5.1 Start" 
 #
-#rev 0.9.5.0 Bash Helper
+#rev 0.9.5.1 Bash Helper
 #
 
 #
@@ -20,6 +20,11 @@ echo "BashHelper Start"
 # -    Uninstall bash helper
 # -    Optimize load time
 # -    Bash helper upgrade should preserve our configurations and only upgrade the features
+
+#
+#rev 0.9.5.1 Bash Helper
+#
+#added update_helper, remove_helper functions to invoke Install.py in the BashHelper tools repo
 
 
 #
@@ -260,6 +265,10 @@ export bashhome=$bashhome
     fixpaths inihome
     fixpaths bashhome
 
+
+    export base=$base
+    export inihome=$inihome
+
     export gitlog_networkshare=""
 
 
@@ -324,19 +333,19 @@ export bashhome=$bashhome
     # Add re-used paths here for easy maintainence
     #
         #Apple repos
-        export baseAML="client_sil_code_ccg-aml-kc"
-        #export baseICL="client_sil_code-icl_prod"
-        export baseICL="CCG-ICL-APPLE"
-        export baseCNL="client_sil_code-ccg-cr-all-intel"
-        export baseTGL="client_sil_code-ccg-tgl-pss"
-        export baseCML="client_sil_code-ccg-cml-kc"
+    export b_AML="client_sil_code_ccg-aml-kc"
+    #export b_ICL="client_sil_code-icl_prod"
+    export b_ICL="CCG-ICL-APPLE"
+    export b_CNL="client_sil_code-ccg-cr-all-intel"
+    export b_TGL="client_sil_code-ccg-tgl-pss"
+    export b_CML="client_sil_code-ccg-cml-kc"
 
         #ROW repos
-        export baseCMROW="client_sil_code-ccg-cr-cml-intel"
-        export baseCROW="client_sil_code-ccg-cr-cnl-intel"
-        export baseIROW="client_sil_code-ccg-cr-icl-intel"
-        export baseTROW="client_sil_code-ccg-cr-tgl-intel"
-        export baseTSIC="client_sil_code-ccg-cr-tgl-sic"
+    export b_CMROW="client_sil_code-ccg-cr-cml-intel"
+    export b_CROW="client_sil_code-ccg-cr-cnl-intel"
+    export b_IROW="client_sil_code-ccg-cr-icl-intel"
+    export b_TROW="client_sil_code-ccg-cr-tgl-intel"
+    export b_TSIC="client_sil_code-ccg-cr-tgl-sic"
 
     #
     # Specific Program shortcuts
@@ -453,10 +462,10 @@ function oet() {
         alias GE="cd '$crtools/xpg-tools/GitExport'"
         alias IPC="cd '$crtools/xpg-tools/IpClean'"
         
-        alias CNLA="cd '$base/$baseCNL'"
-        alias TGLA="cd '$base/$baseTGL'"
-        alias ICLA="cd '$base/$baseICL'"
-        alias AMLA="cd '$base/$baseAML'"
+    alias CNLA="cd '$base/$b_CNL'"
+    alias TGLA="cd '$base/$b_TGL'"
+    alias ICLA="cd '$base/$b_ICL'"
+    alias AMLA="cd '$base/$b_AML'"
 
         alias EDK="cd '$base/CCG-Generic-Edk2'"
         alias TIANO="cd '$base/edk2'"
@@ -468,12 +477,12 @@ function oet() {
         alias EDKP_TF="cd '$base/client_sil_code-ccg-cr-edk2'"
         alias EDKP_CR="cd $base/Edk2Platforms_IAFW/Edk2Platforms"
 
-        alias CMLA="cd '$base/$baseCML'"
-        alias CROW="cd '$base/$baseCROW'"
-        alias IROW="cd '$base/$baseIROW'"
-        alias CMROW="cd '$base/$baseCMROW'"
-        alias TROW="cd '$base/$baseTROW'"
-        alias TSIC="cd $base/$baseTSIC"
+    alias CMLA="cd '$base/$b_CML'"
+    alias CROW="cd '$base/$b_CROW'"
+    alias IROW="cd '$base/$b_IROW'"
+    alias CMROW="cd '$base/$b_CMROW'"
+    alias TROW="cd '$base/$b_TROW'"
+    alias TSIC="cd $base/$b_TSIC"
 
         alias INI="cd $inihome/IniFiles"
         alias LOGS="cd '$base/logs'"
@@ -482,7 +491,7 @@ function oet() {
         alias CRT="cd $crtools"
         alias MF="cd $base/Manifests/iafw-cr-manifest"
         alias shlog="oet '$base/staginglogs'"
-        alias patch="cd $base/patches"    
+    alias patch="cd $base/patches"
         alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
         alias scripts="cd $base/ScriptDevelopment"
         
@@ -534,6 +543,17 @@ function oet() {
 		echo "gitvisualtool = $(alias | grep gitvisualtool= )"
 	}
 
+
+# Help Function: usage: remove_helper Parameters: None, Sets git diff to beyond compare default
+function remove_helper() {
+    python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py remove
+}
+
+# Help Function: usage: update_helper Parameters: None, Sets git diff to beyond compare default
+function update_helper() {
+    python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py update
+}
+
 # Help Function: usage: setgitdiff Parameters: None, Sets git diff to beyond compare default
     function setgitdiff() {
         git config --global diff.tool bc
@@ -583,44 +603,13 @@ function arax() {
 
 # Help Function: usage: nav Parameters: None Returns list of navigation shortcuts
 function nav() {
+    python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py n
+} #end nav function
 
-    echo "Navigation Shortcuts: 
-        GH:         (Git Home)      default: ($base)
-
-        base refers to $base
-        CNL:        (IAFW CNL/CFL)  default: base/CNL/Intel
-        ICL:        (IAFW ICL)      default: base/ICL/Intel
-        TGL:        (IAFW TGL)      default: base/C1S/Intel
-        C1S:        (IAFW C1S)      default: base/C1S/Intel
-        CML:        (IAFW CML)      default: base/CML/Intel
-        AML:        (IAFW AML)      default: base/KBL/KBL
-        KBL:        (IAFW KBL)      default: base/KBL/KBL
-
-        CNLA:       (APL CNL)       default: base/$baseCNL
-        ICLA:       (APL ICL)       default: base/$baseICL
-        CMLA:       (APL CML)       default: base/$baseCML
-        AMLA:       (APL AML)       default: base/$baseAML
-        TGLA:       (APL TGL)       default: base/$baseTGL
-
-        EDK:        (OTC EDK2)      default: base/edk2
-        TIANO:      (OTC EDK2)      default: base/CCG-Generic-Edk2
-        EDK2_TF:    (OTC EDK2)      default: base/client_sil_code-ccg-cr-edk2
-
-        CROW:       (ROW CNL)       default: base/$baseCROW
-        IROW:       (ROW ICL)       default: base/$baseIROW
-        CMROW:      (ROW CML)       default: base/$baseCMROW
-        TROW:       (ROW TGL)       default: base/$baseTROW
-        TSIC:       (ROW TSIC)      default: base/$baseTSIC
-
-        crtools refers to $crtools
-        GE:         (GitExport)     default: crtools/xpg-tools/GitExport
-        IPC:        (IpClean)       default: crtools/xpg-tools/IpClean
-        INI:        (GitExport)     default: $src/IniFiles
-        LOGS:       (IpClean)       default: base/logs
-        PATCH:      (GitExport)     default: base/patches
-        REVIEW:     (IpClean)       default: base/CCG-CNLCFL-SiCReleaseNote
-    "
-    } #end nav function
+# Help Function: usage: helpcce Parameters: None Returns list of navigation shortcuts
+function helpcce() {
+    python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py f
+    } #end helpcce function
 
 # Help Function: usage: tag <tag name> <hash> Parameters: (1) tag name (2) hash to tag
 function tag() {
@@ -671,53 +660,53 @@ function applypatch() {
 function getversion() {
         if [ $1 == t ]
         then
-            export temptgl="$baseTGL"
+        export temptgl="$b_TGL"
             if [[ $PWD == *"/C1S/"* ]]
             then 
-                export baseTGL="C1S"
+            export b_TGL="C1S"
             fi
-            textedit "$base/$baseTGL/Intel/TigerLakeBoardPkg/BiosId.env"
-            export baseTGL=$temptgl
+        textedit "$base/$b_TGL/Intel/TigerLakeBoardPkg/BiosId.env"
+        export b_TGL=$temptgl
         fi
         if [ $1 == i ]
         then
-            export temptgl="$baseICL"
+        export temptgl="$b_ICL"
             if [[ $PWD == *"/ICL/"* ]]
             then 
-                export baseICL="ICL"
+            export b_ICL="ICL"
             fi
-            textedit "$base/$baseICL/Intel/IceLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
-            export baseICL=$temptgl
+        textedit "$base/$b_ICL/Intel/IceLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export b_ICL=$temptgl
         fi
         if [ $1 == c ]
         then
-            export temptgl="$baseCNL"
+        export temptgl="$b_CNL"
             if [[ $PWD == *"/CNL/"* ]]
             then 
-            export baseCNL="CNL/Intel"
+        export b_CNL="CNL/Intel"
             fi
-            textedit "$base/$baseCNL/CannonLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
-            export baseCNL=$temptgl
+        textedit "$base/$b_CNL/CannonLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export b_CNL=$temptgl
         fi
         if [ $1 == cm ]
         then
-            export temptgl="$baseCML"
+        export temptgl="$b_CML"
             if [[ $PWD == *"/CML/"* ]]
             then 
-            export baseCML="CML/Intel"
+        export b_CML="CML/Intel"
             fi
-            textedit "$base/$baseCML/CometLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
-            export baseCML=$temptgl
+        textedit "$base/$b_CML/CometLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export b_CML=$temptgl
         fi
         if [ $1 == a ]
         then
-            export temptgl="$baseAML"
+        export temptgl="$b_AML"
             if [[ $PWD == *"/KBL/"* ]]
             then 
-            export baseAML="KBL/KBL"
+        export b_AML="KBL/KBL"
             fi
-            textedit "$base/$baseAML/KabyLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
-            export baseAML=$temptgl
+        textedit "$base/$b_AML/KabyLakePlatSamplePkg/Tools/GenBiosId/BiosId.env"
+        export b_AML=$temptgl
         fi
     }
 
@@ -727,14 +716,14 @@ function getversion() {
 function getsic() {
         if [ $1 == t ]
         then
-            export temptgl="$baseTGL"
+        export temptgl="$b_TGL"
             if [[ $PWD == *"/C1S/"* ]]
             then 
-                export baseTGL="C1S"
+            export b_TGL="C1S"
                 export template=".template"
             fi
-            textedit "$base/$baseTGL/Intel/ClientOneSiliconPkg/SiPkg.dec$template"
-            export baseTGL=$temptgl
+        textedit "$base/$b_TGL/Intel/ClientOneSiliconPkg/SiPkg.dec$template"
+        export b_TGL=$temptgl
             export template=""
         fi
         if [ $1 == i ]
@@ -742,48 +731,48 @@ function getsic() {
             export temptgl="$baseICL"
             if [[ $PWD == *"/ICL/"* ]]
             then 
-                export baseICL="ICL"
+            export b_ICL="ICL"
             fi
             if [ "$OS_TYPE" == WIN ]
             then
-                textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
+            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$b_ICL/Intel/IceLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$b_ICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
             else
-                textedit "$base/$baseICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
+            textedit "$base/$b_ICL/Intel/IceLakeSiliconPkg/SiPkg.dec"
             fi 
-            export baseICL=$temptgl
+        export b_ICL=$temptgl
         fi
         if [ $1 == c ]
         then
-            export temptgl="$baseCNL"
+        export temptgl="$b_CNL"
             if [[ $PWD == *"/CNL/"* ]]
             then 
-            export baseCNL="CNL/Intel"
+        export b_CNL="CNL/Intel"
             fi
             if [ "$OS_TYPE" == WIN ]
             then
-            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec"
+            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$b_CNL/CannonLakeSiliconPkg/SiPkg.dec" | cut -f1 -d:) "$base/$b_CNL/CannonLakeSiliconPkg/SiPkg.dec"
             else
-                textedit "$base/$baseCNL/CannonLakeSiliconPkg/SiPkg.dec"
+            textedit "$base/$b_CNL/CannonLakeSiliconPkg/SiPkg.dec"
             fi 
-            export baseCNL=$temptgl
+        export b_CNL=$temptgl
         fi
         if [ $1 == cm ]
         then
-            export temptgl="$baseCML"
+        export temptgl="$b_CML"
             if [[ $PWD == *"/CML/"* ]]
             then 
-            export baseCML="CML/Intel"
+        export b_CML="CML/Intel"
             export template=".template"
             fi
 
             if [ "$OS_TYPE" == WIN ]
             then
-            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template" | cut -f1 -d:) "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template"
+            textedit -n$(grep -Fn 'Silicon Reference Code versions' "$base/$b_CML/CometLakeSiliconPkg/SiPkg.dec$template" | cut -f1 -d:) "$base/$b_CML/CometLakeSiliconPkg/SiPkg.dec$template"
             else
-                textedit "$base/$baseCML/CometLakeSiliconPkg/SiPkg.dec$template"
+            textedit "$base/$b_CML/CometLakeSiliconPkg/SiPkg.dec$template"
             fi 
 
-            export baseCML=$temptgl
+        export b_CML=$temptgl
             export template=""
         fi
     }
@@ -794,43 +783,43 @@ function getsic() {
 function getmrc() {
         if [ $1 == t ]
         then
-            export temptgl="$baseTGL"
+        export temptgl="$b_TGL"
             if [[ $PWD == *"/C1S/"* ]]
             then 
-            export baseTGL="C1S"
+        export b_TGL="C1S"
             fi
-            textedit "$base/$baseTGL/Intel/ClientOneSiliconPkg/IpBlock/MemoryInit/Tgl/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
-            export baseTGL=$temptgl
+        textedit "$base/$b_TGL/Intel/ClientOneSiliconPkg/IpBlock/MemoryInit/Tgl/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export b_TGL=$temptgl
         fi
         if [ $1 == i ]
         then
-            export temptgl="$baseICL"
+        export temptgl="$b_ICL"
             if [[ $PWD == *"/ICL/"* ]]
             then 
-            export baseICL="ICL"
+        export b_ICL="ICL"
             fi
-            textedit "$base/$baseICL/Intel/IceLakeSiliconPkg/SystemAgent/MemoryInit/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
-            export baseICL=$temptgl
+        textedit "$base/$b_ICL/Intel/IceLakeSiliconPkg/SystemAgent/MemoryInit/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export b_ICL=$temptgl
         fi
         if [ $1 == c ]
         then
-            export temptgl="$baseCNL"
+        export temptgl="$b_CNL"
             if [[ $PWD == *"/CNL/"* ]]
             then 
-            export baseCNL="CNL/Intel"
+        export b_CNL="CNL/Intel"
             fi
-            textedit "$base/$baseCNL/CannonLakeSiliconPkg/SystemAgent/MemoryInitCfl/Library/Private/PeiMemoryInitLib/Source/Include/MrcVersion.h"
-            export baseCNL=$temptgl
+        textedit "$base/$b_CNL/CannonLakeSiliconPkg/SystemAgent/MemoryInitCfl/Library/Private/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export b_CNL=$temptgl
         fi
         if [ $1 == cm ]
         then
-            export temptgl="$baseCML"
+        export temptgl="$b_CML"
             if [[ $PWD == *"/CML/"* ]]
             then 
-            export baseCML="CML/Intel"
+        export b_CML="CML/Intel"
             fi
-            textedit "$base/$baseCML/CometLakeSiliconPkg/SystemAgent/MemoryInitCml/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
-            export baseCML=$temptgl
+        textedit "$base/$b_CML/CometLakeSiliconPkg/SystemAgent/MemoryInitCml/LibraryPrivate/PeiMemoryInitLib/Source/Include/MrcVersion.h"
+        export b_CML=$temptgl
         fi
     }
 
@@ -940,7 +929,7 @@ function log() {
 function clone() {
         if [ $1 == t ]
         then
-            git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseTGL
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$b_TGL
         fi
         if [ $1 == i ]
         then
@@ -948,11 +937,11 @@ function clone() {
         fi
         if [ $1 == c ]
         then
-            git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCNL
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$b_CNL
         fi
         if [ $1 == cm ]
         then
-            git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCML
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$b_CML
         fi
         if [ $1 == a ]
         then
@@ -964,23 +953,23 @@ function clone() {
         fi
         if [ $1 == crow ]
         then
-            git clone ssh://$my_idsid@git-amr-4.devtools.intel.com:29418/$baseCROW
+        git clone ssh://$my_idsid@git-amr-4.devtools.intel.com:29418/$b_CROW
         fi
         if [ $1 == irow ]
         then
-            git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseIROW
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$b_IROW
         fi
         if [ $1 == cmrow ]
         then
-            git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$baseCMROW
+        git clone ssh://$my_idsid@git-amr-2.devtools.intel.com:29418/$b_CMROW
         fi
         if [ $1 == trow ]
         then
-            git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseTROW
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$b_TROW
         fi
         if [ $1 == tsic ]
         then
-            git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$baseTSIC
+        git clone ssh://$my_idsid@git-amr-1.devtools.intel.com:29418/$b_TSIC
         fi
         if [ $1 == tiano ]
         then
