@@ -43,14 +43,22 @@ if command == 'f':
                 
 if command == 'n':
     bashrc_path = os.environ["base"]
-    crtools_path = os.environ["crtools"]
-    ini_path = os.environ["inihome"]
     bashrc_lines = import_bash_helper()
+
     print('Navigation Shortcuts:')
     print('Command \t \t Description \n')
     for index, line in enumerate(bashrc_lines):
         if re.match(re.compile('^\s*alias'),line):
             if re.match(re.compile('.*cd'),line):
-                helpline = line.strip('\t').strip('\n')
-                print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace('$base', bashrc_path).replace('$inihome',ini_path).replace('$crtools',crtools_path).replace('\'','').replace('\"',''))
+                helpline = line.strip('\t').strip('\n').replace('$base', bashrc_path)
+
+                #search for environmental variables other than base in the path
+                m = re.search(re.compile('\$.+'),helpline)
+                if m:
+                    variable = m.string[m.start(0):m.end(0)].split("/")[0].strip('\'').strip('\"')
+                    print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace(variable, os.environ[variable.strip('$').strip('\'')]).replace('\'','').replace('\"',''))
+                else:
+                    print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace('\'','').replace('\"',''))
+
+
                 
