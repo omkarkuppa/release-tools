@@ -4,22 +4,15 @@ import subprocess
 import re
 from pathlib import Path, PureWindowsPath
 
-
 #
 # Support Functions
 #
-
 def import_bash_helper():
-    #bashrc_path = sys.argv[1]
     bashrc_path = os.path.abspath(os.environ["bashhome"][2:] + "/.bashrc")
-    #print(bashrc_path)
     logfile = open(bashrc_path, "r")
     loglines = logfile.readlines()
     logfile.close()
     return loglines
-
-
-
 
 #
 # Main Execution Flow
@@ -40,7 +33,7 @@ if command == 'f':
             if helpline != '':
                 print(helpline.strip('#'))
                 helpline = ''
-                
+
 if command == 'n':
     bashrc_path = os.environ["base"]
     bashrc_lines = import_bash_helper()
@@ -59,6 +52,3 @@ if command == 'n':
                     print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace(variable, os.environ[variable.strip('$').strip('\'')]).replace('\'','').replace('\"',''))
                 else:
                     print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace('\'','').replace('\"',''))
-
-
-                
