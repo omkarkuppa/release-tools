@@ -228,7 +228,7 @@ export profile=$(xmlparse sel -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/
 			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/inihome/@V" \
 			 -o "|" -t -v "/DATA/USER/PROFILE[Key /@V=$BashHelperKey]/bashhome/@V" $bh_config)
 
-    OS_TYPE=$(echo $profile | cut -d '|' -f1 )
+    export OS_TYPE=$(echo $profile | cut -d '|' -f1 )
 #
 # Tool selections
 #
@@ -407,6 +407,7 @@ function oet() {
         else
         alias bashrc="textedit $bashhome/.bashrc"
         alias bashconfig="textedit $bashhome/bash_helper_config.xml"
+    alias bashprofile="textedit ~/.bash_profile"
         alias gepy="textedit '$crtools/xpg-tools/GitExport/gitexport.py'"
         alias rcr="start /c/Users/$my_idsid/Documents/Enabling/HSD-ES_CheatSheet.pptx"
     fi #end [ "$OS_TYPE" == MAC ]
@@ -494,15 +495,13 @@ function oet() {
     alias patch="cd $base/patches"
         alias biostool="cd $base/client_sil_code-ccg-bios-release-tool"
         alias scripts="cd $base/ScriptDevelopment"
+    alias src="cd $src"
         
     if [ "$OS_TYPE" == MAC ]
     then
         alias ini="oet $base/src/IniFiles"
-        alias src="cd $base/src/"
-
     else
         alias ini="oet '$inihome/IniFiles'"
-        alias src="cd $src"
 
     fi #end [ "$OS_TYPE" == MAC ]
 
