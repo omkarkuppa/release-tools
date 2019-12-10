@@ -312,6 +312,9 @@ else
     alias backstop="python36 $base/client_sil_code-ccg-bios-release-tool/Tools/Backstop/BackStopTool.py"
     alias oe="explorer.exe /e root, ."
 
+    alias actpy=""
+    alias dact=""
+
     alias chrome="'/c/Program Files (x86)/Google/Chrome/Application/chrome.exe'"
     alias checkbash="difftool $bashhome/.bashrc $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/.bashrc"
     alias checkbashconfig="difftool $bashhome/bash_helper_config.xml $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/bash_helper_config.xml"
@@ -514,7 +517,11 @@ function remove_helper() {
 # Description: updates bashhelper
 # Description2:
 function update_helper() {
+    export ret=$PWD
+    cd $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/
+    git pull origin development
     python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py update
+    cd $ret
 }
 
 # CCE Help: 
@@ -1036,59 +1043,6 @@ function sync() {
 # Usage: update <charcter for generation>
 # Description: Use EDK REPO to update to latest tip of tree or update all repos
 # Description2: 
-if [ "$OS_TYPE" == WIN ]
-then
-function update() {
-    if [ $1 == t ]
-    then
-        TGL
-        master
-        edkrepo sync
-    fi
-    if [ $1 == i ]
-    then
-        ICL
-        master
-        edkrepo sync
-    fi
-    if [ $1 == c ]
-    then
-        CNL
-        ck CNLBranch
-        edkrepo sync
-    fi
-    if [ $1 == a ]
-    then
-        AML
-        master
-        edkrepo sync
-    fi
-    if [ $1 == cm ]
-    then
-        CML
-        ck CMLBranch
-        edkrepo sync
-    fi
-    if [ $1 == all ]
-    then
-        #AML
-        #master
-        #edkrepo sync --update-local-manifest
-        CNL
-        ck CNLBranch
-        edkrepo sync --update-local-manifest
-        #ICL
-        #master
-        #edkrepo sync --update-local-manifest
-        TGL
-        master
-        edkrepo sync --update-local-manifest
-        CML
-        ck CMLBranch
-        edkrepo sync --update-local-manifest
-    fi
-}
-else 
 function update() {
     if [ $1 == t ]
     then
@@ -1141,7 +1095,6 @@ function update() {
         dact 
     fi
 }
-fi #end [ "$OS_TYPE" == WIN ]
 
 # CCE Help: 
 # Parameters: character to indicate generation like t for tigerlake
