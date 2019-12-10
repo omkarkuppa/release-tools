@@ -14,25 +14,107 @@ def import_bash_helper():
     logfile.close()
     return loglines
 
+def help_specific_function( function , bashrc_lines):
+    usage = ''
+    parameters = ''
+    description = ''
+    description2 = ''
+
+    for index, line in enumerate(bashrc_lines):
+        if re.match(re.compile('# Parameters*'),line):
+            parameters = line.replace('# Parameters: ','')
+
+        if re.match(re.compile('# Usage*'),line):
+            usage = line.replace('# Usage: ','')
+
+        if re.match(re.compile('# Description\: *'),line):
+            description = line.replace('# Description: ','')
+
+        if re.match(re.compile('# Description2*'),line):
+            description2 = line.replace('# Description2: ','')
+
+        if re.match(re.compile('function.+\(\)'),line):
+            if function in line:
+                print(line.strip('\n').replace('function ','').strip('{'))
+
+                if usage != '':
+                    print('\t usage: \t')
+                    print('\t \t '+ usage.strip('#'))
+                    usage = ''
+                if parameters != '':
+                    print('\t parameters: \t')
+                    print('\t \t '+ parameters.strip('#'))
+                    parameters = ''
+                if description != '':
+                    print('\t description:')
+                    print('\t \t '+ description.strip('#').strip('\n'))
+                    description = ''
+                if description2 != '':
+                    print('\t \t '+ description2.strip('#').strip('\n'))
+                    description2 = ''
+                print('\n')
+
+def print_all_help( bashrc_lines ):
+    usage = ''
+    parameters = ''
+    description = ''
+    description2 = ''
+
+    for index, line in enumerate(bashrc_lines):
+        if re.match(re.compile('# Parameters*'),line):
+            parameters = line.replace('# Parameters: ','')
+
+        if re.match(re.compile('# Usage*'),line):
+            usage = line.replace('# Usage: ','')
+
+        if re.match(re.compile('# Description\: *'),line):
+            description = line.replace('# Description: ','')
+
+        if re.match(re.compile('# Description2*'),line):
+            description2 = line.replace('# Description2: ','')
+
+        if re.match(re.compile('function.+\(\)'),line):
+            print(line.strip('\n').replace('function ','').strip('{'))
+
+            if usage != '':
+                print('\t usage: \t')
+                print('\t \t '+ usage.strip('#'))
+                usage = ''
+            if parameters != '':
+                print('\t parameters: \t')
+                print('\t \t '+ parameters.strip('#'))
+                parameters = ''
+            if description != '':
+                print('\t description:')
+                print('\t \t '+ description.strip('#').strip('\n'))
+                description = ''
+            if description2 != '':
+                print('\t \t '+ description2.strip('#').strip('\n'))
+                description2 = ''
+            print('\n')
+
+def print_help_content( function ):
+    bashrc_lines = import_bash_helper()
+
+    if function != '':
+        help_specific_function( function, bashrc_lines)
+    else:
+        print_all_help(bashrc_lines)
+
 #
 # Main Execution Flow
 #
 command = 0
+function = ''
+
 if len(sys.argv) > 1:
     command = sys.argv[1]
-    print( command )
+
+if len(sys.argv) > 2:
+    function = sys.argv[2]
 
 if command == 'f':
-    bashrc_lines = import_bash_helper()
-
-    for index, line in enumerate(bashrc_lines):
-        if re.match(re.compile('# Help Function*'),line):
-            helpline = line.strip('# Help Function')
-        if re.match(re.compile('function.+\(\)'),line):
-            print(line.strip('\n').strip('function'))
-            if helpline != '':
-                print(helpline.strip('#'))
-                helpline = ''
+    print_help_content(function)
 
 if command == 'n':
     bashrc_path = os.environ["base"]
