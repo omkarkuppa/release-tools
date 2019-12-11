@@ -96,6 +96,8 @@ command = 0
 if len(sys.argv) > 1:
     command = sys.argv[1]
     print( command )
+if sys.platform != "darwin":
+    sys.exit()
 
 if command == 'install':
     install()
