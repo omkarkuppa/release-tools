@@ -2,13 +2,17 @@ import os
 import sys
 import subprocess
 import re
-from pathlib import Path, PureWindowsPath
+#from pathlib import Path, PureWindowsPath
 
 #
 # Support Functions
 #
 def import_bash_helper():
-    bashrc_path = os.path.abspath(os.environ["bashhome"][2:] + "/.bashrc")
+    print(sys.platform)
+    if sys.platform == "darwin":
+        bashrc_path = os.path.abspath(os.environ["bashhome"] + "/.bashrc")
+    else:
+        bashrc_path = os.path.abspath(os.environ["bashhome"][2:0] + "/.bashrc")
     logfile = open(bashrc_path, "r")
     loglines = logfile.readlines()
     logfile.close()
