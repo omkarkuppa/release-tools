@@ -508,7 +508,9 @@ function dumpprofile() {
 # Description: removes bashhelper
 # Description2:
 function remove_helper() {
+    actpy
     python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py remove
+    dact
 }
 
 # CCE Help: 
@@ -520,7 +522,9 @@ function update_helper() {
     export ret=$PWD
     cd $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/
     git pull origin development
+    actpy
     python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py update
+    dact
     cd $ret
 }
 
@@ -594,7 +598,9 @@ alias bf="branchfinder"
 # Description: shows all navigation shortcuts provided by bashhelper
 # Description2: 
 function nav() {
+    actpy
     python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py n
+    dact
 } #end nav function
 
 # CCE Help: 
@@ -603,12 +609,14 @@ function nav() {
 # Description: displays usage details for all functions provided by bashhelper
 # Description2: 
 function helpcce() {
+    actpy
     if [[ $1 == '' ]]
     then
-    python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py f
+        python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py f
     else
         python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/helpgen.py f $1
     fi
+    dact
     } #end helpcce function
 
 # CCE Help: 
@@ -1055,7 +1063,7 @@ function update() {
     if [ $1 == i ]
     then
         ICL
-        master
+        ck ICLBranch
         actpy
         edkrepo sync
         dact
@@ -1064,6 +1072,14 @@ function update() {
     then
         CNL
         ck CNLBranch
+        actpy
+        edkrepo sync
+        dact
+    fi
+    if [ $1 == cm ]
+    then
+        CML
+        ck release/cml_1452_00_9
         actpy
         edkrepo sync
         dact
@@ -1642,7 +1658,7 @@ function setupdirs() {
 # Parameters: program commitstart commitend (Optional) <p for plugin architecture> <b for base export type>
 # Usage: gitexport program commitstart commitend (Optional) <p for plugin architecture> <b for base export type>
 # Description: helper function to call gitexport without having to enter a bunch of text
-# Description2: 
+# Description2: param cstm can be used like gitexport cstm <starthash> <endhash> <plugin_enable> <base> <ini_file> <source> <target>
 function gitexport() {
     #do things with parameters like $1 such as
     GE
@@ -1665,60 +1681,55 @@ if [ "$OS_TYPE" == WIN ]
 then
     if [ $1 == t ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
-        #/c/python36/python.exe gitexport.py -c $inihome/IniFiles/ClientIntelRepoTGL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -s $base/C1S/Intel -t $base/$b_TGL/Intel -q -$extype $2 -E $3
     fi
     if [ $1 == i ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -s $base/ICL/Intel -t $base/$b_ICL -$extype $2 -E $3
     fi
     if [ $1 == c ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoCNL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -s $base/CNL/Intel -t $base/$b_CNL -$extype $2 -E $3
     fi
     if [ $1 == a ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepoKBL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_KBL.ini -l export_log.text -q -s $base/KBL/KBL -t $base/$b_AML -$extype $2 -E $3
     fi
     if [ $1 == cm ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CMLA.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -s $base/CML/Intel -t $base/$b_CML -$extype $2 -E $3
     fi
     if [ $1 == crow ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CFL.ini -l export_log.text -q -s $base/CNL/Intel -t $base/$b_CROW -$extype $2 -E $3
     fi
     if [ $1 == irow ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_ICL.ini -l export_log.text -q -s $base/ICL/Intel -t $base/$b_IROW -$extype $2 -E $3
     fi
     if [ $1 == cmrow ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_CML.ini -l export_log.text -q -s $base/CML/Intel -t $base/$b_CMROW -$extype $2 -E $3
     fi
     if [ $1 == trow ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -q -s /c/git-source/C1S/Intel -t /c/git-source/client_sil_code-ccg-cr-tgl-intel -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL.ini -l export_log.text -q -s $base/C1S/Intel -t $base/$b_TROW -$extype $2 -E $3
     fi
     if [ $1 == tsic ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL_SIC.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_TGL_SIC.ini -l export_log.text -q -s $base/$b_TROW -t $base/$b_TSIC -$extype $2 -E $3
     fi
-    if [ $1 == plug ]
+    if [ $1 == cstm ]
     then
-        /c/python36/python.exe gitexport_Plugin_Arch.py -c $inihome/IniFiles/$5 -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $6 -l export_log.text -q -s $7 -t $8 -$extype $2 -E $3
     fi
     if [ $1 == edk2 ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientEdkRepo.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientEdkRepo.ini -l export_log.text -q -s $base/C1S/Edk2 -t $base/CCG-Generic-EDK2 -$extype $2 -E $3
     fi
     if [ $1 == edkp ]
     then
-        /c/python36/python.exe $Gexport -c $crtools/xpg-tools/GitExport/DcgEdk2PlatformsRepo.ini -l export_log.text -q -s /c/git-source/CML/Edk2Platforms -t  /c/git-source/CCG-Generic-EDK2Platforms -$extype $2 -E $3
-    fi
-    if [ $1 == test ]
-    then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientIntelRepo_test.ini -l export_log.text -q -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $crtools/xpg-tools/GitExport/DcgEdk2PlatformsRepo.ini -l export_log.text -q -s $base/C1S/Edk2Platforms -t  $base/CCG-Generic-EDK2Platforms -$extype $2 -E $3
     fi
 else
     if [ $1 == t ]
