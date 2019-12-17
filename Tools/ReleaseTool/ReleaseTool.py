@@ -42,16 +42,57 @@ parser.add_argument('-f', '--fetch_log',
                     'from the current repo between two tags or commits',
                     nargs="*"
                     )
+
+parser.add_argument('-s', '--start_hash', 
+                    help='This command will fetch a staging log '
+                    'from the current repo between two tags or commits',
+                    nargs="*"
+                    )
+
+parser.add_argument('-e', '--end_hash', 
+                    help='This command will fetch a staging log '
+                    'from the current repo between two tags or commits',
+                    nargs="*"
+                    )
+
+parser.add_argument('-ec', '--export_code', 
+                    help='This command will fetch a staging log '
+                    'from the current repo between two tags or commits',
+                    nargs="*"
+                    )
 #
 # Support Functions
 #
-def fetch_log(start, end, workweek, program):
+def fetch_log(args):
+
+#
+# Check arguements: workweek and program are required, starthash and endhash must both be specified or not specified
+#
+    if args.work_week is None \
+        or args.work_week == [] \
+        or args.program is None \
+        or args.program == [] \
+        or (not ((args.start_hash is None or args.start_hash == []) == (args.end_hash is None or args.end_hash == []))):
+        print('Please check parameters: workweek and program are required '
+               'arguments. Also, start is specified, end must also be specified')
+        sys.exit()
+
+    workweek = args.work_week[0]
+    program = args.program[0]
+
+    if args.start_hash is None or args.start_hash == []:
+        start = 'master'
+        end = 'staging'
+    else:
+        start = args.start_hash[0]
+        end = args.start_hash[0]
+
     result = os.system(
-        'git log --pretty=format:"================================================================================ '
-        '%nCommit: %H %nAuthor: %cn <%ce> %nDate: %cd %n'
-        '-------------------------------------------------------------------------------- %n'
-        '%B%n-------------------------------------------------------------------------------- %n[Changed '
-        'Files]" --name-only ' + start + '..' + end + ' > ' + os.environ["base"] + '/staginglogs/pre-staging_' + 'WW' + workweek +'_' + program +'.log')
+    'git log --pretty=format:"================================================================================ '
+    '%nCommit: %H %nAuthor: %cn <%ce> %nDate: %cd %n'
+    '-------------------------------------------------------------------------------- %n'
+    '%B%n-------------------------------------------------------------------------------- %n[Changed '
+    'Files]" --name-only ' + start + '..' + end + ' > ' + os.environ["base"] + '/staginglogs/pre-staging_' + 'WW' + workweek +'_' + program +'.log')
 
     if result != 0:
         print( 'Git reported an error code of: ' + result)
@@ -74,22 +115,36 @@ def run_backstop(log_file,workweek, program):
     else:
         print('Backstop Report created here: ' + os.environ["base"] + '/staginglogs/Report.txt')
 
+def export_code(args):
+#
+# Check arguements: program, starthash, and endhash are required
+#
+    if args.program is None \
+        or args.program == [] \
+        or (((args.start_hash is None or args.start_hash == []) or (args.end_hash is None or args.end_hash == []))):
+        print('Please check parameters: Program is a required '
+               'argument. Also, start and end must be specified')
+        sys.exit()
+
+    program = args.program[0]
+
+    print('got here')
+    print(os.getcwd())
+    os.chdir(os.path.abspath(os.environ["base"]) + "\C1S")
+    os.system("edkrepo sync")
+    print(os.getcwd())
+    print(program)
+#    os.system('git checkout -b staging')
+
+
 #
 # Main Execution Flow
 #
 args = parser.parse_args()
-workweek = ''
-program = ''
-if args.work_week is not None:
-    print(args.work_week)
-    workweek = args.work_week[0]
-
-if args.program is not None:
-    print(args.program)
-    program = args.program[0]
 
 if args.fetch_log is not None:
-    if len(args.fetch_log) <= 2:
-        fetch_log('master', 'staging',workweek, program)
-    else:
-        fetch_log(args.fetch_log[0], args.fetch_log[1],workweek, program)
+    fetch_log(args)
+
+if args.export_code is not None:
+    print(args)
+    export_code(args)

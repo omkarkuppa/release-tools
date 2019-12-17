@@ -5,7 +5,7 @@
       <OS V="WIN"/>
       <idsid V="$(whoami)"/>
       <passw V="blank"/>
-      <networkshare V=""/>
+      <networkshare V="blank"/>
       <base V="/c/git-source"/>
       <bashhome V="/c/Users/$(whoami)"/>
       <inihome V="/c/git-source"/>

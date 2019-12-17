@@ -138,3 +138,23 @@ if command == 'n':
                     print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace(variable, os.environ[variable.strip('$').strip('\'')]).replace('\'','').replace('\"',''))
                 else:
                     print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace('\'','').replace('\"',''))
+
+if command == 'a':
+    bashrc_path = os.environ["base"]
+    bashrc_lines = import_bash_helper()
+### use command line to call alias command and get all installed aliases then parse that output
+    print('List Tool Aliases:')
+    print('Alias \t \t Description \n')
+    for index, line in enumerate(bashrc_lines):
+        if re.match(re.compile('^\s*alias'),line):
+            if not re.match(re.compile('.*cd'),line):
+                helpline = line.strip('\t').strip('\n').replace('$base', bashrc_path)
+
+                #search for environmental variables other than base in the path
+                m = re.search(re.compile('\$.+'),helpline)
+                if m:
+                    variable = m.string[m.start(0):m.end(0)].split("/")[0].strip('\'').strip('\"')
+                    #print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace(variable, os.environ[variable.strip('$').strip('\'')]).replace('\'','').replace('\"',''))
+                    print(helpline)
+                else:
+                    print(helpline.replace('    alias ', ' ').replace('="cd', '     \t \t').replace('\'','').replace('\"',''))

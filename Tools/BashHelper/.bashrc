@@ -521,7 +521,7 @@ function remove_helper() {
 function update_helper() {
     export ret=$PWD
     cd $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/
-    git pull origin development
+    git pull
     actpy
     python $base/client_sil_code-ccg-bios-release-tool/Tools/BashHelper/Install.py update
     dact
