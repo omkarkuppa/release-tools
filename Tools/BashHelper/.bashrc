@@ -402,6 +402,7 @@ fi #end [ "$OS_TYPE" == MAC ]
     alias ICL="cd '$base/ICL/Intel'"
     alias TGL="cd '$base/C1S/Intel'"
     alias C1S="cd '$base/C1S/Intel'"
+    alias RKL="cd '$base/RKL/Intel'"
     alias CML="cd '$base/CML/Intel'"
     alias AML="cd '$base/KBL/KBL'"
     
@@ -585,6 +586,18 @@ function branchfinder() {
         git branch -a
     fi
     
+}
+
+# CCE Help: 
+# Parameters: (1) a part of the branch name to search for
+# Usage: branchfinder optional: <partial substring of tag>
+# Description: searches for tags in current repository
+# Description2: 
+function commitfinder() {
+    if [[ $1 != '' ]]
+    then
+        git branch -r --contains $1
+    fi
 }
 
 
@@ -1725,11 +1738,11 @@ then
     fi
     if [ $1 == edk2 ]
     then
-        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientEdkRepo.ini -l export_log.text -q -s $base/C1S/Edk2 -t $base/CCG-Generic-EDK2 -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientRepo_Edk.ini -l export_log.text -q -s $base/C1S/Edk2 -t $base/CCG-Generic-EDK2 -$extype $2 -E $3
     fi
     if [ $1 == edkp ]
     then
-        /c/python36/python.exe $Gexport -c $crtools/xpg-tools/GitExport/DcgEdk2PlatformsRepo.ini -l export_log.text -q -s $base/C1S/Edk2Platforms -t  $base/CCG-Generic-EDK2Platforms -$extype $2 -E $3
+        /c/python36/python.exe $Gexport -c $inihome/IniFiles/ClientRepo_Edk2Platforms.ini -l export_log.text -q -s $base/C1S/Edk2Platforms -t  $base/CCG-Generic-EDK2Platforms -$extype $2 -E $3
     fi
 else
     if [ $1 == t ]
