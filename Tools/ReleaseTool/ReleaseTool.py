@@ -18,7 +18,7 @@ parser = argparse.ArgumentParser(
         stage of release to simplify the
         process.
 
-        O'Doyle rules!!!'''))
+        '''))
 
 subparsers = parser.add_subparsers(help='sub-command help')
 
