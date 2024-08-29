@@ -1,357 +1,312 @@
 import os
 import sys
+import argparse
+import json
+import re
+from enum import Enum
 
-ToolVersionString = "BackStopTool Version = 0.9"
-MemoryVendors = [ "Hynix", "Micron", "elpida"]
-OEMNames = [ "Acer", "Asus", "Fujitsu", "HuaWei", "Xiaomi", "Toshiba", "Panasonic", "VAIO", "Samsung", "LG", "NEC", "surface", "Quanta", "Compal", "Wistron", "foxconn", "pegatron", "HON HAI", "inventec", "EVGA", "lcfc", "ecs", "Razor", "microstar", "micro star", "gigabyte", "biostar", "AMD", "asrock", "clevo", "byd", "nvidia", "HP", "Dell", "Lenovo", "Apple", "Microsoft", "Google", "FTS", "MSFT"]
-IBVNames = [ "Pheonix", "Insyde", "AMI", "BIOSOFT", "America MegaTrend"]
-WarningSignals = [ "future","silicon bug", "strap", "silent","step", "stepping","restricted", "internal", "HW", "HW Bug","chicken", " silicon ", "fuse", "http", "hardware", "Workaround", "work around", " WA ", " W/A ","bypass","security","kc","key customer" ,"useless","revert","qdf","sku", "security" , "psirt" , "prt", "brand", "marketing", "branding", "fusing", "qsr"]
+ToolVersion = 0.91
 
-RestrictedTechnologies = [] 
-CodeNames = []
+SkipLineList = [
+	'HSD:',
+	'Signed-off-by:',
+	'Tested-by:',
+	'Test-Verified:',
+	'Reviewed-by:',
+	'Original commit date:',
+	'IP Tags:',
+	'Reviewed-on:',
+	'Author:',
+	'Date:',
+	'--------------------------------------------------------------------------------',
+	'This reverts commit',
+	'Attestation-link:',
+	'Tracker-link:'
+]
 
-SpecialChars = ["/","\\"," ",".","-","[", "]"]
+class IpSection(Enum):
+	Header = 0
+	Tag = 1 
+	PathTrigger = 2
 
-SuspectCommitCount = 0
+	def GetIpSections(program_expand):
+		'''
+		Get Ip sections.
 
-TagBuffer = []
-WarningReporter = []
-WarningReporterCommits = []
-Verbose = 'False'
+		Args:
+			program_expand(in): Full Program Name
+		return:
+			ip_sections: ip section array for program
+		'''
+		# Same as Release Notes tool.
+		#
+		# Entry format [['Section Header','Tag',['Path Trigger1', 'Path Trigger2']]
+		#
+		ip_sections = [['System Agent','[SA]',['SystemAgent']], \
+						['Pch','[PCH]',['Pch']], \
+						['MRC','[MRC]',['SystemAgent/MemoryInit','IpBlock/MemoryInit']], \
+						['CPU','[CPU]',['Cpu']], \
+						['AMT','[AMT]',['Amt']], \
+						['GPIO','[GPIO]',['Gpio']], \
+						['ThunderBolt','[TBT]',['Tbt']], \
+						['Type C SubSystem','[TCSS]',['Tcss']], \
+						['Management Engine','[ME]',['IpBlock/Me/']], \
+						['SiliconPkg','[SiliconPkg]',['ClientOneSiliconPkg']], \
+						[program_expand + 'BoardPkg','[BoardPkg]',[program_expand + 'BoardPkg']], \
+						['Asl','[ASL]',['.asl', '.ASL']]]
+		
+		return ip_sections
 
-def get_file_contents(filename, attributes, file_encoding):
+def AddTagBaseOffChangedFile(line, TagBuffer, ProgramName):
+	'''
+	Add Tag commit base off changed file
 
-	file = open(filename, attributes, encoding=file_encoding)
-	file_contents = file.readlines()
-	file.close()
+	Args:
+		line(in): Commit line that has change file path
+		TagBuffer(in/out): Buffer of tags for commit
+		ProgramName(in): Program Name
+	'''
+	for Ip in IpSection.GetIpSections(ProgramName):
+		for PathTrigger in Ip[IpSection.PathTrigger.value]:
+			if PathTrigger.lower() in line.lower():
+				if Ip[IpSection.Tag.value] not in TagBuffer:
+					TagBuffer.append(Ip[IpSection.Tag.value])
+				continue
 
-	return file_contents
 
-def write_file_contents(filename, attributes, content_lines, verbose):
+def CheckLineForWarning (WarningJson, Line, FoundList, Verbose, ChangeFileLine):
+	'''
+	Check line for warnings
 
-	with open(filename, attributes) as f:
-		for item in content_lines:
-			if 'true' in verbose.lower():
-				print(item)
-			f.write("%s" % item)
+	Args:
+		Warning[in]: Warning Json
+		Line[in]: Line to check if there a warning
+		FoundList[in/out]: Append new warning found to the list
+		Verbose[in]: Provide more detail output
+		ChangeFileLine[in]: is it a change file line
+	return:
+		FoundWarning: True if warning keyword was founded, else False
+		MarkKeyword: String of warning keyword marked
+	'''
+	FoundWarning = False
 
-def check_line_for_signals( signal_list, line ,signal_name,FoundList,Found, verbose):
+	# Create string of all whitespace
+	# We will add '^' same position as keywords are found.
+	MarkKeyword = ' ' * len(Line) + '\n'
 
-	for signal in signal_list:
-		for char in SpecialChars:
-			if ((char + signal.lower() + char) in line.lower()) or ((signal.lower() + char) in line.lower()) or ((char + signal.lower()) in line.lower()) or (signal.lower()+ "\n" == line.lower()) :
-				Found = 1
+	for WarningList in WarningJson["Warnings"]:
+		for Warning in WarningList["List"]:
+			if ChangeFileLine and Warning["SearchFilePath"] == False:
+				continue
 
-				if '  --Commit Message Contains '+ signal_name + ': ' + signal + '\n' not in FoundList:
-					FoundList.append('  --Commit Message Contains '+ signal_name + ': ' + signal + '\n')
-					if 'true' in verbose.lower():
-						print(signal)
-						print(line)
+			# Use finditer to find all Warning Keyword
+			SearchWarning = re.compile("\\b" + Warning["Keyword"] + "|" + Warning["Keyword"] +"\\b", re.RegexFlag.IGNORECASE | re.RegexFlag.MULTILINE)
 
-	return Found, FoundList
+			IsKeywordFound = False
+			for FoundKeyword in SearchWarning.finditer(Line):
+				IsKeywordFound = True
+				MarkKeyword = MarkKeyword[:FoundKeyword.start()] + "^"*(FoundKeyword.end()-FoundKeyword.start()) + MarkKeyword[FoundKeyword.end():]
+				if Verbose:
+					print(Warning["Keyword"])
+					print(Line)
+			
+			if IsKeywordFound:
+				FoundWarning =  True
+				FoundList.append('--Commit Message Contains '+ WarningList["Type"] + ': ' + Warning["Keyword"] + '\n')
 
-def append_warnings(FoundList, WarningBuffer):
+	return FoundWarning, MarkKeyword
+
+def AppendWarning(FoundList, WarningBuffer):
+	'''
+	Add warning to Buffer
+
+	Args:
+		FoundList[in]: List of Warning that were found
+		WarningBuffer[in/out]: List of warning
+	'''
 	for warning in FoundList:
 		if warning not in WarningBuffer:
 			WarningBuffer.append(warning)
 
-	return WarningBuffer
+def AddCommitToReport (ReportText, WarningBuffer, CommitBuffer, CommitId, TagBuffer, WarningReport):
+	'''
+	Add Commit to Report that we found a warning/tag issue
 
-
-def generate_report_content(loglines, verbose):
+	Args:
+		ReportText[in/out]: Report
+		WarningBuffer[in]: Warning found
+		CommitBuffer[in]: Commit message
+		CommitId[in]: Commit ID
+		TagBuffer[in]: Tags that should be added
+		WarningReport[in/out]: Warning report
+	'''
+	#
+	# Add commit hash to report entry
+	#
+	ReportText.append('*********************************************************************************\n')
+	ReportText.append(CommitId)
+	ReportText.append('*********************************************************************************\n')
+	ReportText.append('\n')
 
 	#
-	# Declarations
+	# Add IP tags to report entry
 	#
-	CommitContent = []
-	WarningBuffer = []
+	for line in TagBuffer:
+		if line in TagBuffer[-1]:
+			ReportText.append(line + '\n')
+		else:
+			ReportText.append(line + ', ')
+	ReportText.append('\n')
+	
+	#
+	# Add actual commit message content to report entry
+	#
+	for item in CommitBuffer:
+		ReportText.append("  " + item)
 
+	#
+	# Add detected errors to report entry
+	#
+	ReportText.append('\n')
+	ReportText.append('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n')
+	ReportText.append("Potential Errors Below:\n")
+	ReportText.append('\n')
+
+	for warning in WarningBuffer:
+		ReportText.append("  " + warning)
+		
+		#
+		# used later for report summary section at bottom of report
+		#
+		WarningReport.append("  " + CommitId[:15] + "    "+ warning)
+	ReportText.append("\n")
+
+def GenerateReportContent(LogLines, WarningJson, Verbose, ProgramName):
+	'''
+	Generate Report Content
+
+	Args:
+		LogLines[in]: Commit Log 
+		WarningsJson[in]: Warning Lists in JSON
+		Verbose[in]: Provide more detail output
+		ProgramName[in]: Program Name
+	return:
+		ReportText: Report text
+	'''
 	ReportText = []
-	Found = 0
-	IgnoreLine = 0
+	CommitBuffer = []
+	WarningBuffer = []
+	TagBuffer = []
+	WarningReport = []
+	CommitId = ''
+	CommitNum = 0
 	SuspectCommitCount = 0
-	CommitHash = ""
-	FoundList = []
-	CommitNumber = 0
 
+	FoundWarningList = []
+	FoundWarning = False
+	ChangeFileLine = False
 
-	for index, line in enumerate(loglines):
-		if "================================================================================" in line and index == 0:
-			del WarningBuffer[:]
-			del CommitContent[:]
-			CommitNumber = 1
-			if 'true' in verbose.lower():
-				print("Signal found at line: " + str(index+1) + ": 0")
-			continue
-		if "================================================================================" in line:
-			if 'true' in verbose.lower() and CommitNumber != 0:
-				print("Commit Number: " + str(CommitNumber) + " end")
-				for warning in WarningBuffer:
-					print(warning)
-			CommitNumber += 1
+	for index, line in enumerate(LogLines):
+		# Found next Commit or last line of log
+		if "================================================================================" in line or index == len(LogLines)-1:
+			CommitNum += 1
+
+			# if previous commit had warning then add it to report
 			if len(WarningBuffer) != 0:
 				SuspectCommitCount += 1
-				#
-				# Add commit hash to report entry
-				#
-				ReportText.append('*********************************************************************************\n')
-				ReportText.append(CommitHash.strip(' '))
-				ReportText.append('*********************************************************************************\n')
-				ReportText.append('\n')
+				AddCommitToReport (ReportText, WarningBuffer, CommitBuffer, CommitId, TagBuffer, WarningReport)
 
-				#
-				# Add IP tags to report entry
-				#
-				for line in TagBuffer:
-					if line in TagBuffer[-1]:
-						ReportText.append(line.strip(' ') + '\n')
-					else:
-						ReportText.append(line.strip(' ') + ', ')
-				ReportText.append('\n')
-				
-				#
-				# Add actual commit message content to report entry
-				#
-				for item in CommitContent:
-					if "Changed Files" not in item:
-						ReportText.append("  " + item.strip(' '))
-
-
-				#
-				# Add detected errors to report entry
-				#
-				ReportText.append('\n')
-				ReportText.append('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n')
-				ReportText.append("Potential Errors Below:\n")
-				ReportText.append('\n')
-
-				for warning in WarningBuffer:
-					ReportText.append("  " + warning.strip(' '))
-					
-					#
-					# used later for report summary section at bottom of report
-					#
-					WarningReporter.append("  " + warning.strip(' '))
-					WarningReporterCommits.append("  " + CommitHash.strip(' '))
-				ReportText.append("\n")
-
-				#
-				# Clear report info for current commit before continuing
-				#
-				del WarningBuffer[:]
-				del CommitContent[:]
-				Found = 0
-			else:
-				del CommitContent[:] #Clear commit comment info for commit that did not have any warnings
-			IgnoreLine = 1
-		if "HSD:" in line:
-			IgnoreLine = 1
-		if "Signed-off-by:" in line:
-			IgnoreLine = 1
-		if "Tested-by:" in line:
-			IgnoreLine = 1
-		if "Test-Verified:" in line:
-			IgnoreLine = 1
-		if "Reviewed-by:" in line:
-			IgnoreLine = 1
-		if "Original commit date:" in line:
-			IgnoreLine = 1
-		if "Reviewed-by:" in line:
-			IgnoreLine = 1
-#		if "Hsd-es-id:" in line:
-#			IgnoreLine = 1
-		if "--------------------------------------------------------------------------------" in line:
-			IgnoreLine = 1
-		if "Author:" in line:
-			IgnoreLine = 1
-		if "Date:" in line:
-			IgnoreLine = 1
-		if "IP Tags:" in line:
-			IgnoreLine = 1
-		if "Reviewed-on:" in line:
-			IgnoreLine = 1
-		if "Tracker-link:" in line:
-			IgnoreLine = 1
-		if "Attestation-link:" in line:
-			IgnoreLine = 1
-
+			# clear buffers
+			CommitBuffer.clear()
+			WarningBuffer.clear()
+			TagBuffer.clear()
+			ChangeFileLine = False
+			continue
+		
+		# Get Commit ID
 		if "Commit:" in line:
-			CommitHash = line.strip(' ')
-			IgnoreLine = 1
-
-		#
-		# Check Commit message line against warning signals
-		#
-		Found, FoundList = check_line_for_signals( IBVNames, line , 'IBV',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( WarningSignals, line , 'Key Word',FoundList, Found, verbose) #todo change Warning to 'Key'
-		Found, FoundList = check_line_for_signals( OEMNames, line , 'Oem',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( MemoryVendors, line , 'Memory Vendor',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( CodeNames, line , 'Code Name',FoundList, Found, verbose)
-		Found, FoundList = check_line_for_signals( RestrictedTechnologies, line , 'Restricted Technology',FoundList, Found, verbose)
-		if 'true' in verbose.lower():
-			print("Signal found at line: " + str(index+1) + ": " + str(Found))
-		if Found == 1:
-			append_warnings(FoundList, WarningBuffer)
-			del FoundList[:]
-		if IgnoreLine == 1:
-			IgnoreLine = 0
-			continue
-		CommitContent.append(line.strip(' '))
-
-		if IgnoreLine == 1:
-			IgnoreLine = 0
+			CommitId = line.strip(' ')
 			continue
 
-		if "[Changed Files]" in line:
-			del TagBuffer[:] # Clear tag buffer before scanning files changed to identify IPs affected by this commit
+		# Skip line if its part of list
+		if any (s in line for s in SkipLineList):
+			continue
 
-		#
-		# Get tags from file names in log
-		#
-		if "PlatSamplePkg" in line:
-			if '[PlatformPkg]' not in TagBuffer:
-				TagBuffer.append('[PlatformPkg]')
+		#Skip looking at file pathnames
+		if "Changed Files" in line:
+			ChangeFileLine = True
 
-		if "BoardPkg" in line:
-			if '[BoardPkg]' not in TagBuffer:
-				TagBuffer.append('[BoardPkg]')
+		if ChangeFileLine:
+			AddTagBaseOffChangedFile(line, TagBuffer, ProgramName)
+		
 
-		if "SiliconPkg/SystemAgent/MemoryInit" in line:
+		FoundWarning, MarkKeyword = CheckLineForWarning ( WarningJson, line, FoundWarningList, Verbose, ChangeFileLine)
+		
+		CommitBuffer.append(line)
+		if FoundWarning:
+			AppendWarning(FoundWarningList, WarningBuffer)
+			FoundWarning = False
+			FoundWarningList.clear()
+			CommitBuffer.append(MarkKeyword)
 
-			if '[MRC]' not in TagBuffer:
-				TagBuffer.append('[MRC]')
-		if "SiliconPkg/SystemAgent" in line and not ("MemoryInit" in line or "Mrc" in line):
-			if '[SA]' not in TagBuffer:
-				TagBuffer.append('[SA]')
+	#
+	# Report number of suspected issues in summary at end of report
+	#
+	ReportText.append('################################################################################\n')
+	ReportText.append('\n')
+	ReportText.append('Report Summary: Backstop found ' + str(SuspectCommitCount) + ' suspect commits for review \n\n')
+	ReportText.append('Warnings Found:\n')
+	ReportText.extend(WarningReport)
 
-		if "SiliconPkg/Pch" in line:
-			if '[PCH]' not in TagBuffer:
-				TagBuffer.append('[PCH]')
+	return ReportText
 
-		if "SiliconPkg/Cpu" in line:
-			if '[CPU]' not in TagBuffer:
-				TagBuffer.append('[CPU]')
+def ParseArgs ():
+	'''
+	Parse command line arguments
 
-		if "SiliconPkg/Amt" in line:
-			if '[AMT]' not in TagBuffer:
-				TagBuffer.append('[AMT]')
+	Return:
+		ArgumentParser: Argument Parser
+	'''
+	parser = argparse.ArgumentParser ("Back Stop Tool v{}".format(ToolVersion))
+	parser.add_argument ("CommitLogPath", help="Commit Log File Path")
+	# Need to tag BoardPkg
+	parser.add_argument ("ProgramName", help="Program Name ex. MeteorLake. Need to tag BoardPkg.")
+	parser.add_argument ("-o", "--Output", help="Output File Path", default="ReportText.txt")
+	parser.add_argument ("-v", "--Verbose", help="Provide more detail output", action='store_true')
+	
+	return parser.parse_args ()
 
-		if "SiliconPkg/Tbt" in line:
-			if '[TBT]' not in TagBuffer:
-				TagBuffer.append('[TBT]')
+def main ():
+	args = ParseArgs ()
 
-		if "SiliconPkg/Me" in line:
-			if '[ME]' not in TagBuffer:
-				TagBuffer.append('[ME]')
+	#
+	# Open Commit Log
+	#
+	with open(args.CommitLogPath, "r", encoding="utf8") as f:
+		LogLines = f.readlines ()
+	#
+	# Open Warning Json
+	#	
+	ToolPath = os.path.dirname(os.path.abspath(sys.argv[0]))
+	JsonPath = os.path.join(ToolPath, 'Warnings.json')
+	with open (JsonPath, "r") as f:
+		WarningsJson = json.load(f)
 
-		if ".asl" in line or ".ASL" in line:
-			if '[ASL]' not in TagBuffer:
-				TagBuffer.append('[ASL]')
-			
-		if len(TagBuffer) == 0 and "SiliconPkg/" in line:
-			if '[SiliconPkg]' not in TagBuffer:
-				TagBuffer.append('[SiliconPkg]')
+	#
+	# Scrub file and generate report
+	#
+	ReportText = GenerateReportContent(LogLines, WarningsJson, args.Verbose, args.ProgramName)
 
-		#
-		# Copy Commit Line Content for last commit in log
-		#
-		if len(WarningBuffer) != 0 and loglines[-1] in line:
-			if not index == 0:
-				if 'true' in verbose.lower() and CommitNumber != 0:
-					print("Commit Number: " + str(CommitNumber) + " end")
-					for warning in WarningBuffer:
-						print(warning)
-				if 'true' in verbose.lower():
-					print("Last Commit End")
-				#
-				# Add commit hash to report entry
-				#
-				ReportText.append('*********************************************************************************\n')
-				ReportText.append(CommitHash.strip(' '))
-				ReportText.append('*********************************************************************************\n')
-				ReportText.append('\n')
-				
-				#
-				# Add IP tags to report entry
-				#
-				for line in TagBuffer:
-					if line in TagBuffer[-1]:
-						ReportText.append(line.strip(' ') + '\n')
-					else:
-						ReportText.append(line.strip(' ') + ', ')
-				ReportText.append('\n')
-				
-				#
-				# Add actual commit message content to report entry
-				#
-				for item in CommitContent:
-					if "Changed Files" not in item:
-						ReportText.append("  " + item.strip(' '))
-				SuspectCommitCount += 1
+	#
+	# Write report to file
+	#
+	Report = "".join(ReportText)
 
-				#
-				# Add detected errors to report entry
-				#
-				ReportText.append('\n')
-				ReportText.append('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n')
-				ReportText.append("Potential Errors Below:\n")
-				ReportText.append('\n')
+	with open(args.Output, "w") as f:
+		f.write(Report)
+		
+	if args.Verbose:
+		print(Report)
 
-				for warning in WarningBuffer:
-					ReportText.append("  " + warning.strip(' '))
-					
-					#
-					# used later for report summary section at bottom of report
-					#
-					WarningReporter.append("  " + warning.strip(' '))
-					WarningReporterCommits.append("  " + CommitHash.strip(' '))
-
-				#
-				# Clear report info for current commit before continuing
-				#
-				del WarningBuffer[:]
-				del CommitContent[:]
-
-	return SuspectCommitCount, ReportText
-
-
-if '--v' in sys.argv[1]:
-	print(ToolVersionString)
-	exit()
-#
-# Import file content from log
-#
-loglines = get_file_contents(sys.argv[1], "r", "utf8")
-if len(sys.argv) > 2:
-	Verbose = sys.argv[2]
-
-#
-# Scrub file and generate report
-#
-SuspectCommitCount, ReportText = generate_report_content(loglines, Verbose)
-
-ReportContent = []
-
-
-#
-# Add in report content from previous processing
-#
-for line in ReportText:
-	ReportContent.append(line)
-
-#
-# Report number of suspected issues in summary at end of report
-#
-ReportContent.append('################################################################################\n')
-#ReportContent.append('Report Summary:\n')
-ReportContent.append('\n')
-ReportContent.append('Report Summary: Backstop found ' + str(SuspectCommitCount) + ' suspect commits for review \n\n')
-ReportContent.append('Warnings Found:\n')
-for index, warning in enumerate(WarningReporter):
-	ReportContent.append(WarningReporterCommits[index][:17])
-	ReportContent.append("  " + warning)
-
-#
-# Write out to file
-#
-write_file_contents( "ReportText.txt", 'w', ReportContent, Verbose)
+if __name__ == "__main__":
+    main ()

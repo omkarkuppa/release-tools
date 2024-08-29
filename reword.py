@@ -1,60 +1,53 @@
-import os
-import sys
-
-# Author: simon.hsu@intel.com
-
 # Usage Example.
 # git filter-branch -f --msg-filter "python reword.py file.log" WW24_2017..HEAD
 
-commit_id = os.environ["GIT_COMMIT"]
+import os
+import sys
 
-logfile = open(sys.argv[1], "r")
-loglines = logfile.readlines()
-logfile.close()
+SkipLineList = [
+	"Author:",
+	"Date:",
+	"================================================================================",
+	"--------------------------------------------------------------------------------",
+	"This reverts commit",
+	"Attestation-link:",
+	"Tracker-link:",
+	"https://",
+]
 
-logtext = []
+# Before this script is ran, git filter-branch will update 
+# the GIT_COMMIT environment variable.
+# This commit will be reworded.
+CommitId = os.environ["GIT_COMMIT"]
+CommitLine = "Commit: " + CommitId
 
-for line in loglines:
-	if "Author:" in line:
-		continue
-	if "Date:" in line:
-		continue
-	if "Original commit hash:" in line:
-		continue
-	if "Original commit date:" in line:
-		continue
-	if "HSD:" in line:
-		continue
-	if "Hsd-es-id:" in line:
-		continue
-	if "================================================================================" in line:
-		continue
-	if "--------------------------------------------------------------------------------" in line:
-		continue
-	if "This reverts commit" in line:
-		continue
-	if "Attestation-link:" in line:
-		continue
-	if "Tracker-link:" in line:
-		continue
-	if "https://" in line:
-		continue
-	if not line.split():
-		continue
-	logtext.append(line.strip(' '))
+LogFile = open(sys.argv[1], "r")
+LogLines = LogFile.readlines()
+LogFile.close()
 
-flag = 0
-content = []
+NewCommitMessage = []
+FoundCommit = False
 
-for line in logtext:
-	if flag == 1 and "[Changed Files]" in line:
+for line in LogLines:
+	# Find the commit
+	if not FoundCommit:
+		if CommitLine in line:
+			FoundCommit = True
+		continue
+
+	#
+	# CommitId was found parse and create new commit message
+	#
+
+	# Skip line if its part of SkipLineList
+	if any (s in line for s in SkipLineList):
+		continue
+
+	# At the end of Commit Message 
+	if "[Changed Files]" in line:
 		break
-	if commit_id in line:
-		flag = 1
-		continue
-	if flag == 1:
-		content.append(line)
-		continue
 
-str = "".join(content)
+	NewCommitMessage.append(line)
+
+str = "".join(NewCommitMessage)
 print(str)
