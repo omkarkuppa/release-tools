@@ -1,0 +1,127 @@
+{
+    "Warnings" : [
+        {
+            "Type": "Memory Vendor",
+            "List": [ 
+                {"Keyword":"Hynix", "SearchFilePath": true},
+                {"Keyword":"Micron", "SearchFilePath": true},
+                {"Keyword":"elpida", "SearchFilePath": true},
+                {"Keyword":"Renesas", "SearchFilePath": true}
+            ]
+        },
+        {
+            "Type": "Oem",
+            "List": [
+                {"Keyword":"Acer", "SearchFilePath":true},
+                {"Keyword":"Asus", "SearchFilePath":true},
+                {"Keyword":"Fujitsu", "SearchFilePath":true},
+                {"Keyword":"HuaWei", "SearchFilePath":true},
+                {"Keyword":"Xiaomi", "SearchFilePath":true},
+                {"Keyword":"Toshiba", "SearchFilePath":true},
+                {"Keyword":"Panasonic", "SearchFilePath":true},
+                {"Keyword":"VAIO", "SearchFilePath":true},
+                {"Keyword":"Samsung", "SearchFilePath":true},
+                {"Keyword":"LG", "SearchFilePath":false},
+                {"Keyword":"NEC", "SearchFilePath":true},
+                {"Keyword":"surface", "SearchFilePath":true},
+                {"Keyword":"Quanta", "SearchFilePath":true},
+                {"Keyword":"Compal", "SearchFilePath":true},
+                {"Keyword":"Wistron", "SearchFilePath":true},
+                {"Keyword":"foxconn", "SearchFilePath":true},
+                {"Keyword":"pegatron", "SearchFilePath":true},
+                {"Keyword":"HON HAI", "SearchFilePath":true},
+                {"Keyword":"inventec", "SearchFilePath":true},
+                {"Keyword":"EVGA", "SearchFilePath":true},
+                {"Keyword":"lcfc", "SearchFilePath":true},
+                {"Keyword":"ecs", "SearchFilePath":false},
+                {"Keyword":"Razor", "SearchFilePath":true},
+                {"Keyword":"microstar", "SearchFilePath":true},
+                {"Keyword":"micro star", "SearchFilePath":true},
+                {"Keyword":"gigabyte", "SearchFilePath":true},
+                {"Keyword":"biostar", "SearchFilePath":true},
+                {"Keyword":"AMD", "SearchFilePath":true},
+                {"Keyword":"asrock", "SearchFilePath":true},
+                {"Keyword":"clevo", "SearchFilePath":true},
+                {"Keyword":"byd", "SearchFilePath":true},
+                {"Keyword":"nvidia", "SearchFilePath":true},
+                {"Keyword":"HP", "SearchFilePath":true},
+                {"Keyword":"Dell", "SearchFilePath":true},
+                {"Keyword":"Lenovo", "SearchFilePath":true},
+                {"Keyword":"Apple", "SearchFilePath":true},
+                {"Keyword":"Microsoft", "SearchFilePath":true},
+                {"Keyword":"Google", "SearchFilePath":true},
+                {"Keyword":"FTS", "SearchFilePath":true},
+                {"Keyword":"MSFT", "SearchFilePath":true},
+                {"Keyword":"MSI", "SearchFilePath":true}
+            ]
+        },
+        {
+            "Type":"IBVNames",
+            "List":[
+                {"Keyword":"Pheonix", "SearchFilePath": true},
+                {"Keyword":"Insyde", "SearchFilePath": true},
+                {"Keyword":"AMI", "SearchFilePath": true},
+                {"Keyword":"BIOSOFT", "SearchFilePath": true},
+                {"Keyword":"America MegaTrend", "SearchFilePath": true}
+            ]
+        },
+        {
+            "Type":"Key Word",
+            "List":[
+                {"Keyword":"future", "SearchFilePath": true},
+                {"Keyword":"silicon bug", "SearchFilePath": true},
+                {"Keyword":"strap", "SearchFilePath": true},
+                {"Keyword":"silent", "SearchFilePath": true},
+                {"Keyword":"step", "SearchFilePath": false},
+                {"Keyword":"stepping", "SearchFilePath": true},
+                {"Keyword":"restricted", "SearchFilePath": true},
+                {"Keyword":"internal", "SearchFilePath": true},
+                {"Keyword":"HW", "SearchFilePath": false},
+                {"Keyword":"HW Bug", "SearchFilePath": true},
+                {"Keyword":"chicken", "SearchFilePath": true},
+                {"Keyword":" silicon ", "SearchFilePath": true},
+                {"Keyword":"fuse", "SearchFilePath": true},
+                {"Keyword":"http", "SearchFilePath": true},
+                {"Keyword":"hardware", "SearchFilePath": true},
+                {"Keyword":"Workaround", "SearchFilePath": true},
+                {"Keyword":"work around", "SearchFilePath": true},
+                {"Keyword":" WA ", "SearchFilePath": true},
+                {"Keyword":"W/A", "SearchFilePath": true},
+                {"Keyword":"bypass", "SearchFilePath": true},
+                {"Keyword":"security", "SearchFilePath": false},
+                {"Keyword":"kc", "SearchFilePath": true},
+                {"Keyword":"key customer", "SearchFilePath": true},
+                {"Keyword":"useless", "SearchFilePath": true},
+                {"Keyword":"revert", "SearchFilePath": true},
+                {"Keyword":"qdf", "SearchFilePath": true},
+                {"Keyword":"sku", "SearchFilePath": true},
+                {"Keyword":"psirt", "SearchFilePath": true},
+                {"Keyword":"prt", "SearchFilePath": true},
+                {"Keyword":"brand", "SearchFilePath": true},
+                {"Keyword":"marketing", "SearchFilePath": true},
+                {"Keyword":"branding", "SearchFilePath": true},
+                {"Keyword":"fusing", "SearchFilePath": true},
+                {"Keyword":"qsr", "SearchFilePath": true}
+            ]
+        },
+        {
+            "Type":"Restricted Technology",
+            "List":[]
+        },
+        {
+            "Type":"Code Name",
+            "List": [
+                {"Keyword":"WCL", "SearchFilePath": false},
+                {"Keyword":"WildCat", "SearchFilePath": false},
+                {"Keyword":"RZL", "SearchFilePath": false},
+                {"Keyword":"Razer", "SearchFilePath": false},
+                {"Keyword":"NVL", "SearchFilePath": false},
+                {"Keyword":"Nova", "SearchFilePath": false},
+                {"Keyword":"PTL", "SearchFilePath": false},
+                {"Keyword":"Panther", "SearchFilePath": false},
+                {"Keyword":"TTL", "SearchFilePath": false},
+                {"Keyword":"Titan", "SearchFilePath": false}
+            ]
+        }
+   ]
+}
