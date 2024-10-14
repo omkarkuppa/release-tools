@@ -1,0 +1,16 @@
+Repo: []
+Steps:
+  Artifactory:
+    Status: null
+  GitInternalRepo:
+    Status: null
+  GitExternalRepo:
+    Status: null
+    Repo: []
+  GitExport:
+    Status: null
+    Repo: []
+  FetchLog:
+    Status: null
+  Backstop:
+    Status: null

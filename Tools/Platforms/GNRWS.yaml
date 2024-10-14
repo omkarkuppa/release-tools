@@ -1,0 +1,49 @@
+FullName: Granite Rapids WS
+ProjectName: GraniteRapidsWS
+Artifactory:
+  Path: https://ubit-artifactory-or.intel.com/artifactory/server-bios-staging-local/Daily/GnrwsRp/main_gen3/
+  BinRelFiles:
+    # FSP Debug Binaries
+    - FileName: BirchStreamFspBinPkg_External_IP_Clean_Debug.7z
+      FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Debug
+      SaveFile: FSP\BirchStreamFspBinPkg_Debug.7z
+    # FSP Release Binaries
+    - FileName: BirchStreamFspBinPkg_External_IP_Clean_Release.7z
+      FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Release
+      SaveFile: FSP\BirchStreamFspBinPkg_Release.7z
+    # BIOS Debug Rom
+    - FileName: GnrwsRp_FSP_Glue_External_IP_Clean_Debug_BuildPkg.7z
+      FileDir: GnrwsRp_FSP_Glue_External_IP_Clean_Debug
+      ExtractFiles:
+        - ZipFile: bios_region.rom
+          SaveFile: BIOS\Debug\BIOS_GNRWS_External_Dispatch_DEBUG.rom
+    # BIOS Release Rom
+    - FileName: _GnrwsRp_FSP_Glue_External_IP_Clean_Release_BuildPkg.7z
+      FileDir: GnrwsRp_FSP_Glue_External_IP_Clean_Release
+      ExtractFiles:
+        - ZipFile: bios_region.rom
+          SaveFile: BIOS\Release\BIOS_GNRWS_External_Dispatch_RELEASE.rom
+  SrcRelFiles:
+    # Pin File: must be save as PinFile.xml
+    - FileName: _Gnrws_External_IP_Clean_Souce_BuildPkg.7z
+      FileDir: Gnrws_External_IP_Clean_Souce
+      ExtractFiles:
+        - ZipFile: PinFile.xml
+          SaveFile: PinFile.xml
+# Customer Enabling Repos for releases
+CERepos:
+  - Name: Intel
+    FetchLog: True
+    GitExportIni: GnrWsIntelRepo.ini
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.gnr-ws-generic-full.git
+    OtcShare: https://github.com/otcshare/CCG-GNR-WS-Generic-Full.git
+  - Name: FDBin
+    FetchLog: False
+    GitExportIni: GnrWsFDBinRepo.ini
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.gnr-ws-generic-binaries.git
+    OtcShare: https://github.com/otcshare/CCG-GNR-WS-Generic-Binaries.git
+
+# ?Tags? for release notes and backstop
+# File paths could be different between projects?
+# I know for GNR WS its different.
+Tags:

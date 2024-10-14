@@ -1,0 +1,54 @@
+FullName: Lunar Lake
+ProjectName: LunarLake
+Artifactory:
+  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/LunarLake/lunarlake_program_platform/
+  BinRelFiles:
+    # FSP Debug Binaries
+    - FileName: LunarLakeFspBinPkgVsDbgWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Debug
+      SaveFile: FSP\LunarLakeFspBinPkgVsDbgWithSymbol.7z
+    # FSP Release Binaries
+    - FileName: LunarLakeFspBinPkgVsRel.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\LunarLakeFspBinPkgVsRel.7z
+    - FileName: LunarLakeFspBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\LunarLakeFspBinPkgVsRelWithSymbol.7z
+    # BIOS Debug Rom
+    - FileName: _External_FSP_Wrapper_X64_VS_Debug_BuildPkg.7z
+      FileDir: External_FSP_Wrapper_X64_VS_Debug
+      ExtractFiles:
+        - ZipFile: BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+          SaveFile: BIOS\Debug\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+        - ZipFile: BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+          SaveFile: BIOS\Debug\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+    # BIOS Release Rom
+    - FileName: _External_FSP_Wrapper_X64_VS_Release_BuildPkg.7z
+      FileDir: External_FSP_Wrapper_X64_VS_Release
+      ExtractFiles:
+        - ZipFile: BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+          SaveFile: BIOS\Release\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+        - ZipFile: BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+          SaveFile: BIOS\Release\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+  SrcRelFiles:
+    # Pin File: must be save as PinFile.xml
+    - FileName: PinFile.xml
+      FileDir: null
+# Customer Enabling Repos for releases
+CERepos:
+  - Name: Intel
+    FetchLog: True
+    GitExportIni: 
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.lnl-generic-full.git
+    OtcShare: https://github.com/otcshare/CCG-LNL-Generic-Full.git
+  - Name: Binaries
+    FetchLog: False
+    GitExportIni: 
+    # scripts written to have staging repo. We might be able to just utilize otcshare as both.
+    Staging: 
+    OtcShare: https://github.com/otcshare/CCG-LNL-Generic-Binaries.git
+
+# ?Tags? for release notes and backstop
+# File paths could be different between projects?
+# I know for GNR WS its different.
+Tags:

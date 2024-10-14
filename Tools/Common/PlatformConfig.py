@@ -1,0 +1,18 @@
+import yaml
+import os
+
+def GetPlatformConfig(Platform):
+    '''
+    Reads Platform Config Yaml
+
+    Return:
+        PlatConfig: Platform Config from yaml
+    '''
+    PlatFile = '..\\Platforms\\{}.yaml'.format(Platform)
+    PlatFilePath = os.path.join(os.path.dirname(__file__), PlatFile)
+    assert os.path.exists(PlatFilePath), "Platform config doesn't exist for {}.".format(Platform)
+    with open(PlatFilePath, 'r') as file:
+        PlatConfig = yaml.safe_load(file)
+    
+    return PlatConfig
+

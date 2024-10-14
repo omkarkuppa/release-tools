@@ -1,0 +1,11 @@
+#
+# File should be copy and renamed: UserConfig.yaml
+# These are applications/workspace that path need to be defined
+# by end user
+#
+# Download using edkrepo clone. project: CrTools
+CrTools: C:\mssql\tools\CrTools\iafw-cr-tools
+# Workspace area to download repos etc.
+Workspace: C:\mssql
+# 7zip tool
+7Zip: C:\Program Files\7-Zip\7z.exe

@@ -1,0 +1,180 @@
+import os
+import git
+from rich import console, progress
+from subprocess import call
+
+class GitRemoteProgress(git.RemoteProgress):
+    '''
+    Git Progress bar
+    '''
+    OP_CODES = [
+        "BEGIN",
+        "CHECKING_OUT",
+        "COMPRESSING",
+        "COUNTING",
+        "END",
+        "FINDING_SOURCES",
+        "RECEIVING",
+        "RESOLVING",
+        "WRITING",
+    ]
+    OP_CODE_MAP = {
+        getattr(git.RemoteProgress, _op_code): _op_code for _op_code in OP_CODES
+    }
+
+    def __init__(self):
+        super().__init__()
+        self.progressbar = progress.Progress(
+            progress.SpinnerColumn(),
+            progress.TextColumn("[progress.description]{task.description}"),
+            progress.BarColumn(),
+            progress.TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+            "eta",
+            progress.TimeRemainingColumn(),
+            progress.TextColumn("{task.fields[message]}"),
+            console=console.Console(),
+            transient=False,
+        )
+        self.progressbar.start()
+        self.active_task = None
+
+    def __del__(self):
+        self.progressbar.stop()
+
+    @classmethod
+    def get_curr_op(cls, op_code):
+        """Get OP name from OP code."""
+        # Remove BEGIN- and END-flag and get op name
+        op_code_masked = op_code & cls.OP_MASK
+        return cls.OP_CODE_MAP.get(op_code_masked, "?").title()
+
+    def update(
+        self,
+        op_code,
+        cur_count,
+        max_count,
+        message,
+    ):
+        # Start new bar on each BEGIN-flag
+        if op_code & self.BEGIN:
+            self.curr_op = self.get_curr_op(op_code)
+            self.active_task = self.progressbar.add_task(
+                description=self.curr_op,
+                total=max_count,
+                message=message,
+            )
+
+        self.progressbar.update(
+            task_id=self.active_task,
+            completed=cur_count,
+            message=message,
+        )
+
+        # End progress monitoring on each END-flag
+        if op_code & self.END:
+            self.progressbar.update(
+                task_id=self.active_task,
+                message=f"[bright_black]{message}",
+            )
+
+def GitClone(Repo, Workspace):
+    '''
+    git clone repo to workspace
+
+    Args:
+        Repo[in]: Repo to clone
+        Workspace[in]: Path of workspace to clone to
+    Return:
+        RetCode[in]: Return code from git
+    '''
+    print('Start Cloning {}'.format(Repo))
+    RetCode = 0
+    try:
+        git.Repo.clone_from(Repo, Workspace, progress=GitRemoteProgress())
+    except:
+        RetCode = -1
+
+    return RetCode
+
+def EdkRepoClone(ProjectName, Workspace):
+    '''
+    Calls Edkrepo tool to clone project to workspace
+
+    Args:
+        ProjectName[in]: Project name to clone
+        Workspace[in]: Path of workspace to clone to
+    
+    Return:
+        RetCode: Return code from EdkRepo Tool
+    '''
+    Command = 'EdkRepo clone {} {}'.format(Workspace, ProjectName)
+    print('Run Command: {}'.format(Command))
+    RetCode = call(Command)
+
+    return RetCode
+
+
+def GetLastCommitIds(RepoPath):
+    '''
+    Get last Commit ID and Original Commit ID from repo
+    Args:
+        RepoPath[in]: Path to the repository
+    
+    Returns:
+        Commit[in]: Last Commit Id of repository
+        OrignalCommit[in]: Last Orignal Commit Id of repository
+    '''
+    Repo = git.Repo(RepoPath)
+    # get last commit
+    # ToDo: Look into grabing more logs, last commit might been something we need to add
+    LastCommitMsg = Repo.git.log('-1')
+    OrignalCommit = None
+    Commit = None
+
+    #search for orignal commit Id
+    for line in LastCommitMsg.splitlines():
+        if line.startswith('commit'):
+            Commit = line.split(' ')[1]
+            print(line)
+            print(Commit)
+
+        if 'Original commit hash:' in line:
+            line = line.replace('Original commit hash:','')
+            OrignalCommit = line.strip()
+            break
+
+    return Commit, OrignalCommit
+
+def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCommitId, IniFile):
+    '''
+    Call Git Export to export source code for release
+
+    Args:
+        SourceWorkspace[in]: Path to Source Workspace
+        TargetWorkspace[in]: Path to Target Workspace
+        RepoName[in]: Name of repo
+        BaseCommitId[in]: Base commit id
+        TargetCommitId[in]: Target Commit Id
+        IniFile[in]: ini file for git export
+    '''
+    SourceRepo = os.path.join(SourceWorkspace, RepoName)
+    TargetRepo = os.path.join(TargetWorkspace, RepoName)
+    
+    if BaseCommitId == TargetCommitId:
+        print("No changes to export.")
+        return
+    
+    Command = 'C:\Python38\python.exe gitexport.py'
+    Command += ' -c .\\IniFiles\\{}'.format(IniFile)
+    Command += ' -l gitexport.log'
+    Command += ' -v 10'
+    Command += ' -q'
+    Command += ' -s {}'.format(SourceRepo)
+    Command += ' -t {}'.format(TargetRepo)
+    Command += ' -B {}'.format(BaseCommitId)
+    Command += ' -E {}'.format(TargetCommitId)
+
+    print('current CWD: ' + os.getcwd())
+
+    print('Run Command: {}'.format(Command))
+    call (Command)
