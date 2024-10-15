@@ -1,0 +1,253 @@
+{    
+        "ARL-S": {
+        "name": "ArrowLake",
+        "program_name": "ARL-S",
+        "project_name": "ARL",
+        "project_title": "ArrowLake",
+        "tags": "ARLS",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-ARL-S-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/arrowlake_s_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/arrowlake_s_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/arrowlake_s_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    },
+	
+        "ARL-H": {
+        "name": "ArrowLake",
+        "program_name": "ARL-H",
+        "project_name": "ARL",
+        "tags": "ARLH",
+        "project_title": "ArrowLake",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-ARL-H-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.arl-h-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/meteorlake_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/meteorlake_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/meteorlake_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    },
+    
+    "MTL": {
+        "name": "MeteorLake",
+        "program_name": "MTL",
+        "project_name": "MTL",
+        "tags": "MTL",
+        "project_title": "MeteorLake",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-MTL-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.mtl-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/meteorlake_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/meteorlake_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/meteorlake_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    },
+	
+    "LNL": {
+        "name": "LunarLake",
+        "program_name": "LNL",
+        "project_name": "LNL",
+        "tags": "LNL",
+        "project_title": "LunarLake",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-LNL-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.lnl-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/lunarlake_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/lunarlake_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/lunarlake_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    },
+	
+    "TWL": {
+        "name": "TwinLake",
+        "program_name": "TWL",
+        "project_name": "TWL",
+        "tags": "TWL",
+        "project_title": "TwinLake",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-ADL-N-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/twinlake_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/twinlake_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/twinlake_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    },
+	
+    "PTL": {
+        "name": "PantherLake",
+        "program_name": "PTL",
+        "project_name": "PTL",
+        "tags": "PTL",
+        "project_title": "PantherLake",
+        "Repos": {
+            "production": {
+                "url": "https://api.github.com/repos/otcshare/CCG-PTL-Generic-Full",
+                "branch": "master"
+            },
+            "staging": {
+                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full",
+                "branch": "master"
+            },
+            "Internal Platform": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
+                "branch": "platform/pantherlake_program"
+            },
+            "Internal Edk2": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
+                "branch": "platform/pantherlake_program"
+            },
+            "Internal Edk2 Platforms": {
+                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
+                "branch": "platform/pantherlake_program"
+            },
+            "External Edk2": {
+                "url": "https://api.github.com/repos/tianocore/edk2",
+                "branch": "FceFmmt2022"
+            },
+            "External Edk2 Platforms": {
+                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
+                "branch": "FceFmmt2022"
+            },
+            "Edk2 Staging": {
+                "url": "https://api.github.com/repos/tianocore/edk2-staging",
+                "branch": "FceFmmt2022"
+            }
+        }
+    }
+}
