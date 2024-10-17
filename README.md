@@ -4,13 +4,19 @@ Welcome to the CCG Customer Enabling Release Tools repository. This toolset is d
 
 ## Prerequisite
 1. Install [7zip](https://www.7-zip.org/download.html)
-2. Create workspace
-3. Download CrTools
+2. Download require python modules. [Proxy info](https://wiki.ith.intel.com/display/proxy/Windows+Proxy+Environment+Variables)
+```
+set PIP_PROXY=PlaceProxyHere
+py -m pip install -r requirements.txt
+```
+3. Create workspace
+4. Download CrTools
 ```
 edkrepo clone \path\to\workspace CrTools
 ```
-4. Copy UserConfig_template.yaml and rename to UserConfig.yaml
-5. Update UserConfig.yaml
+5. Copy UserConfig_template.yaml and rename to UserConfig.yaml
+6. Update UserConfig.yaml
+
 
 ## Tools Overview
 
