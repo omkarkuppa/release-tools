@@ -23,7 +23,7 @@ Artifactory:
       FileDir: External_FSP_Wrapper_VS_Debug
       ExtractFiles:
         - ZipFile: BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
-          SaveFile: BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+          SaveFile: BIOS\Debug\BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
         - ZipFile: BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
           SaveFile: BIOS\Debug\BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
     # BIOS Release Rom
