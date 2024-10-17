@@ -1,0 +1,53 @@
+FullName: Panther Lake
+ProgramName: PantherLake
+ProjectName: PTL
+ProgramSKU: PTL
+ProgramTag: PTL
+
+Artifactory:
+  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/
+  BinRelFiles:
+    # FSP Debug Binaries
+    - FileName: PantherLakeFspBinPkgVsDbgWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Debug
+      SaveFile: FSP\PantherLakeFspBinPkgVsDbgWithSymbol.7z
+    # FSP Release Binaries
+    - FileName: PantherLakeFspBinPkgVsRel.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\PantherLakeFspBinPkgVsRel.7z
+    - FileName: PantherLakeFspBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\PantherLakeFspBinPkgVsRelWithSymbol.7z
+    # BIOS Debug Rom
+    - FileName: _External_FSP_Wrapper_X64_VS_Debug_BuildPkg.7z
+      FileDir: External_FSP_Wrapper_X64_VS_Debug
+      ExtractFiles:
+        - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+          SaveFile: BIOS\Debug\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+        - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+          SaveFile: BIOS\Debug\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+    # BIOS Release Rom
+    - FileName: _External_FSP_Wrapper_X64_VS_Release_BuildPkg.7z
+      FileDir: External_FSP_Wrapper_X64_VS_Release
+      ExtractFiles:
+        - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+          SaveFile: BIOS\Release\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+        - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+          SaveFile: BIOS\Release\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+  SrcRelFiles:
+    # Pin File: must be save as PinFile.xml
+    - FileName: PinFile.xml
+      FileDir: null
+# Customer Enabling Repos for releases
+CERepos:
+  - Name: Intel
+    FetchLog: True
+    GitExportIni: 
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-pss
+    OtcShare: https://github.com/otcshare/CCG-PTL-Generic-Full.git
+  - Name: Binaries
+    FetchLog: False
+    GitExportIni: 
+    # scripts written to have staging repo. We might be able to just utilize otcshare as both.
+    Staging: 
+    OtcShare: https://github.com/otcshare/CCG-PTL-Generic-Binaries.git

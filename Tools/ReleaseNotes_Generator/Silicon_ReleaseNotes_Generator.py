@@ -2,6 +2,10 @@ import os
 import sys
 import docx
 import argparse
+from subprocess import call
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from Common.PlatformConfig import *
+from ReleaseNotes_Generator import *
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -19,7 +23,7 @@ import datetime
 import os.path
 import textwrap
 import win32com.client
-import json
+
 
 # Project constants
 PROJECT_NAME = ['B_RN_generator.py']
@@ -152,14 +156,15 @@ def create_header(document):
     header = section.even_page_header
     paragraph = header.paragraphs[0]
     r = paragraph.add_run()
-    #print("\n near logo cwd is " + cwd)
-    r.add_picture(cwd + r"\RN_Intel_Logo.jpg", width=Inches(1.0))
+    LogoFile = os.path.join(os.path.dirname(__file__), '..\\ReleaseNotes_Generator\\RN_Intel_Logo.jpg')
+    print("\n LogoFile is " + LogoFile)
+    r.add_picture(LogoFile, width=Inches(1.0))
     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     
     header_page1 = section.first_page_header
     paragraph = header_page1.paragraphs[0]
     r = paragraph.add_run()
-    r.add_picture(cwd + r"\RN_Intel_Logo.jpg", width=Inches(1.8))
+    r.add_picture(LogoFile , width=Inches(1.8))
     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
 #
@@ -778,22 +783,24 @@ def define_arguments():
                                                        PTL.xxxx.xx (PantherLake)''')
 
     # Add further arguments here
-    args = parser.parse_args()    
+    args = parser.parse_args()
+    PlatConfig = GetPlatformConfig(args.program)
+    
     if any(arg is None for arg in (args.program,args.project,args.start,args.end)):        
         parser.print_help()
         exit()
 
     #Validate project/tags with the provided program
     try:
-        valid_options_for_program = PROGRAM_DATA[args.program]['program_name']
+        valid_options_for_program = PlatConfig['ProgramSKU']
     except:        
         clear_terminal()
         parser.print_help(sys.stderr)
         print(f'\033[91mThe program {args.program} is not a valid option for the program, See above for valid options\033[0m')
         exit()
 
-    valid_options_for_project = PROGRAM_DATA[args.program]['project_name']
-    valid_options_for_tags = PROGRAM_DATA[args.program]['tags']
+    valid_options_for_project =  PlatConfig['ProjectName']
+    valid_options_for_tags = PlatConfig['ProgramTag'] 
 
     if (args.project != valid_options_for_project) :
         clear_terminal()
@@ -862,16 +869,18 @@ program = ""
 start_tag = ""
 end_tag = ""
 program_name = ""
-project_name = ""
-PROGRAM_DATA = ""
+program_sku = ""
+PlatConfig = ""
 cwd = os.getcwd()
-#create PROGRAM DATA from progdata.json
-path_progdata=find_file('progdata.json',cwd)
-if path_progdata is None:
-    print("\nError! program data not found!")
-    exit()
-file = open(path_progdata, "r")
-PROGRAM_DATA = json.loads(file.read())
+
+#create PROGRAM DATA from Platform.yaml file (Ex: MTL.yaml, ARLS.yaml etc.)
+
+#path_progdata=find_file('progdata.json',cwd)
+#if path_progdata is None:
+ #   print("\nError! program data not found!")
+ #   exit()
+#file = open(path_progdata, "r")
+#PROGRAM_DATA = json.loads(file.read())
 #print(PROGRAM_DATA['ARL-H']['name'])
 
 # Get arguments
@@ -882,10 +891,12 @@ program = args.program.upper()
 project = args.project.upper()
 start_tag = args.start
 end_tag = args.end
-   
+
+PlatConfig = GetPlatformConfig(program)
+
 # Get details from the program
-program_name = PROGRAM_DATA[program]['name']
-project_name = PROGRAM_DATA[program]['project_title']
+program_name = PlatConfig['ProgramName']
+program_sku = PlatConfig['ProgramSKU']
 
 
 #print("\n Program %r " %program)
