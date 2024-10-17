@@ -48,10 +48,10 @@ For Binary Release Notes
 Example of how to run the tool:
 ```
 For Silicon Release Notes
-  C:\python38\python.exe Silicon_releaseNotes_Generator.py -program ARL-H -project ARL -start ARLH.4341.81 -end ARLH.4341.83
+  C:\python38\python.exe Silicon_releaseNotes_Generator.py -start ARLH.4341.81 -end ARLH.4341.83
 OR
 For Binary Release Notes 
-  C:\python38\python.exe Binary_releaseNotes_Generator.py -program ARL-H -project ARL -start ARLH.4341.81 -end ARLH.4341.83 
+  C:\python38\python.exe Binary_releaseNotes_Generator.py -start ARLH.4341.81 -end ARLH.4341.83 
 ```
 **NOTE:**
 If you have python installed at a different 
@@ -59,53 +59,7 @@ location you can just change the **Python executable path:** ```C:\python38\pyth
 
 ### Providing the ingredient versions
 
-1. The `program.json` file should be edited to input your specific data. Find bellow an example of how the Json looks like.
-
-    ```json
-    {
-         "ARL-S": {
-        "name": "ArrowLake",
-        "program_name": "ARL-S",
-        "project_name": "ARL",
-        "project_title": "ArrowLake",
-        "tags": "ARLS",
-        "Repos": {
-            "production": {
-                "url": "https://api.github.com/repos/otcshare/CCG-ARL-S-Generic-Full",
-                "branch": "master"
-            },
-            "staging": {
-                "url": "https://api.github.com/repos/intel-innersource/firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full",
-                "branch": "master"
-            },
-            "Internal Platform": {
-                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.intel",
-                "branch": "platform/arrowlake_s_program"
-            },
-            "Internal Edk2": {
-                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2",
-                "branch": "platform/arrowlake_s_program"
-            },
-            "Internal Edk2 Platforms": {
-                "url": "https://api.github.com/repos/intel-restricted/firmware.boot.uefi.iafw.externalmirror.edk2-platforms",
-                "branch": "platform/arrowlake_s_program"
-            },
-            "External Edk2": {
-                "url": "https://api.github.com/repos/tianocore/edk2",
-                "branch": "FceFmmt2022"
-            },
-            "External Edk2 Platforms": {
-                "url": "https://api.github.com/repos/tianocore/edk2-platforms",
-                "branch": "FceFmmt2022"
-            },
-            "Edk2 Staging": {
-                "url": "https://api.github.com/repos/tianocore/edk2-staging",
-                "branch": "FceFmmt2022"
-            }
-        }
-    
-    }
-    ```
+1. The <program name>.yaml under Platforms folder should be should be edited to input your specific data. 
 
 ## Output files
 

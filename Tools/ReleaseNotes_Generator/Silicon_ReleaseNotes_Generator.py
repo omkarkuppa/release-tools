@@ -42,7 +42,7 @@ SkipLineList = [
     ]
 
 #
-# Defines theformatting used in document
+# Defines the formatting used in document
 #
 class Formatting():
     def __init__(self, bold, size, color, underline, italics, fnt, alignment):
@@ -224,7 +224,7 @@ def write_section_in_one_table(document, lines, program):
             p2 = row[1].add_paragraph()
             indent = p2.paragraph_format.left_indent
             p2.paragraph_format.left_indent = Inches(0.125)
-            add_hyperlink(p2, root_url + commit_line.strip(' '), root_url + commit_line.replace('Commit:','').strip(' '))
+            add_hyperlink(p2, root_url + commit_line.strip(' '), root_url + commit_line.replace('Commit:','').strip(' ').strip())
             write_stuff(row[1], "Changed Files:", Cambria11BlackBoldText)
                  
         else:
@@ -310,7 +310,7 @@ def write_section_in_multiple_tables(document, lines, program):
             p2 = row[1].add_paragraph()
             indent = p2.paragraph_format.left_indent
             p2.paragraph_format.left_indent = Inches(0.125)
-            add_hyperlink(p2, root_url + commit_line.strip(' '), root_url + commit_line.replace('Commit:','').strip(' '))
+            add_hyperlink(p2, root_url + commit_line.strip(' '), root_url + commit_line.replace('Commit:','').strip(' ').strip())
             write_stuff(row[1], "Changed Files:", Cambria11BlackBoldText)
                  
         else:
@@ -393,8 +393,8 @@ def add_IP_to_document(document, content, section_string,program):
     style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
     document.add_heading(section_string, level=1)
 
-    write_section_in_one_table(document, content, program)
-    #write_section_in_multiple_tables(document, content, program)
+    #write_section_in_one_table(document, content, program)
+    write_section_in_multiple_tables(document, content, program)
     document.add_page_break()
 #
 # Creates element used in document
@@ -714,7 +714,7 @@ def create_page_with_title(document,PageTitle):
     write_stuff(table.rows[0].cells[0], 'ID #\n', title3)
     write_stuff(table.rows[0].cells[1], 'Description \n', title3)            
     return table
-    
+
 class ValidateUserInput(argparse.Action):
     def __init__(self, option_strings, valid_options, arg_name, dest, help=None, metavar=None, default=None):
         super().__init__(option_strings=option_strings, dest=dest, help=help, metavar=metavar, default=default)
@@ -733,38 +733,19 @@ def define_arguments():
     error = 0
     description_str = f'''You can run the script with C:\\python38\\python.exe {PROJECT_NAME[0]}.
     If you have python installed at a different location you can just change the Python executable path: C:\\python38\\python.exe to your specific location.'''
-    parser = argparse.ArgumentParser(description=description_str)    
-
-    parser.add_argument('-program', help=r'''
-        Program used to generate the release notes.
-        Program acronyms for client:
-                                     TWL (TwinLake), 
-                                     ADL (AlderLake),
-                                     RPL (RaptorLake),
-                                     MTL (MeteorLake),
-                                     ARL-H (ArrowLake -H/U),
-                                     ARL-S (ArrowLake - S/Hx),
-                                     LNL (LunarLake),
-                                     PTL (PantherLake)
-
-    Note: Please enter only the acronym of the program''')
-    
-    parser.add_argument('-project', help=r'''
-    Project used to generate the release notes.
-    
-    Program acronyms for client: TWL (TwinLake),
-                                 ADL (AlderLake),
-                                 RPL (RaptorLake),
-                                 MTL (MeteorLake),
-                                 ARL (ArrowLake),
-                                 LNL (LunarLake),
-                                 PTL (PantherLake)
-    
-    Note: Please enter only the acronym of the project''')
+    parser = argparse.ArgumentParser(description=description_str,
+        epilog=textwrap.dedent('''\
+            Supported products:
+                ADL (AlderLake),
+                RPL (RaptorLake),
+                MTL (MeteorLake),
+                ARL-H (ArrowLake -H/U),
+                ARL-S (ArrowLake - S/Hx),
+                LNL (LunarLake),
+                PTL (PantherLake)'''))
     
     parser.add_argument('-start', help=r'''Start tag for release notes
-                                                   Ex: TWL.xxxx.xx (TwinLake), 
-                                                       ADL.xxxx.xx (AlderLake),
+                                                   Ex: ADL.xxxx.xx (AlderLake),
                                                        RPL.xxxx.xx (RaptorLake),
                                                        MTL.xxxx.xx (MeteorLake),
                                                        ARLH.xxxx.xx (ArrowLake - H/U),
@@ -773,8 +754,7 @@ def define_arguments():
                                                        PTL.xxxx.xx (PantherLake)''')
 
     parser.add_argument('-end', help=r'''End tag for release notes
-                                                   Ex: TWL.xxxx.xx (TwinLake), 
-                                                       ADL.xxxx.xx (AlderLake),
+                                                   Ex: ADL.xxxx.xx (AlderLake),
                                                        RPL.xxxx.xx (RaptorLake),
                                                        MTL.xxxx.xx (MeteorLake),
                                                        ARLH.xxxx.xx (ArrowLake - H/U),
@@ -784,30 +764,14 @@ def define_arguments():
 
     # Add further arguments here
     args = parser.parse_args()
-    PlatConfig = GetPlatformConfig(args.program)
+    PlatConfig = GetPlatformConfig(program)
     
-    if any(arg is None for arg in (args.program,args.project,args.start,args.end)):        
+    if any(arg is None for arg in (args.start,args.end)):        
         parser.print_help()
         exit()
 
-    #Validate project/tags with the provided program
-    try:
-        valid_options_for_program = PlatConfig['ProgramSKU']
-    except:        
-        clear_terminal()
-        parser.print_help(sys.stderr)
-        print(f'\033[91mThe program {args.program} is not a valid option for the program, See above for valid options\033[0m')
-        exit()
-
-    valid_options_for_project =  PlatConfig['ProjectName']
+    #Validate tags with the provided program
     valid_options_for_tags = PlatConfig['ProgramTag'] 
-
-    if (args.project != valid_options_for_project) :
-        clear_terminal()
-        parser.print_help(sys.stderr)
-        print(f'\033[91mThe project {args.project} is not a valid option for the program {args.program}, See above for valid options\033[0m')
-        exit()
-
     if valid_options_for_tags not in args.start :
         clear_terminal()
         parser.print_help(sys.stderr)
@@ -873,22 +837,15 @@ program_sku = ""
 PlatConfig = ""
 cwd = os.getcwd()
 
+# Anyway, we should execute from binary/source git directory
+# Hence get the program name from the current directory name
+program = cwd[cwd.rfind("CCG-")+len("CCG-"):cwd.rfind("-Generic")]
+
 #create PROGRAM DATA from Platform.yaml file (Ex: MTL.yaml, ARLS.yaml etc.)
-
-#path_progdata=find_file('progdata.json',cwd)
-#if path_progdata is None:
- #   print("\nError! program data not found!")
- #   exit()
-#file = open(path_progdata, "r")
-#PROGRAM_DATA = json.loads(file.read())
-#print(PROGRAM_DATA['ARL-H']['name'])
-
 # Get arguments
 args = define_arguments()
 
 # Define variables
-program = args.program.upper()
-project = args.project.upper()
 start_tag = args.start
 end_tag = args.end
 
