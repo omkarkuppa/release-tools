@@ -36,22 +36,19 @@ Required parameters to run the tool:
 
 - You can see the available program and project options using 
   ```
-For Silicon Release Notes
-  C:\python38\python.exe Silicon_releaseNotes_Generator.py -h for Help
-OR
-For Binary Release Notes  
-  C:\python38\python.exe Binary_releaseNotes_Generator.py -h for Help
+For Silicon/Binary Release Notes
+  C:\python38\python.exe ReleaseNotes_Generator.py -h for Help
   ```
 -start \<start tag>
 -end \<end tag>
 
 Example of how to run the tool:
 ```
-For Silicon Release Notes
-  C:\python38\python.exe Silicon_releaseNotes_Generator.py -start ARLH.4341.81 -end ARLH.4341.83
-OR
-For Binary Release Notes 
-  C:\python38\python.exe Binary_releaseNotes_Generator.py -start ARLH.4341.81 -end ARLH.4341.83 
+- In terminal, change directory to the git folder of Generic-Full/Generic-Binaries
+- For Silicon/Binary Release Notes run 
+  C:\python38\python.exe <path to ReleaseNotes_Generator.py>\ReleaseNotes_Generator.py -start ARLH.4341.81 -end ARLH.4341.83
+- output docx file will be created in the same folder
+
 ```
 **NOTE:**
 If you have python installed at a different 

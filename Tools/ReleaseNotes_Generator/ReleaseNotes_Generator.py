@@ -5,7 +5,6 @@ import argparse
 from subprocess import call
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from Common.PlatformConfig import *
-from ReleaseNotes_Generator import *
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -59,8 +58,9 @@ class Formatting():
 #
 # Globals
 #
-tool_version = '1.0'
+tool_version = '0.7'
 verbose = 0
+
 #print("Print",os.environ["base"])
 # base = os.environ["base"].split('/')[1]
 #
@@ -356,7 +356,10 @@ def add_hyperlink(paragraph, text, url):
 # Generates url for link in word document
 #
 def gen_url_root(program):
-    return "https://github.com/otcshare/CCG-" + program + "-Generic-Binaries/commit/"
+    if GenerateSICReleaseNotes:
+        return "https://github.com/otcshare/CCG-" + program + "-Generic-Full/commit/"
+    else:
+        return "https://github.com/otcshare/CCG-" + program + "-Generic-Binaries/commit/"
 
 #
 # Adds commit content for each IP/Feature into log 
@@ -434,7 +437,7 @@ def create_footer(document):
     section = document.sections[0]
     footer = section.footer
     paragraph = footer.paragraphs[0]
-    r = paragraph.add_run('Binary Release Notes \t  \t ')
+    r = paragraph.add_run('Release Notes \t  \t ')
     add_page_number(r)
     paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
@@ -449,7 +452,7 @@ def create_title_page(document, program, end_tag):
     write_stuff(document, program + " BIOS ", title)
     write_stuff(document, "" + current_date + "", title2)
     write_stuff(document, "Version " + end_tag + "                                                                           ", title2)
-    write_stuff(document, "Binary Release Notes ", title3)
+    write_stuff(document, "Release Notes ", title3)
     write_stuff(document, "                                                                   ", generalformat)
     document.add_page_break()
 
@@ -684,7 +687,7 @@ def insert_line(paragraph):
 # Adds new IP section and header to document
 #
 def add_heading_to_document(document, section_string):
-    style = document.styles["Heading 1"]
+    style = document.styles["Heading 2"]
     style.paragraph_format.left_indent = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     font = style.font
@@ -692,7 +695,7 @@ def add_heading_to_document(document, section_string):
     font.color.rgb = Intel_Blue
     font.name = "Verdana"
     style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
-    document.add_heading(section_string, level=1)
+    document.add_heading(section_string, level=2)
     # Add a paragraph
     paragraph = document.add_paragraph("")
     # Insert a line
@@ -788,7 +791,6 @@ def define_arguments():
     
     return args
 
-
 def clear_terminal():
     os.system('cls' if os.name=='nt' else 'clear')
 
@@ -798,21 +800,35 @@ def update_toc(docx_file):
     doc.TablesOfContents(1).Update()
     doc.Close(SaveChanges=True)
     word.Quit()
-    
-def gen_release_notes_docx(logdata):
- #   logtexts = IP_separator(ip_sections,logdata)
+
+def gen_release_notes_docx(ip_sections, logdata):
+    global GenerateSICReleaseNotes    
+    logtexts = IP_separator(ip_sections,logdata)
+    GenerateSICReleaseNotes = False
+    for i, entry in enumerate(ip_sections,start=0):
+        if len(logtexts[i]):
+            GenerateSICReleaseNotes = True
+            break
+
     document1 = Document()
     create_header(document1)
     create_footer(document1)
     create_title_page(document1, program_name, end_tag)
     create_licensing_page(document1)
     create_table_of_contents_page(document1)
-    create_release_kit_summary_page(document1, program, program_name, end_tag)
-    #write_section_in_one_table(document1, logdata, program)
-    write_section_in_multiple_tables(document1, logdata, program)
-
+    if GenerateSICReleaseNotes:
+        DocName = "Silicon_Release_Notes.docx"
+        for i, entry in enumerate(ip_sections,start=0):
+            #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
+            add_IP_to_document(document1, logtexts[i], entry[0], program)
+    else:
+        DocName = "Binary_Release_Notes.docx"
+        create_release_kit_summary_page(document1, program, program_name, end_tag)
+        #write_section_in_one_table(document1, logdata, program)
+        write_section_in_multiple_tables(document1, logdata, program)
+        
     column_widths = [Inches(1.25), Inches(5.0)]  # Example widths    
-    for table in document1.tables:
+    for table in document1.tables:        
         table.autofit = False
         # Set the desired width for each column
         for j, width in enumerate(column_widths):            
@@ -823,14 +839,10 @@ def gen_release_notes_docx(logdata):
             if row.cells[0].text == "":
                 row.cells[0].text = "NA"
 
-    #for i in logdata:
-        #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
-    #add_IP_to_document(document1, logdata, entry[0], program)
-
-    document1.save('Binary_Release_Notes.docx')
+    document1.save(DocName)
     print('Updating table of contents')
-    update_toc(os.path.join(cwd, "Binary_Release_Notes.docx"))
-    os.system('start Binary_Release_Notes.docx')
+    update_toc(os.path.join(cwd, DocName))
+    os.system('start '+DocName)
 
 #Main
 args = ""
@@ -861,8 +873,8 @@ program_name = PlatConfig['ProgramName']
 program_sku = PlatConfig['ProgramSKU']
 
 
-#print("\n program_name %r " %program_name)
-#print("\n program_sku %r " %program_sku)
+#print("\n Program %r " %program)
+#print("\n Project %r " %project)
 #print("\n Start tag %r " %start_tag)
 #print("\n End Tag %r " %end_tag)
 
@@ -872,7 +884,6 @@ clear_terminal()
 #
 # Entry format [['Section Header','Tag',['Path Trigger1', 'Path Trigger2']]
 #
-"""
 ip_sections = [['System Agent','[SA]',['SystemAgent']], \
                ['Pch','[PCH]',['Pch']], \
                ['MRC','[MRC]',['SystemAgent/MemoryInit','IpBlock/MemoryInit']], \
@@ -883,11 +894,14 @@ ip_sections = [['System Agent','[SA]',['SystemAgent']], \
                ['Type C SubSystem','[TCSS]',['Tcss']], \
                ['Management Engine','[ME]',['IpBlock/Me/']], \
                ['SiliconPkg','[SiliconPkg]',['ClientOneSiliconPkg']], \
-               [program_expand + 'BoardPkg','[BoardPkg]',[program_expand + 'BoardPkg']], \
+               [program_name + 'BoardPkg','[BoardPkg]',[program_name + 'BoardPkg']], \
                ['Asl','[ASL]',['.asl', '.ASL']]]
-               """
-cwd = os.getcwd()
-print('Generating Binary Release Notes for Program ' + program_name + '(' + program + ')')
+
+print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
 print('\nBIOS label details: Start and End respectively: ' + start_tag + ' to ' + end_tag, '\n')
+#bios_ver, silicon_ver = capture_versions(cwd)
+#print("\nthis is what i got  : " + bios_ver)
+#print("\nthis is what sic got  : " + silicon_ver)
+
 logdata = gen_change_log(start_tag, end_tag)
-gen_release_notes_docx(logdata)
+gen_release_notes_docx(ip_sections, logdata)
