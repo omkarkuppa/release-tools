@@ -14,16 +14,6 @@ from rich.progress import (
     TransferSpeedColumn,
 )
 
-ProgessInfo = Progress(
-    TextColumn("[bold blue]{task.fields[FileName]}", justify="right"),
-    BarColumn(bar_width=None),
-    "[progress.percentage]{task.percentage:>3.1f}%",
-    DownloadColumn(),
-    TransferSpeedColumn(),
-    TimeRemainingColumn(),
-)
-
-
 def DownloadFile(Url, DestFilePath):
     '''
     Download file from url
@@ -32,13 +22,21 @@ def DownloadFile(Url, DestFilePath):
         Url[in]: Url to download file
         DestFilePath[in]: Destition File Path
     '''
-   
+    ProgessInfo = Progress(
+                            TextColumn("[bold blue]{task.fields[FileName]}", justify="right"),
+                            BarColumn(bar_width=None),
+                            "[progress.percentage]{task.percentage:>3.1f}%",
+                            DownloadColumn(),
+                            TransferSpeedColumn(),
+                            TimeRemainingColumn(),
+                        )
+
+    print('Start Downloading File. From: {}'.format(Url))
+
     with ProgessInfo:
         FileName = Url.split("/")[-1]
-        #DestPath = os.path.join(DestDir, FileName)
         TaskId = ProgessInfo.add_task('Download', False, FileName=FileName)
 
-        ProgessInfo.console.log('Start Downloading {}'.format(Url))
         Response = urlopen(Url)
 
         # This will break if the response doesn't contain content length
@@ -52,7 +50,7 @@ def DownloadFile(Url, DestFilePath):
                 dest_file.write(data)
                 ProgessInfo.update(TaskId, advance=len(data))
 
-        ProgessInfo.console.log('Finished Download {}'.format(DestFilePath))
+    print('Finished Download. File Location: {}'.format(DestFilePath))
 
 def FindUrlBaseOffStr(BaseUrl, Str):
     '''
