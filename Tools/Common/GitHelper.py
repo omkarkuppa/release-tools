@@ -156,6 +156,9 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
         BaseCommitId[in]: Base commit id
         TargetCommitId[in]: Target Commit Id
         IniFile[in]: ini file for git export
+    
+    Return:
+        RetCode: Return code from Git Export
     '''
     SourceRepo = os.path.join(SourceWorkspace, RepoName)
     TargetRepo = os.path.join(TargetWorkspace, RepoName)
@@ -177,4 +180,6 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
     print('current CWD: ' + os.getcwd())
 
     print('Run Command: {}'.format(Command))
-    call (Command)
+    RetCode = call (Command)
+
+    return RetCode
