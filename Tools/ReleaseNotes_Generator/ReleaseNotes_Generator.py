@@ -554,7 +554,7 @@ def gen_change_log(start_tag, end_tag):
     logfile = open('temp_RN.log', "r")
     loglines = logfile.readlines()
     logfile.close()
-    os.remove('temp_RN.log')
+    #os.remove('temp_RN.log')
 
     cmd_response = os.system(
         'git rev-list --count ' + start_tag.strip(' ') + '..' + end_tag.strip(' ') + ' > count')
@@ -607,7 +607,7 @@ def IP_separator(ip_sections,logdata):
 
     logtext = []
     CommitContent = []
-    TagBuffer = []
+    TagBuffer = ''
     refresh_commitcontent = 0
     logtexts = [[]]
     hashlist = []
@@ -624,7 +624,7 @@ def IP_separator(ip_sections,logdata):
     for line in logdata:
         if "================================================================================" in line:
             if refresh_commitcontent == 1:
-                del TagBuffer[:]
+                TagBuffer = ''
                 del CommitContent[:]
                 current_hash = ''
                 current_change_id = ''
@@ -639,12 +639,13 @@ def IP_separator(ip_sections,logdata):
             add_IP_entry_to_log(logtext, CommitContent)
             total += 1
             for i, entry in enumerate(ip_sections,start=0):
-                if entry[1] in TagBuffer:
+                if TagBuffer in entry[1]:
                     add_IP_entry_to_log(logtexts[i], CommitContent)
-
+                    break
+                        
             current_hash = ''
             current_change_id = ''
-            del TagBuffer[:]
+            TagBuffer = ''
             del CommitContent[:]
             continue
         if "Commit: " in line:
@@ -676,22 +677,18 @@ def IP_separator(ip_sections,logdata):
         if "BIOS ID Major version" in line:
             refresh_commitcontent = 1
         if "Hsd-es-id" in line:
-           component = "NA"
            hsd_num = line.split("Hsd-es-id:",1)[1].strip()
            if "N/A" not in hsd_num:
                hsd_data = get_hsd_info(hsd_num)
-               component = hsd_data.json()['data'][0]['component']               
+               TagBuffer = hsd_data.json()['data'][0]['component']
                found = False
                for entry in ip_sections:
-                  if component in entry[1]:
+                  if TagBuffer in entry[1]:
                       found = True
                       break
                if not found:
-                   print(component + " not found in the predefined list. Follow readme for the instructions")
+                   print(TagBuffer + " not found in the predefined list. Follow readme for the instructions")
                    exit()
-               if component not in TagBuffer:
-                   TagBuffer.append(component)
-            
 
         CommitContent.append(line.strip('\n\r'))
 #    print('Skipped Commits: ' + str(skipped_commits))
@@ -929,10 +926,8 @@ ip_sections = [['SA','bios.sa'], \
                ['PCH','bios.pch'], \
                ['MRC','bios.mrc_client'], \
                ['CPU','bios.cpu_pm'], \
-               ['Platform','bios.platform'], \
-               ['Platform','fw.ifwi.silicon_fw.client'], \
-               ['ME','bios.me'], \
-               ['ME','bios.manageability'], \
+               ['Platform',['bios.platform','fw.ifwi.silicon_fw.client']], \
+               ['ME',['bios.me','bios.manageability']], \
                ['PCI/PCIE','bios.iio']]
 
 print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
