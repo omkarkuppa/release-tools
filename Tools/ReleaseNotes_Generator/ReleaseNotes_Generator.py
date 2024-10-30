@@ -22,14 +22,13 @@ import datetime
 import os.path
 import textwrap
 import win32com.client
-
+import requests
+from requests_kerberos import HTTPKerberosAuth,DISABLED
+import urllib3
+import re
 
 # Project constants
-PROJECT_NAME = ['B_RN_generator.py']
-MAIN_SCRIPT_FILE_NAME = 'B_RN_generator.py'
-
-# **************************************************** Misc constants **************************************************
-LOG_LEVELS = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
+PROJECT_NAME = ['ReleaseNotes_generator.py']
 
 SkipLineList = [
 	'--------------------------------------------------------------------------------',
@@ -58,7 +57,7 @@ class Formatting():
 #
 # Globals
 #
-tool_version = '0.7'
+tool_version = '0.8'
 verbose = 0
 
 #print("Print",os.environ["base"])
@@ -398,8 +397,8 @@ def add_IP_to_document(document, content, section_string,program):
     style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
     document.add_heading(section_string, level=1)
 
-    write_section_in_one_table(document, content, program)
-    #write_section_in_multiple_tables(document, content, program)
+    #write_section_in_one_table(document, content, program)
+    write_section_in_multiple_tables(document, content, program)
     document.add_page_break()
 #
 # Creates element used in document
@@ -572,14 +571,33 @@ def gen_change_log(start_tag, end_tag):
     return loglines
 
 #
-# Separate commits based on IP/Features into buckets
+# This function retrieves full data of a hsd
 #
-def check_for_ip_tags(line, TagBuffer, ip_sections):
-    for entry in ip_sections:
-        for trigger in entry[2]:
-            if trigger in line:
-                if entry[1] not in TagBuffer:
-                    TagBuffer.append(entry[1])
+def get_hsd_info(hsd_num):
+    # Disable SSL warnings
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+    print("querying hsd " + hsd_num + " for component information")
+    # Define the HSD-ES API URL
+    hsdes_url = "https://hsdes-api.intel.com/rest/article/{hsd_num}".format(hsd_num = hsd_num)
+    
+    # Define the headers
+    headers = {
+        "Content-type": "application/json"
+    }
+
+    # Make the API request
+    response = requests.get(
+        url=hsdes_url,
+        verify=False,
+        auth=HTTPKerberosAuth(mutual_authentication=DISABLED),
+        headers=headers,
+        timeout=240
+    )
+
+    # Print the response    
+    #print(response.text)    
+    return response
+
 
 #
 # Separate each commit message into it's feature/IP bucket based on changed files
@@ -657,11 +675,25 @@ def IP_separator(ip_sections,logdata):
             refresh_commitcontent = 1
         if "BIOS ID Major version" in line:
             refresh_commitcontent = 1
+        if "Hsd-es-id" in line:
+           component = "NA"
+           hsd_num = line.split("Hsd-es-id:",1)[1].strip()
+           if "N/A" not in hsd_num:
+               hsd_data = get_hsd_info(hsd_num)
+               component = hsd_data.json()['data'][0]['component']               
+               found = False
+               for entry in ip_sections:
+                  if component in entry[1]:
+                      found = True
+                      break
+               if not found:
+                   print(component + " not found in the predefined list. Follow readme for the instructions")
+                   exit()
+               if component not in TagBuffer:
+                   TagBuffer.append(component)
+            
 
         CommitContent.append(line.strip('\n\r'))
-
-        check_for_ip_tags(line, TagBuffer,ip_sections)
-
 #    print('Skipped Commits: ' + str(skipped_commits))
 #    print('# skipped becuase of duplicate: ' + str(duplicate))
 #    print('Included Commits: ' + str(len(hashlist)) +'\n' )
@@ -802,14 +834,22 @@ def update_toc(docx_file):
     word.Quit()
 
 def gen_release_notes_docx(ip_sections, logdata):
-    global GenerateSICReleaseNotes    
-    logtexts = IP_separator(ip_sections,logdata)
-    GenerateSICReleaseNotes = False
-    for i, entry in enumerate(ip_sections,start=0):
-        if len(logtexts[i]):
-            GenerateSICReleaseNotes = True
-            break
-
+    '''
+    assumption 1: script will be ran from root of repo folder
+    assumption 2: folder name will be 
+                    CCG-<project name>-Generic-Binaries for binary 
+                    CCG-<project name>-Generic-Full for SIC
+    TBD: Need to change code if folder name changes
+    '''
+    pattern = "CCG-[A-Za-z]+(-[A-Za-z]+)?-[A-Za-z]+-Binaries"
+    global GenerateSICReleaseNotes
+    FolderName = os.path.split(cwd)[1]
+    x = re.findall(pattern, FolderName)
+    if x:
+        GenerateSICReleaseNotes = False
+    else:
+        GenerateSICReleaseNotes = True
+    
     document1 = Document()
     create_header(document1)
     create_footer(document1)
@@ -818,6 +858,7 @@ def gen_release_notes_docx(ip_sections, logdata):
     create_table_of_contents_page(document1)
     if GenerateSICReleaseNotes:
         DocName = "Silicon_Release_Notes.docx"
+        logtexts = IP_separator(ip_sections,logdata)
         for i, entry in enumerate(ip_sections,start=0):
             #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
             add_IP_to_document(document1, logtexts[i], entry[0], program)
@@ -882,20 +923,17 @@ program_sku = PlatConfig['ProgramSKU']
 clear_terminal()
 
 #
-# Entry format [['Section Header','Tag',['Path Trigger1', 'Path Trigger2']]
+# Entry format [['Section Header','component name in hsd'
 #
-ip_sections = [['System Agent','[SA]',['SystemAgent']], \
-               ['Pch','[PCH]',['Pch']], \
-               ['MRC','[MRC]',['SystemAgent/MemoryInit','IpBlock/MemoryInit']], \
-               ['CPU','[CPU]',['Cpu']], \
-               ['AMT','[AMT]',['Amt']], \
-               ['GPIO','[GPIO]',['Gpio']], \
-               ['ThunderBolt','[TBT]',['Tbt']], \
-               ['Type C SubSystem','[TCSS]',['Tcss']], \
-               ['Management Engine','[ME]',['IpBlock/Me/']], \
-               ['SiliconPkg','[SiliconPkg]',['ClientOneSiliconPkg']], \
-               [program_name + 'BoardPkg','[BoardPkg]',[program_name + 'BoardPkg']], \
-               ['Asl','[ASL]',['.asl', '.ASL']]]
+ip_sections = [['SA','bios.sa'], \
+               ['PCH','bios.pch'], \
+               ['MRC','bios.mrc_client'], \
+               ['CPU','bios.cpu_pm'], \
+               ['Platform','bios.platform'], \
+               ['Platform','fw.ifwi.silicon_fw.client'], \
+               ['ME','bios.me'], \
+               ['ME','bios.manageability'], \
+               ['PCI/PCIE','bios.iio']]
 
 print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
 print('\nBIOS label details: Start and End respectively: ' + start_tag + ' to ' + end_tag, '\n')
