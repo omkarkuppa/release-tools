@@ -1,5 +1,9 @@
 FullName: Granite Rapids WS
 ProjectName: GraniteRapidsWS
+
+Build:
+  FspWCommand: py GnrwsRpPkg\PlatformBIOSBuild.py -c GNRSRF -fspwrapper
+  Directory: Intel
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/server-bios-staging-local/Daily/GnrwsRp/main_gen3/
   BinRelFiles:
@@ -7,6 +11,7 @@ Artifactory:
     - FileName: BirchStreamFspBinPkg_External_IP_Clean_Debug.7z
       FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Debug
       SaveFile: FSP\BirchStreamFspBinPkg_Debug.7z
+      FspBldPath: .\Intel
     # FSP Release Binaries
     - FileName: BirchStreamFspBinPkg_External_IP_Clean_Release.7z
       FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Release
@@ -30,6 +35,11 @@ Artifactory:
       ExtractFiles:
         - ZipFile: PinFile.xml
           SaveFile: PinFile.xml
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: Gnrws_External_IP_Clean_Souce_PO.7z
+      FileDir: Gnrws_External_IP_Clean_Souce
+      ExtractPath: .\
 # Customer Enabling Repos for releases
 CERepos:
   - Name: Intel

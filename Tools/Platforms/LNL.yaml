@@ -1,5 +1,8 @@
 FullName: Lunar Lake
 ProjectName: LunarLake
+Build:
+  FspWCommand: prep.bat fspw & bld.bat
+  Directory: Intel\LunarLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/LunarLake/lunarlake_program_platform/
   BinRelFiles:
@@ -7,6 +10,7 @@ Artifactory:
     - FileName: LunarLakeFspBinPkgVsDbgWithSymbol.7z
       FileDir: External_FSP_Binary_X64_VS_Debug
       SaveFile: FSP\LunarLakeFspBinPkgVsDbgWithSymbol.7z
+      FspBldPath: .\
     # FSP Release Binaries
     - FileName: LunarLakeFspBinPkgVsRel.7z
       FileDir: External_FSP_Binary_X64_VS_Release
@@ -30,6 +34,26 @@ Artifactory:
           SaveFile: BIOS\Release\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
         - ZipFile: BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
           SaveFile: BIOS\Release\BIOS_LNL_M_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: _Edk2.7z
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: _Edk2Platforms.7z   
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: _Edk2Staging.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: _Binaries.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: _BinFilesForExternalBuild.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: _Intel.7z 
+      FileDir: Source_External
+      ExtractPath: .\
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
     - FileName: PinFile.xml

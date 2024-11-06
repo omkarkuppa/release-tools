@@ -3,7 +3,9 @@ ProgramName: MeteorLake
 ProjectName: MTL
 ProgramSKU: MTL
 ProgramTag: MTL
-
+Build:
+  FspWCommand: prep.bat fspw & bld.bat
+  Directory: Intel\MeteorLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/MeteorLake/meteorlake_p_milestone/
   BinRelFiles:
@@ -11,6 +13,7 @@ Artifactory:
     - FileName: MeteorLakeFspBinPkgVsDbgWithSymbol.7z
       FileDir: External_FSP_Binary_VS_Debug
       SaveFile: FSP\MeteorLakeFspBinPkgVsDbgWithSymbol.7z
+      FspBldPath: .\
     # FSP Release Binaries
     - FileName: MeteorLakeFspBinPkgVsRel.7z
       FileDir: External_FSP_Binary_VS_Release
@@ -20,20 +23,40 @@ Artifactory:
       SaveFile: FSP\MeteorLakeFspBinPkgVsRelWithSymbol.7z
     # BIOS Debug Rom
     - FileName: _External_FSP_Wrapper_VS_Debug_BuildPkg.7z
-      #FileDir: External_FSP_Wrapper_X64_VS_Debug
+      FileDir: External_FSP_Wrapper_VS_Debug
       ExtractFiles:
-        - ZipFile: MTL_FSPWRAPPER_{LabelPeriod}_DEBUG_Prod.rom
-          SaveFile: BIOS\Debug\MTL_FSPWRAPPER_{LabelPeriod}_DEBUG.rom
-        - ZipFile: Prod_MTL_FSPWRAPPER_{LabelPeriod}_DEBUG.rom 
-          SaveFile: BIOS\Debug\Prod_MTL_FSPWRAPPER_{LabelPeriod}_DEBUG.rom
+        - ZipFile: MTL_FSPWRAPPER_{LabelUnderscore}_DEBUG.rom
+          SaveFile: BIOS\Debug\MTL_FSPWRAPPER_{LabelUnderscore}_DEBUG.rom
+        - ZipFile: Prod_MTL_FSPWRAPPER_{LabelUnderscore}_DEBUG.rom 
+          SaveFile: BIOS\Debug\Prod_MTL_FSPWRAPPER_{LabelUnderscore}_DEBUG.rom
     # BIOS Release Rom
-    - FileName: _External_FSP_Wrapper_VS_Release_BuildPkg.7z
-      #FileDir: External_FSP_Wrapper_X64_VS_Release
+    - FileName: _External_FSP_Wrapper_VS_Release_BuildPkg.7z 
+      FileDir: External_FSP_Wrapper_VS_Release
       ExtractFiles:
-        - ZipFile: MTL_FSPWRAPPER_{LabelPeriod}_RELEASE.rom
-          SaveFile: MTL_FSPWRAPPER_{LabelPeriod}_RELEASE.rom
-        - ZipFile: Prod_MTL_FSPWRAPPER_{LabelPeriod}_RELEASE.rom
-          SaveFile: BIOS\Release\Prod_MTL_FSPWRAPPER_{LabelPeriod}_RELEASE.rom
+        - ZipFile: MTL_FSPWRAPPER_{LabelUnderscore}_RELEASE.rom
+          SaveFile: BIOS\MTL_FSPWRAPPER_{LabelUnderscore}_RELEASE.rom
+        - ZipFile: Prod_MTL_FSPWRAPPER_{LabelUnderscore}_RELEASE.rom
+          SaveFile: BIOS\Release\Prod_MTL_FSPWRAPPER_{LabelUnderscore}_RELEASE.rom
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: Edk2.7z
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Platforms.7z   
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Staging.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Binaries.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: BinFilesForExternalBuild.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Intel.7z 
+      FileDir: Source_External
+      ExtractPath: .\
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
     - FileName: PinFile.xml

@@ -22,6 +22,7 @@ def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, Temp
         TempWorkspace[in]: Tempory Workspace to extract zip to save files
     '''
     LabelUrl = FindUrlBaseOffStr(PlatConfig['Artifactory']['Path'], Label)
+    LabelUnderscore = Label.replace('.','_')
     LabelPeriod = Label.replace('_','.')
 
     for ArtFile in PlatConfig['Artifactory'][FilesKey]:
@@ -36,6 +37,7 @@ def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, Temp
 
             os.makedirs(os.path.dirname(SaveFilePath), exist_ok=True)
             DownloadFile(ArtFileUrl, SaveFilePath)
+
         if 'ExtractFiles' in ArtFile:
             #
             # Downloads and extract file to temp folder, then copy specific files
@@ -43,7 +45,6 @@ def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, Temp
             #
             TempFileName = os.path.basename(ArtFileUrl)
             TempFilePath = os.path.join(TempWorkspace, TempFileName)
-            os.makedirs(TempWorkspace, exist_ok=True)
 
             # Download and extract Zip
             DownloadFile(ArtFileUrl, TempFilePath)
@@ -55,10 +56,23 @@ def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, Temp
                 # Copy Files to release folder from Extracted zip file 
                 
                 # Yaml names can be dynamic and will format with variable values
-                ZipFileName = ExtractFile['ZipFile'].format(LabelPeriod = LabelPeriod)
+                ZipFileName = ExtractFile['ZipFile'].format(LabelPeriod = LabelPeriod, LabelUnderscore = LabelUnderscore)
                 ZipFilePath = os.path.join(ZipWorkspace, ZipFileName)
-                SaveFileName = ExtractFile['SaveFile'].format(LabelPeriod = LabelPeriod)
+                SaveFileName = ExtractFile['SaveFile'].format(LabelPeriod = LabelPeriod, LabelUnderscore = LabelUnderscore)
                 SaveFilePath = os.path.join(Workspace, SaveFileName)
 
                 os.makedirs(os.path.dirname(SaveFilePath), exist_ok=True)
-                shutil.copy(ZipFilePath, SaveFilePath) 
+                shutil.copy(ZipFilePath, SaveFilePath)
+
+        if 'ExtractPath' in ArtFile:
+            #
+            # Downloads and extract directory to specific folder
+            #
+            TempFileName = os.path.basename(ArtFileUrl)
+            TempFilePath = os.path.join(TempWorkspace, TempFileName)
+
+            # Download and extract Zip
+            DownloadFile(ArtFileUrl, TempFilePath)
+
+            UnzipPath = os.path.join(Workspace, ArtFile['ExtractPath'])
+            Extract7z(UserConfig['7Zip'], TempFilePath, UnzipPath)

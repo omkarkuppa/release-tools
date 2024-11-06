@@ -9,12 +9,17 @@ def Compress7z(ToolPath, SourcePath, ZipFilePath):
         ToolPath: Path to 7z tool
         SourcePath: Source path to zip
         ZipFilePath: Zip file path
+    Return:
+        RetCode: Return Code
     '''
-    command = ToolPath
-    command += ' a "{}" {}'.format(ZipFilePath, SourcePath)
+    Command = ToolPath
+    Command += ' a "{}"'.format(ZipFilePath)
+    Command += ' "{}"'.format(SourcePath)
 
-    print('Run command: {}'.format(command))
-    call (command)
+    print('Run command: {}'.format(Command))
+    RetCode = call(Command)
+
+    return RetCode
 
 def Extract7z(ToolPath, ZipFilePath, DestPath):
     '''
@@ -24,9 +29,15 @@ def Extract7z(ToolPath, ZipFilePath, DestPath):
         ToolPath[in]: Path to 7z tool
         ZipFilePath[in]: Zip File Path to extract
         DestPath[in]: Destination path for extracted files
-        '''
-    command = ToolPath
-    command += ' x "{}" -o{}'.format(ZipFilePath, DestPath)
+    Return:
+        RetCode: Return Code
+    '''
+    Command = ToolPath
+    Command += ' x "{}"'.format(ZipFilePath)
+    Command += ' -aoa'
+    Command += ' -o"{}" '.format(DestPath)
 
-    print('Run command: {}'.format(command))
-    call (command)
+    print('Run command: {}'.format(Command))
+    RetCode = call(Command)
+
+    return RetCode

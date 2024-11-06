@@ -4,6 +4,9 @@ ProjectName: ARL
 ProgramSKU: ARL-H
 ProgramTag: ARLH
 
+Build:
+  FspWCommand: prep.bat fspw & bld.bat
+  Directory: Intel\MeteorLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/MeteorLake/meteorlake_program_platform/
   BinRelFiles:
@@ -11,6 +14,7 @@ Artifactory:
     - FileName: MeteorLakeFspBinPkgVsDbgWithSymbol.7z
       FileDir: External_FSP_Binary_VS_Debug
       SaveFile: FSP\MeteorLakeFspBinPkgVsDbgWithSymbol.7z
+      FspBldPath: .\
     # FSP Release Binaries
     - FileName: MeteorLakeFspBinPkgVsRel.7z
       FileDir: External_FSP_Binary_VS_Release
@@ -34,6 +38,26 @@ Artifactory:
           SaveFile: BIOS\Release\BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
         - ZipFile: BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
           SaveFile: BIOS\Release\BIOS_MTL_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: Edk2.7z
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Platforms.7z   
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Staging.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Binaries.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: BinFilesForExternalBuild.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Intel.7z 
+      FileDir: Source_External
+      ExtractPath: .\
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
     - FileName: PinFile.xml

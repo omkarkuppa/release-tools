@@ -25,32 +25,39 @@ from Common.PlatformConfig import *
 from Common.Artifactory import *
 from Common.ZipHelper import *
 
+class StructWorkspaces():
+    Root = None         # Main Workspace for this release
+    Release = None      # Release Binaries workspace
+    Build = None        # Building Workspace
+    Temp = None         # Temporary workspace to save files that only be used during this process
 
 def SetupGcRelWorkspace(UserConfig, Platform, Label):
     '''
-    Create GC Release Workspace and setups it up
-
+    Create GC Binaries Release Workspace and setup it up
     Args:
         UserConfig[in]: User Config settings
         Platform[in]: Platform of release
         Label[in]: Label of release
     
     Return:
-        Workspace: Path of workspace
-        TempWorkspace: Path of Temp workspace
-        RelWorkspace: Path of Release workspace
+        Workspace: All Workspaces paths
     '''
+    Workspaces = StructWorkspaces()
     Name = 'BinaryRel_{}_{}'.format(Platform, Label)
-    Workspace = os.path.join(UserConfig['Workspace'], Name)
-    os.mkdir(Workspace)
 
-    TempWorkspace = os.path.join(Workspace, 'Temp')
-    os.mkdir(TempWorkspace)
+    Workspaces.Root = os.path.join(UserConfig['Workspace'], Name)
+    os.mkdir(Workspaces.Root)
 
-    RelWorkspace = os.path.join(Workspace, 'ReleaseBinaries')
-    os.mkdir(RelWorkspace)
-    
-    return Workspace, TempWorkspace, RelWorkspace
+    Workspaces.Temp = os.path.join(Workspaces.Root, 'Temp')
+    os.mkdir(Workspaces.Temp)
+
+    Workspaces.Release = os.path.join(Workspaces.Root, 'ReleaseBinaries')
+    os.mkdir(Workspaces.Release)
+
+    Workspaces.Build = os.path.join(Workspaces.Root, 'TestBld')
+    os.mkdir(Workspaces.Build)
+
+    return Workspaces
     
 
 def CopyFSPLicense(FspWorkspace):
@@ -61,10 +68,46 @@ def CopyFSPLicense(FspWorkspace):
         FspWorkspace[in]: FSP Folder to copy Licenses to
     '''
     LicenseName = 'LICENSE'
-    LicenseSrcPath = os.path.join(os.path.dirname(__file__), LicenseName)
+    LicenseFsp = 'FSP'
+    LicenseSrcPath = os.path.join(os.path.dirname(__file__), LicenseName, LicenseFsp)
     LicenseDesPath = os.path.join(FspWorkspace, LicenseName)
 
-    shutil.copytree(LicenseSrcPath, LicenseDesPath)
+    shutil.copytree(LicenseSrcPath, LicenseDesPath, dirs_exist_ok=True)
+
+def CopyBIOSLicense(BiosWorkspace):
+    '''
+    Copy BIOS License files to BIOS Folder
+    
+    Args:
+        BiosWorkspace[in]: BIOs folder to copy Lincense to 
+    '''
+
+    LicenseName = 'LICENSE'
+    LicenseBios = 'BIOS'
+    LicenseSrcPath = os.path.join(os.path.dirname(__file__), LicenseName, LicenseBios)
+
+    shutil.copytree(LicenseSrcPath, BiosWorkspace, dirs_exist_ok=True)
+
+
+def BuildFspWBios(PlatConfig, BuildWorkspace):
+    '''
+    Build BIOS
+
+    Args:
+        PlatConfig[in]: Platform configuration
+        BuildWorkspace[in]: Build Workspace
+    Return:
+        RetCode: Return code
+    '''
+    
+    
+    BuildDir = os.path.join(BuildWorkspace, PlatConfig['Build']['Directory'])
+    os.chdir(BuildDir)
+    Command = PlatConfig['Build']['FspWCommand']
+
+    RetCode = call(Command)
+
+    return RetCode
 
 def ParseArgs ():
     '''
@@ -73,32 +116,51 @@ def ParseArgs ():
     Parser = argparse.ArgumentParser("BIOS and Fsp Binaries release")
     Parser.add_argument('Platform', help='Platform that being release')
     Parser.add_argument('Label', help='Label of release')
+    Parser.add_argument ("-fspw", "--Fspwrapper", help="Provide label to use as base for fspwrapper build that uses this label release", default=None)
 
     return Parser.parse_args ()
 
 def main():
-
     # Get User Args and configs
     Args = ParseArgs ()
     UserConfig = GetUserConfig()
     PlatConfig = GetPlatformConfig(Args.Platform)
 
     # Setup Workspaces
-    Workspace, TempWorkspace, RelWorkspace = SetupGcRelWorkspace(UserConfig, Args.Platform, Args.Label)
+    Workspaces = SetupGcRelWorkspace(UserConfig, Args.Platform, Args.Label)
 
     ReleaseFilesKey = 'BinRelFiles'
-    GetArtifactoryFiles(PlatConfig, UserConfig, ReleaseFilesKey, Args.Label, RelWorkspace, TempWorkspace)
+    GetArtifactoryFiles(PlatConfig, UserConfig, ReleaseFilesKey, Args.Label, Workspaces.Release, Workspaces.Temp)
 
     # If FSP are included then include License
-    FspPath = os.path.join(RelWorkspace, 'FSP')
+    FspPath = os.path.join(Workspaces.Release, 'FSP')
     if os.path.exists(FspPath):
         CopyFSPLicense(FspPath)
+    
+    BiosPath = os.path.join(Workspaces.Release, 'BIOS')
+    if os.path.exists(BiosPath):
+        CopyBIOSLicense(BiosPath)
 
     # Zip up binaries for release
     ArchieveName = 'BIOS and FSP Binaries for {} {}.7z'.format(Args.Platform, Args.Label)
-    ArchievePath = os.path.join(Workspace, ArchieveName)
-    FilesToArchive = os.path.join(RelWorkspace, '*')
+    ArchievePath = os.path.join(Workspaces.Root, ArchieveName)
+    FilesToArchive = os.path.join(Workspaces.Release, '*')
     Compress7z(UserConfig['7Zip'], FilesToArchive, ArchievePath)
+
+    if Args.Fspwrapper != None:
+        # Download build files
+        BuildFilesKey = 'BuildFiles'
+        GetArtifactoryFiles(PlatConfig, UserConfig, BuildFilesKey, Args.Fspwrapper, Workspaces.Build, Workspaces.Temp)
+        FspPath = None
+        # copy fsp bins from current label
+        for Binaries in PlatConfig['Artifactory']['BinRelFiles']:
+            if 'FspBldPath' in Binaries:
+                FspPath = os.path.join(Workspaces.Release, Binaries['SaveFile'])
+                FspExtractPath = os.path.join(Workspaces.Build, Binaries['FspBldPath'])
+                break
+        if FspPath != None:
+            Extract7z(UserConfig['7Zip'], FspPath, FspExtractPath)
+            BuildFspWBios(PlatConfig, Workspaces.Build)
 
 
 if __name__ == "__main__":
