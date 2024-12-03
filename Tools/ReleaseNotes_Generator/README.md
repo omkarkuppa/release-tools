@@ -60,3 +60,16 @@ location you can just change the **Python executable path:** ```C:\python38\pyth
    **Cause and Resolution**
 	In the script, ip_sections defines the section header name for a component.
 	If any new component is found, we should add the component and corresponding header name in the variable and run the script again
+
+## Revision history and fixes
+ **Updates on release notes generator (0.9)**
+	1. Fixed issue "empty table is displayed when there are no bugs in the commits"   
+	2. Fixed issue "script throws error if multiple hsds are present in the commit"   
+	3. delete temp_rn.log   
+	4. changed title from "features changed/modified" to "issues fixed"       
+	5. remove "list" in headings    
+	6. Added "known issues" page as a place holder    
+	7. Added the column "as of version"     
+	8. Removed commits containing daily versions and doxygen commits  
+	9. Updated ip_sections fields
+	10. Updated version to 0.9

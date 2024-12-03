@@ -57,7 +57,7 @@ class Formatting():
 #
 # Globals
 #
-tool_version = '0.8'
+tool_version = '0.9'
 verbose = 0
 
 #print("Print",os.environ["base"])
@@ -171,9 +171,10 @@ def create_header(document):
 #
 # Write a section to the table
 #
+'''
 def write_section_in_one_table(document, lines, program):
     root_url = gen_url_root(program)
-    table = create_page_with_title(document,"Features Changed/Modified List")
+    table = create_page_with_title(document,"Issues Fixed")
     row = table.rows[0].cells
     commit_line = []  
                     
@@ -232,27 +233,28 @@ def write_section_in_one_table(document, lines, program):
             
             p2 = row[1].add_paragraph(line.replace('Description:','').replace('Firstline:','').strip('\n\r- ').strip())
             p2.paragraph_format.left_indent = Inches(0.125)            
+'''
                         
 def write_section_in_multiple_tables(document, lines, program):
     root_url = gen_url_root(program)    
-    FeatDescptionInCommit = 0      
+    FeatDescptionInCommit = 0
+    FeatAddedTable = ''
+    FeatModTable = ''
+    row = ''
+    commit_line = []    
+
+    if len(lines) == 0:
+        return
+
     #check if any new features are available
-    #Create "Features Added List" page only if new features are available
+    #Create "Features Added" page only if new features are available
     for line in lines:
         if "Feature Description" in line:
             FeatDescptionInCommit = 1
             break
     if FeatDescptionInCommit:
-        FeatAddedTable = create_page_with_title(document,"Features Added List")
-        document.add_page_break()
-        
-    FeatModTable = create_page_with_title(document,"Features Changed/Modified List")    
-    row = FeatModTable.rows[0].cells
-    commit_line = []    
+        FeatAddedTable = create_page_with_title(document,"Features Added")
     
-    if len(lines) == 0:
-        return
-
     for i in range(len(lines)):
         line = lines[i]        
         if not line.strip():
@@ -272,12 +274,18 @@ def write_section_in_multiple_tables(document, lines, program):
                     break #"Feature Description" not found in current commit 
             if FeatDescptionInCommit:                
                 row = FeatAddedTable.add_row().cells
-            else:           
+            else:
+                if not FeatModTable:
+                    if FeatAddedTable: # Add page break only if FeatAddedTable is present
+                        document.add_page_break()
+                    FeatModTable = create_page_with_title(document,"Issues Fixed")    
                 row = FeatModTable.add_row().cells
 
             write_stuff(row[1], "Title:", Cambria11BlackBoldText)
             p2 = row[1].add_paragraph(line.replace('Firstline:','').strip('/n').strip())
             p2.paragraph_format.left_indent = Inches(0.125)
+            # Add version number in the last column
+            row[2].text = end_tag
             
         elif "Commit:" in line:
             commit_line = line.replace('Commit:','')            
@@ -317,7 +325,7 @@ def write_section_in_multiple_tables(document, lines, program):
         else:
             
             p2 = row[1].add_paragraph(line.replace('Description:','').replace('Firstline:','').strip('\n\r- ').strip())
-            p2.paragraph_format.left_indent = Inches(0.125)            
+            p2.paragraph_format.left_indent = Inches(0.125)
     
 #
 # Converts url string to hyperlink
@@ -554,7 +562,7 @@ def gen_change_log(start_tag, end_tag):
     logfile = open('temp_RN.log', "r")
     loglines = logfile.readlines()
     logfile.close()
-    #os.remove('temp_RN.log')
+    os.remove('temp_RN.log')
 
     cmd_response = os.system(
         'git rev-list --count ' + start_tag.strip(' ') + '..' + end_tag.strip(' ') + ' > count')
@@ -676,8 +684,15 @@ def IP_separator(ip_sections,logdata):
             refresh_commitcontent = 1
         if "BIOS ID Major version" in line:
             refresh_commitcontent = 1
+        if "Doxygen" in line:
+            refresh_commitcontent = 1
+        if "License file" in line:
+            refresh_commitcontent = 1                        
+        if "Updating Version/ID" in line:
+            refresh_commitcontent = 1            
         if "Hsd-es-id" in line:
-           hsd_num = line.split("Hsd-es-id:",1)[1].strip()
+           #if multiple hsds are added in the commit msg, select hsd[0] 
+           hsd_num = line.split("Hsd-es-id:",1)[1].split(',')[0].strip()
            if "N/A" not in hsd_num:
                hsd_data = get_hsd_info(hsd_num)
                TagBuffer = hsd_data.json()['data'][0]['component']
@@ -744,10 +759,24 @@ def create_release_kit_summary_page(document, program, project, end_tag):
 
 def create_page_with_title(document,PageTitle):
     add_heading_to_document(document,PageTitle)       
-    table = document.add_table(rows=1, cols=2, style='TableGrid')
+    table = document.add_table(rows=1, cols=3, style='TableGrid')
     write_stuff(table.rows[0].cells[0], 'ID #\n', title3)
-    write_stuff(table.rows[0].cells[1], 'Description \n', title3)            
+    write_stuff(table.rows[0].cells[1], 'Description \n', title3)
+    write_stuff(table.rows[0].cells[2], 'As of version \n', title3)    
     return table
+
+def create_known_issues_page(document):    
+    style = document.styles["Heading 1"]
+    style.paragraph_format.left_indent = Pt(0)
+    style.paragraph_format.space_after = Pt(0)
+    font = style.font
+    font.size = Pt(20)
+    font.underline = True
+    font.color.rgb = Intel_Blue
+    font.name = "Verdana"
+    style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
+    document.add_heading("Known Issues", level=1)
+    
 
 class ValidateUserInput(argparse.Action):
     def __init__(self, option_strings, valid_options, arg_name, dest, help=None, metavar=None, default=None):
@@ -865,17 +894,21 @@ def gen_release_notes_docx(ip_sections, logdata):
         #write_section_in_one_table(document1, logdata, program)
         write_section_in_multiple_tables(document1, logdata, program)
         
-    column_widths = [Inches(1.25), Inches(5.0)]  # Example widths    
+    column_widths = [Inches(1.125), Inches(4.5), Inches(1.125)]  # Example widths    
     for table in document1.tables:        
         table.autofit = False
         # Set the desired width for each column
-        for j, width in enumerate(column_widths):            
+        for j, width in enumerate(column_widths):
+            if j >= len(table.columns):
+                break
             for cell in table.columns[j].cells:
                 cell.width = width
         # Add NA if hsd is not available  
         for row in table.rows:
             if row.cells[0].text == "":
                 row.cells[0].text = "NA"
+    # place holder for known issues page. Updates TBD
+    #create_known_issues_page(document1)
 
     document1.save(DocName)
     print('Updating table of contents')
@@ -928,7 +961,8 @@ ip_sections = [['SA','bios.sa'], \
                ['CPU','bios.cpu_pm'], \
                ['Platform',['bios.platform','fw.ifwi.silicon_fw.client']], \
                ['ME',['bios.me','bios.manageability']], \
-               ['PCI/PCIE','bios.iio']]
+               ['PCI/PCIE',['bios.iio','bios.uncore']], \
+               ['TCSS','bios.ipsd_tcss']]
 
 print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
 print('\nBIOS label details: Start and End respectively: ' + start_tag + ' to ' + end_tag, '\n')
