@@ -14,3 +14,9 @@ Steps:
     Status: null
   Backstop:
     Status: null
+  Staging:
+    Status: null
+    Repo: []
+  OtchShare:
+    Status: null
+    Repo: []

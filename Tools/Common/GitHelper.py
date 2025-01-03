@@ -1,3 +1,4 @@
+import sys
 import os
 import git
 from rich import console, progress
@@ -96,6 +97,35 @@ def GitClone(Repo, Workspace):
 
     return RetCode
 
+def GitPush(RepoPath, RemoteName='origin', BranchName=None , Force=False, Tags=False):
+    '''
+    Push changes to the remote repository
+
+    Args:
+        RepoPath[in]: Path to the local repository
+        RemoteName[in]: Name of the remote repository (default is 'origin')
+        BranchName[in]: Name of the branch to push (default is 'main')
+        Force[in]: Boolean flag to force push (default is False)
+    Return:
+        RetCode: Return code from git push (0 for success, -1 for failure)
+    '''
+    RetCode = 0
+    try:
+        repo = git.Repo(RepoPath)
+        remote = repo.remote(name=RemoteName)
+        
+        if BranchName is None:
+            BranchName = repo.active_branch.name
+        
+        remote.push(refspec=f'{BranchName}:{BranchName}', force=Force)
+        if Tags:
+            remote.push(refspec=f'{BranchName}:{BranchName}', force=Force, tags=True)
+    except Exception as e:
+        print(f"Error pushing to remote: {e}")
+        RetCode = -1
+
+    return RetCode
+
 def EdkRepoClone(ProjectName, Workspace):
     '''
     Calls Edkrepo tool to clone project to workspace
@@ -167,7 +197,9 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
         print("No changes to export.")
         return
     
-    Command = 'C:\Python38\python.exe gitexport.py'
+    
+    Command = sys.executable
+    Command +=' gitexport.py'
     Command += ' -c .\\IniFiles\\{}'.format(IniFile)
     Command += ' -l gitexport.log'
     Command += ' -v 10'

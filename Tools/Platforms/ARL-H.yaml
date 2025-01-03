@@ -5,7 +5,7 @@ ProgramSKU: ARL-H
 ProgramTag: ARLH
 
 Build:
-  FspWCommand: prep.bat fspw & bld.bat
+  FspWCommand: prep.bat fspw && bld.bat
   Directory: Intel\MeteorLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/MeteorLake/meteorlake_program_platform/

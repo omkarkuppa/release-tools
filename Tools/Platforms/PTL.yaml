@@ -4,7 +4,7 @@ ProjectName: PTL
 ProgramSKU: PTL
 ProgramTag: PTL
 Build:
-  FspWCommand: prep.bat fspw & bld.bat
+  FspWCommand: prep.bat fspw && bld.bat
   Directory: Intel\PantherLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/

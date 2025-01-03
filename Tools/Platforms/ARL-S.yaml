@@ -5,7 +5,7 @@ ProgramSKU: ARL-S
 ProgramTag: ARLS
 
 Build:
-  FspWCommand: prep.bat mtls fspw & bld.bat
+  FspWCommand: prep.bat mtls fspw && bld.bat
   Directory: Intel\MeteorLakeBoardPkg
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/MeteorLake/arrowlake_s_program_platform/

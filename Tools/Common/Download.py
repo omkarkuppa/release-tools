@@ -80,6 +80,7 @@ def FindUrlBaseOffStr(BaseUrl, Str):
 
     FoundLinks = soup.findAll('a', string=FindRe)
     
+    print(Str)
     if len(FoundLinks) == 1:
         FoundLink = os.path.join(BaseUrl, FoundLinks[0]['href'])
         print(FoundLink)

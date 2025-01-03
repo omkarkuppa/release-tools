@@ -63,7 +63,7 @@ def SetupSrcRelWorkspace(UserConfig, Platform, Label):
         os.mkdir(Workspaces.ExternSource)
 
     # CE Tool Directory
-    Workspaces.Tools = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+    Workspaces.Tools = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
     print('Tool Directory: ' + Workspaces.Tools)
 
     return Workspaces
@@ -414,7 +414,53 @@ def RewordStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
         
         RewordTool(Workspaces.Tools, FetchLog, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'])
 
+def StagingStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+    '''
+    Args:
+        PlatConfig[in]: Platform configuration
+        UserConfig[in]: User Configuration
+        Workspaces[in]: All Workspaces
+        Args[in]: Tool Arguments
+        RelInfo[in/out]: Release Information 
 
+    Return:
+        Status: True if completed step otherwise False
+    '''
+    for Repo in PlatConfig['CERepos']:
+        RepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
+
+        # Check if Repo has already been pushed to staging
+        if Repo['Name'] in RelInfo['Steps']['Staging']['Repo']:
+            if RelInfo['Steps']['Staging']['Repo'][Repo['Name']] == True:
+                continue
+                        
+        
+        RetCode = Git.GitPush(RepoPath, Repo['Staging'], None, True, True)
+        
+        # Ensure 'Repo' is a dictionary
+        if not isinstance(RelInfo['Steps']['Staging'].get('Repo'), dict):
+            RelInfo['Steps']['Staging']['Repo'] = {}
+        
+        RelInfo['Steps']['Staging']['Repo'][Repo['Name']] = (RetCode == 0)
+        if (RetCode == 0) != True:
+            break
+
+    return (RetCode == 0)
+    
+    
+def OtcShareStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+    '''
+    Args:
+        PlatConfig[in]: Platform configuration
+        UserConfig[in]: User Configuration
+        Workspaces[in]: All Workspaces
+        Args[in]: Tool Arguments
+        RelInfo[in/out]: Release Information 
+
+    Return:
+        Status: True if completed step otherwise False
+    '''
+    
 def ParseArgs():
     '''
     Parse ReleaseTool arguments
@@ -441,12 +487,19 @@ def main():
     # 'NameOfStep': FunctionToCall
     #  All Functions must have same Arguments/returns
     StepsDict = {
-        "Artifactory": ArtifactoryStep,
-        "GitInternalRepo": GitInternalRepoStep,
-        "GitExternalRepo": GitExternalRepoStep,
-        "GitExport": GitExportStep,
-        "FetchLog": FetchLogStep,
-        "Backstop": BackstopStep
+        'Artifactory': ArtifactoryStep,
+        'GitInternalRepo': GitInternalRepoStep,
+        'GitExternalRepo': GitExternalRepoStep,
+        'GitExport': GitExportStep,
+        'FetchLog': FetchLogStep,
+        'Backstop': BackstopStep
+    }
+
+    LastSteps = {
+        'Reword': RewordStep,
+        #ToDo: should there be a pre-staging right after git export/backstop for sending to team
+        'Staging': StagingStep,
+        'OtcShare': OtcShareStep
     }
 
     for StepName in StepsDict:

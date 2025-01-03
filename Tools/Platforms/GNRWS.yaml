@@ -30,15 +30,15 @@ Artifactory:
           SaveFile: BIOS\Release\BIOS_GNRWS_External_Dispatch_RELEASE.rom
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
-    - FileName: _Gnrws_External_IP_Clean_Souce_BuildPkg.7z
-      FileDir: Gnrws_External_IP_Clean_Souce
+    - FileName: _GnrwsRp_External_IP_Clean_Souce_BuildPkg.7z
+      FileDir: GnrwsRp_External_IP_Clean_Souce
       ExtractFiles:
         - ZipFile: PinFile.xml
           SaveFile: PinFile.xml
   BuildFiles:
     # Build Folders need to build bios
     - FileName: Gnrws_External_IP_Clean_Souce_PO.7z
-      FileDir: Gnrws_External_IP_Clean_Souce
+      FileDir: GnrwsRp_External_IP_Clean_Souce
       ExtractPath: .\
 # Customer Enabling Repos for releases
 CERepos:
