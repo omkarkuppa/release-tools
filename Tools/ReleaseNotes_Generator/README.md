@@ -73,3 +73,5 @@ location you can just change the **Python executable path:** ```C:\python38\pyth
 	8. Removed commits containing daily versions and doxygen commits  
 	9. Updated ip_sections fields
 	10. Updated version to 0.9
+	11. Added "ip_sections" for Security, FSP and TCSS.
+	

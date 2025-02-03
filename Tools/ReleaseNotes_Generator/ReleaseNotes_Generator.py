@@ -962,7 +962,9 @@ ip_sections = [['SA','bios.sa'], \
                ['Platform',['bios.platform','fw.ifwi.silicon_fw.client']], \
                ['ME',['bios.me','bios.manageability']], \
                ['PCI/PCIE',['bios.iio','bios.uncore']], \
-               ['TCSS','bios.ipsd_tcss']]
+               ['TCSS',['bios.ipsd_tcss', 'bios.tcss']], \
+               ['SECURITY', 'bios.security'], \
+               ['FSP', 'bios.fsp']]
 
 print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
 print('\nBIOS label details: Start and End respectively: ' + start_tag + ' to ' + end_tag, '\n')
