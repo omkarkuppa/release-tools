@@ -58,6 +58,7 @@ Artifactory:
     # Pin File: must be save as PinFile.xml
     - FileName: PinFile.xml
       FileDir: null
+      SaveFile: .\PinFile.xml
 # Customer Enabling Repos for releases
 CERepos:
   - Name: Intel
