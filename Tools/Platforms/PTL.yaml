@@ -12,15 +12,26 @@ Artifactory:
     # FSP Debug Binaries
     - FileName: PantherLakeFspBinPkgVsDbgWithSymbol.7z
       FileDir: External_FSP_Binary_X64_VS_Debug
-      SaveFile: FSP\PantherLakeFspBinPkgVsDbgWithSymbol.7z
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsDbgWithSymbol.7z
       FspBldPath: .\
     # FSP Release Binaries
     - FileName: PantherLakeFspBinPkgVsRel.7z
       FileDir: External_FSP_Binary_X64_VS_Release
-      SaveFile: FSP\PantherLakeFspBinPkgVsRel.7z
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRel.7z
     - FileName: PantherLakeFspBinPkgVsRelWithSymbol.7z
       FileDir: External_FSP_Binary_X64_VS_Release
-      SaveFile: FSP\PantherLakeFspBinPkgVsRelWithSymbol.7z
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRelWithSymbol.7z
+    #Signed FSP Debug Binaries
+    - FileName: PantherLakeFspSignedBinPkgVsDbgWithSymbol.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Debug
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsDbgWithSymbol.7z
+    #Signed FSP Release Binaries
+    - FileName: PantherLakeFspSignedBinPkgVsRel.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Release
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsRel.7z
+    - FileName: PantherLakeFspSignedBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Release
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsRelWithSymbol.7z
     # BIOS Debug Rom
     - FileName: _External_FSP_Wrapper_X64_VS_Debug_BuildPkg.7z
       FileDir: External_FSP_Wrapper_X64_VS_Debug
