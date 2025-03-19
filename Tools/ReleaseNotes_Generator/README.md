@@ -3,27 +3,20 @@ Client BIOS Release Notes Generator
 
 # Silicon/Binary Release Notes Generator
 **INTEL CONFIDENTIAL**
-**Copyright 2024 Intel Corporation.**
+**Copyright 2025 Intel Corporation.**
 
 "ReleaseNotes_Generator" is a python script created to generate Release Notes.
 
 ## Supported Client Products
 
   - PantherLake
-  - LunarLake
-  - ArrowLake
-  - MeteorLake
-  - TwinLake
-
+  - WildcatLake
+  
 ## Prerequisites
 
 - "ReleaseNotes_Generator.py" is currently only supported by Python **3.8** and **3.10**.
 - The silicon release notes will **only** have the details of commits that contains hsds number in the commit message. All other commits are discarded
 - You should be Git folder to run the command where you want to generate Release Notes i.e. OTCShare Customer Repo for Silcion Code.
-- To view the output as 2 separate sections under "Features Added List" and "Features Changed/Modified List",
-	comment the function call write_section_in_one_table() and uncomment the call write_section_in_multiple_tables()
-- To view the output under 1 section "Features Changed/Modified List",
-	un comment the function call write_section_in_one_table() and comment the call write_section_in_multiple_tables()
 
 ## Running the tool
 
@@ -74,4 +67,11 @@ location you can just change the **Python executable path:** ```C:\python38\pyth
 	9. Updated ip_sections fields
 	10. Updated version to 0.9
 	11. Added "ip_sections" for Security, FSP and TCSS.
+ **Updates on release notes generator (1.0)**
+	1. Added code to differentiate commits into multiple tables 'Features Added','Features Changed/Modified','Features Deprecated/Removed','Issues Fixed' based on hsd
+	2. Moved IP sections under above tables
+	3. Updated kit contents as per PTL
+	4. Updated titles and format
+	5. Removed unused code
+	6. Updated readme
 	

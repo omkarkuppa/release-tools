@@ -26,6 +26,15 @@ import requests
 from requests_kerberos import HTTPKerberosAuth,DISABLED
 import urllib3
 import re
+from enum import Enum
+
+class Tables(Enum):
+    FeaturesAdded = 0
+    FeaturesChanged = 1
+    FeaturesRemoved = 2
+    IssuesFixed = 3
+
+table_sections = ['Features Added','Features Changed/Modified','Features Deprecated/Removed','Issues Fixed']
 
 # Project constants
 PROJECT_NAME = ['ReleaseNotes_generator.py']
@@ -39,8 +48,8 @@ SkipLineList = [
     'Change-Id'
     ]
 
-KitContents = 'FSP Wrapper DebugBuild\n'+'FSP Wrapper ReleaseBuild\n'+'Debug FSP Binary\n'+'Release FSP Binary\n'+'Debug FSP Binary with symbols\n'+'Release FSP Binary  with symbols'
-
+KitContents = "FSPPkgs includes\n\tFSP Release binaries\n\tFSP Release binaries with Symbols\n\tFSP Debug binaries with Symbols\n\n" + "ROMImages includes\n\tDebug BIOS binary\n\tRelease BIOS binary\n\n" + "SignedFSPPkgs includes\n\tFSP Signed Release binaries\n\tFSP Signed Release binaries with Symbols\n\tFSP Signed Debug binaries with Symbols\n\n" + "SignedFSPROMImages includes\n\tDebug FSP Signed BIOS binary\n\tRelease FSP Signed BIOS binary\n"
+              
 #
 # Defines the formatting used in document
 #
@@ -57,7 +66,7 @@ class Formatting():
 #
 # Globals
 #
-tool_version = '0.9'
+tool_version = '1.0'
 verbose = 0
 
 #print("Print",os.environ["base"])
@@ -167,94 +176,25 @@ def create_header(document):
     r = paragraph.add_run()
     r.add_picture(LogoFile , width=Inches(1.8))
     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-
-#
-# Write a section to the table
-#
-'''
-def write_section_in_one_table(document, lines, program):
-    root_url = gen_url_root(program)
-    table = create_page_with_title(document,"Issues Fixed")
-    row = table.rows[0].cells
-    commit_line = []  
-                    
-    if len(lines) == 0:
-        return
-
-    for line in lines:
-        if not line.strip():
-            continue
-        
-        if any (s in line for s in SkipLineList):
-            continue
-
-        elif "Firstline:" in line:
-            row = table.add_row().cells            
-            write_stuff(row[1], "Title:", Cambria11BlackBoldText)
-            p2 = row[1].add_paragraph(line.replace('Firstline:','').strip('/n').strip())
-            p2.paragraph_format.left_indent = Inches(0.125)
-            
-        elif "Commit:" in line:
-            commit_line = line.replace('Commit:','')            
-        elif "Hsd-es-id" in line:
-           row[0].text = line.split("Hsd-es-id:",1)[1]
-                
-        elif "Issue Description" in line:
-            write_stuff(row[1], "Issue Description:", Cambria11BlackBoldText)
-
-        elif "Resolution" in line:
-            write_stuff(row[1], "Resolution:", Cambria11BlackBoldText)       
-        
-        elif "Feature Description" in line:
-            write_stuff(row[1], "Feature Description:", Cambria11BlackBoldText)            
-        
-        elif "Package/Module" in line:
-            write_stuff(row[1], "Package/Module:", Cambria11BlackBoldText)
-            Module = line.replace('Package/Module:','').strip()
-            if Module:
-                p2 = row[1].add_paragraph(Module)
-                p2.paragraph_format.left_indent = Inches(0.125)
-
-        elif "Impacted Platform" in line:
-            write_stuff(row[1], "Impacted Platform:", Cambria11BlackBoldText)
-
-        elif "Changes" in line:
-            write_stuff(row[1], "Changes:", Cambria11BlackBoldText)
-                
-        elif "Changed Files" in line:
-            write_stuff(row[1], "Link:", Cambria11BlackBoldText)
-            p2 = row[1].add_paragraph()
-            indent = p2.paragraph_format.left_indent
-            p2.paragraph_format.left_indent = Inches(0.125)
-            add_hyperlink(p2, root_url + commit_line.strip(' '), root_url + commit_line.replace('Commit:','').strip(' ').strip())
-            write_stuff(row[1], "Changed Files:", Cambria11BlackBoldText)
-                 
-        else:
-            
-            p2 = row[1].add_paragraph(line.replace('Description:','').replace('Firstline:','').strip('\n\r- ').strip())
-            p2.paragraph_format.left_indent = Inches(0.125)            
-'''
-                        
-def write_section_in_multiple_tables(document, lines, program):
+  
+def write_section_in_table(document, lines, program):
     root_url = gen_url_root(program)    
-    FeatDescptionInCommit = 0
-    FeatAddedTable = ''
-    FeatModTable = ''
     row = ''
     commit_line = []    
-
+    
     if len(lines) == 0:
         return
-
-    #check if any new features are available
-    #Create "Features Added" page only if new features are available
-    for line in lines:
-        if "Feature Description" in line:
-            FeatDescptionInCommit = 1
-            break
-    if FeatDescptionInCommit:
-        FeatAddedTable = create_page_with_title(document,"Features Added")
     
+    '''
+        Binary releasenotes format is different from SiC notes. It will contain only Features Added and Issues Fixed table.
+        For SiC, all the commits are seperated into sections in IP_separator(). But, binary content will have all the commits. 
+        Added code to seperate content into 2 tables for binary only
+    '''
+    if not GenerateSICReleaseNotes:
+        FeatAddedTable = create_page_with_title(document,"Features Added")
+        document.add_page_break()
+        IssueFixedTable = create_page_with_title(document,"Issues Fixed")   
+        
     for i in range(len(lines)):
         line = lines[i]        
         if not line.strip():
@@ -264,23 +204,17 @@ def write_section_in_multiple_tables(document, lines, program):
             continue
 
         elif "Firstline:" in line:
-            FeatDescptionInCommit = 0 
-            # check if the current commit should go into feature added table or feature changed table
-            for j in range(i+1,len(lines)):
-                if "Feature Description" in lines[j]:
-                    FeatDescptionInCommit = 1
-                    break
-                if "Firstline:" in lines[j]: 
-                    break #"Feature Description" not found in current commit 
-            if FeatDescptionInCommit:                
-                row = FeatAddedTable.add_row().cells
+            if GenerateSICReleaseNotes:
+                row = document.add_row().cells                
             else:
-                if not FeatModTable:
-                    if FeatAddedTable: # Add page break only if FeatAddedTable is present
-                        document.add_page_break()
-                    FeatModTable = create_page_with_title(document,"Issues Fixed")    
-                row = FeatModTable.add_row().cells
-
+                for j in range(i+1,len(lines)):
+                    if "Feature Description" in lines[j]:
+                        row = FeatAddedTable.add_row().cells
+                        break 
+                    if "Firstline:" in lines[j]:
+                        row = IssueFixedTable.add_row().cells
+                        break #"Feature Description" not found in current commit                        
+            
             write_stuff(row[1], "Title:", Cambria11BlackBoldText)
             p2 = row[1].add_paragraph(line.replace('Firstline:','').strip('/n').strip())
             p2.paragraph_format.left_indent = Inches(0.125)
@@ -382,7 +316,7 @@ def add_IP_entry_to_log(ip_logtext, CommitContent):
 #
 # Adds new IP section and header to document
 #
-def add_IP_to_document(document, content, section_string,program):
+def add_IP_to_document(document, content, section_string, program):
     if len(content) == 0:
        return
     count = 0
@@ -392,22 +326,11 @@ def add_IP_to_document(document, content, section_string,program):
         for line in content:
             if "Firstline:" in line:
                 count += 1
-        #print('Number of ' + section_string + ' changes: ' + str(count) + '\n')
-
-    style = document.styles["Heading 1"]
-    style.paragraph_format.left_indent = Pt(0)
-    style.paragraph_format.space_after = Pt(0)
-    font = style.font
-    font.size = Pt(20)
-    font.underline = True
-    font.color.rgb = Intel_Blue
-    font.name = "Verdana"
-    style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
-    document.add_heading(section_string, level=1)
-
-    #write_section_in_one_table(document, content, program)
-    write_section_in_multiple_tables(document, content, program)
+    #print('Number of ' + section_string + ' changes: ' + str(count) + '\n')    
+    table = create_page_with_title(document,section_string)    
+    write_section_in_table(table, content, program)
     document.add_page_break()
+
 #
 # Creates element used in document
 #
@@ -584,7 +507,7 @@ def gen_change_log(start_tag, end_tag):
 def get_hsd_info(hsd_num):
     # Disable SSL warnings
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    print("querying hsd " + hsd_num + " for component information")
+    print("querying hsd " + hsd_num + " for information")
     # Define the HSD-ES API URL
     hsdes_url = "https://hsdes-api.intel.com/rest/article/{hsd_num}".format(hsd_num = hsd_num)
     
@@ -606,13 +529,10 @@ def get_hsd_info(hsd_num):
     #print(response.text)    
     return response
 
-
 #
 # Separate each commit message into it's feature/IP bucket based on changed files
 #
 def IP_separator(ip_sections,logdata):
-
-
     logtext = []
     CommitContent = []
     TagBuffer = ''
@@ -625,9 +545,11 @@ def IP_separator(ip_sections,logdata):
     skipped_commits = 0
     duplicate = 0
     total = 0
+    table = -1
 
     for i in range(len(ip_sections)):
         logtexts.append([])
+        logtexts[i] = [[] for x in range(len(table_sections))]
 
     for line in logdata:
         if "================================================================================" in line:
@@ -648,7 +570,7 @@ def IP_separator(ip_sections,logdata):
             total += 1
             for i, entry in enumerate(ip_sections,start=0):
                 if TagBuffer in entry[1]:
-                    add_IP_entry_to_log(logtexts[i], CommitContent)
+                    add_IP_entry_to_log(logtexts[i][table], CommitContent)
                     break
                         
             current_hash = ''
@@ -656,6 +578,7 @@ def IP_separator(ip_sections,logdata):
             TagBuffer = ''
             del CommitContent[:]
             continue
+
         if "Commit: " in line:
             current_hash = line.replace('Commit: ', '')
             hashlist.append(current_hash)
@@ -693,6 +616,8 @@ def IP_separator(ip_sections,logdata):
         if "Hsd-es-id" in line:
            #if multiple hsds are added in the commit msg, select hsd[0] 
            hsd_num = line.split("Hsd-es-id:",1)[1].split(',')[0].strip()
+           # Assume hsd as bug by default
+           table = Tables.IssuesFixed.value
            if "N/A" not in hsd_num:
                hsd_data = get_hsd_info(hsd_num)
                TagBuffer = hsd_data.json()['data'][0]['component']
@@ -704,12 +629,21 @@ def IP_separator(ip_sections,logdata):
                if not found:
                    print(TagBuffer + " not found in the predefined list. Follow readme for the instructions")
                    exit()
-
+               # for features, change_type is implemented in parent hsd. So retrieve parent hsd info
+               # 16026322418 is one exception where bug is displayed as feature
+               if (hsd_data.text.find('central_firmware.integration_step_event') != -1) and (hsd_data.json()['data'][0]['integration_step_event.parent_subject'] == 'feature'):
+                   hsd_data = get_hsd_info(hsd_data.json()['data'][0]['parent_id'])
+                   if hsd_data.json()['data'][0]['feature.change_type'] == 'add':
+                       table = Tables.FeaturesAdded.value
+                   elif hsd_data.json()['data'][0]['feature.change_type'] == 'modify':
+                       table = Tables.FeaturesChanged.value
+                   elif hsd_data.json()['data'][0]['feature.change_type'] == 'remove':
+                       table = Tables.FeaturesRemoved.value                               
+           
         CommitContent.append(line.strip('\n\r'))
 #    print('Skipped Commits: ' + str(skipped_commits))
 #    print('# skipped becuase of duplicate: ' + str(duplicate))
 #    print('Included Commits: ' + str(len(hashlist)) +'\n' )
-    
 #    print("In IP_separator %r " %(logtexts)) 
 
     return logtexts
@@ -735,7 +669,7 @@ def add_heading_to_document(document, section_string):
     style.paragraph_format.left_indent = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     font = style.font
-    font.size = Pt(22)
+    font.size = Pt(20)
     font.color.rgb = Intel_Blue
     font.name = "Verdana"
     style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
@@ -770,7 +704,7 @@ def create_known_issues_page(document):
     style.paragraph_format.left_indent = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     font = style.font
-    font.size = Pt(20)
+    font.size = Pt(22)
     font.underline = True
     font.color.rgb = Intel_Blue
     font.name = "Verdana"
@@ -884,15 +818,28 @@ def gen_release_notes_docx(ip_sections, logdata):
     create_table_of_contents_page(document1)
     if GenerateSICReleaseNotes:
         DocName = "Silicon_Release_Notes.docx"
-        logtexts = IP_separator(ip_sections,logdata)
-        for i, entry in enumerate(ip_sections,start=0):
-            #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
-            add_IP_to_document(document1, logtexts[i], entry[0], program)
+        logtexts = IP_separator(ip_sections,logdata) 
+        for j, entry in enumerate(table_sections,start=0):
+            style = document1.styles["Heading 1"]
+            style.paragraph_format.left_indent = Pt(0)
+            style.paragraph_format.space_after = Pt(0)
+            font = style.font
+            font.size = Pt(22)
+            font.underline = True
+            font.color.rgb = Intel_Blue
+            font.name = "Verdana"
+            style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
+            document1.add_heading(table_sections[j], level=1)
+            if (len(logtexts[0][j]) == 0):
+                write_stuff(document1, " NA ", title2)
+                document1.add_page_break()
+            for i, entry in enumerate(ip_sections,start=0):
+                #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
+                add_IP_to_document(document1, logtexts[i][j], entry[0], program)
     else:
         DocName = "Binary_Release_Notes.docx"
         create_release_kit_summary_page(document1, program, program_name, end_tag)
-        #write_section_in_one_table(document1, logdata, program)
-        write_section_in_multiple_tables(document1, logdata, program)
+        write_section_in_table(document1, logdata, program)
         
     column_widths = [Inches(1.125), Inches(4.5), Inches(1.125)]  # Example widths    
     for table in document1.tables:        
