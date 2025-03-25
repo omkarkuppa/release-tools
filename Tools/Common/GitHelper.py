@@ -260,7 +260,6 @@ def GetOriginUrl(RepoPath):
     try:
         repo = git.Repo(RepoPath)
         origin_url = repo.remotes.origin.url
-        print(origin_url)
         return origin_url
     except Exception as e:
         print(f"Error getting origin URL: {e}")

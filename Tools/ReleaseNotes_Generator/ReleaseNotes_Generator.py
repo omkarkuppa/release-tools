@@ -603,7 +603,7 @@ def add_heading_to_document(document, section_string):
     
 def create_release_kit_summary_page(document, program, project, end_tag):
     add_heading_to_document(document,"Release Kit Summary")
-    table = document.add_table(rows=3, cols=2, style='TableGrid') 
+    table = document.add_table(rows=3, cols=2, style='Table Grid') 
       
     write_stuff(table.rows[0].cells[0], 'Kit Release\n', Verdana8BoldBlueText)
     write_stuff(table.rows[0].cells[1], project+ ' and ' +end_tag+'\n', Verdana8BlueItalicText)
@@ -615,7 +615,7 @@ def create_release_kit_summary_page(document, program, project, end_tag):
 
 def create_page_with_title(document,PageTitle):
     add_heading_to_document(document,PageTitle)       
-    table = document.add_table(rows=1, cols=3, style='TableGrid')
+    table = document.add_table(rows=1, cols=3, style='Table Grid')
     write_stuff(table.rows[0].cells[0], 'ID #\n', title3)
     write_stuff(table.rows[0].cells[1], 'Description \n', title3)
     write_stuff(table.rows[0].cells[2], 'As of version \n', title3)    
@@ -644,15 +644,25 @@ def GetRepoName(PlatConfig, RepoPath):
         RepoName: Name of repo
     '''
     RepoName = None
+    OriginUrl = Git.GetOriginUrl(RepoPath)
+    print('OriginUrl: ' + OriginUrl)
+    if OriginUrl is None:
+        return RepoName
+    OriginUrl = OriginUrl.replace('.git', '').replace('https://','').replace('http://','')
+
+
     for Repo in PlatConfig['CERepos']:
-        OriginUrl = Git.GetOriginUrl(RepoPath)
-        #check if url is either Staging or OtcShare
-        if Repo['Staging'] == OriginUrl or Repo['OtcShare'] == OriginUrl:
+        #check if url is either Staging or OtcShare. Remove all http and https and .git.
+        if  Repo['Staging'] is not None:
+            RepoStaging = Repo['Staging'].replace('.git', '').replace('https://','').replace('http://','')
+        if  Repo['OtcShare'] is not None:
+            RepoOtcShare = Repo['OtcShare'].replace('.git', '').replace('https://','').replace('http://','')
+
+        if RepoStaging == OriginUrl or RepoOtcShare == OriginUrl:
             RepoName = Repo['Name']
             break
 
     return RepoName
-
 
 def ParseArguments():
     '''
@@ -770,7 +780,7 @@ def GenReleaseNotesDocx(PlatConfig, args, logdata):
         create_release_kit_summary_page(document1,  args.Platform,  PlatConfig['ProgramName'], args.End)
         write_section_in_table(document1, logdata, PlatConfig, RepoName, args)
     else:
-        print('Unable origin url doesn\'t match with any of the repo in platform yaml file')
+        print('The origin url doesn\'t match with any of the repo in platform yaml file')
         exit()
         
     column_widths = [Inches(1.125), Inches(4.5), Inches(1.125)]  # Example widths    
