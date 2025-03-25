@@ -2,22 +2,18 @@ import os
 import sys
 import docx
 import argparse
-from subprocess import call
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from Common.PlatformConfig import *
+import Common.GitHelper as Git
 from docx import Document
-from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.text import WD_BREAK_TYPE
 from docx.shared import Pt
 from docx.shared import RGBColor
 from docx.shared import Inches
-from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.dml import MSO_THEME_COLOR
 from docx.oxml.shared import OxmlElement, qn
 import docx.oxml
 from docx.oxml import ns
-import subprocess
 import datetime
 import os.path
 import textwrap
@@ -25,7 +21,6 @@ import win32com.client
 import requests
 from requests_kerberos import HTTPKerberosAuth,DISABLED
 import urllib3
-import re
 from enum import Enum
 
 class Tables(Enum):
@@ -35,6 +30,16 @@ class Tables(Enum):
     IssuesFixed = 3
 
 table_sections = ['Features Added','Features Changed/Modified','Features Deprecated/Removed','Issues Fixed']
+ip_sections = [['SA','bios.sa'], \
+               ['PCH','bios.pch'], \
+               ['MRC','bios.mrc_client'], \
+               ['CPU','bios.cpu_pm'], \
+               ['Platform',['bios.platform','fw.ifwi.silicon_fw.client']], \
+               ['ME',['bios.me','bios.manageability']], \
+               ['PCI/PCIE',['bios.iio','bios.uncore']], \
+               ['TCSS',['bios.ipsd_tcss', 'bios.tcss']], \
+               ['SECURITY', 'bios.security'], \
+               ['FSP', 'bios.fsp']]
 
 # Project constants
 PROJECT_NAME = ['ReleaseNotes_generator.py']
@@ -66,11 +71,9 @@ class Formatting():
 #
 # Globals
 #
-tool_version = '1.0'
+tool_version = '1.01'
 verbose = 0
 
-#print("Print",os.environ["base"])
-# base = os.environ["base"].split('/')[1]
 #
 # Pre-Defined Text Colors
 #
@@ -99,62 +102,6 @@ Verdana8BlackText = Formatting(False, Pt(8), black, False, True, 'Verdana', WD_A
 Cambria11BlackBoldText = Formatting(True, Pt(11), black, False, False, 'Cambria (Body)', WD_ALIGN_PARAGRAPH.LEFT)
 licensingformat = Formatting(False, Pt(7), black, False, False, 'Verdana', WD_ALIGN_PARAGRAPH.LEFT)
 
-
-#find the files in current working directory
-def find_file(name, path):
-    for root, dirs, files in os.walk(path):
-        if name in files:
-            return os.path.join(root, name)
-
-#
-# Detect which program the release notes are for
-#
-def capture_versions(cwd):
-    path_SiPkgDec=find_file('SiPkg.dec',cwd)
-    if path_SiPkgDec is None:
-       print("\nError! SiPkg.dec not found!")
-       exit()
-    path_BIOS_env = find_file('BiosId.env',cwd)
-    if path_BIOS_env is None:
-       print("\nError! SiPkg.dec not found!")
-       exit()
-    print("\nSiPkg.dec file path : " + path_SiPkgDec)
-    print("\nBIOS env file path : " + path_BIOS_env)
-    SiDec = open(path_SiPkgDec, "r")
-    BiosId = open(path_BIOS_env, "r")
-    #
-# Weekly Label Version
-#
-    bios_criteria = ["VERSION_MAJOR", "VERSION_MINOR"]
-    bios_list = []
-    for biosid in BiosId:
-        if biosid.startswith(tuple(bios_criteria)):
-            splitbios = biosid.split(' = ')[-1].replace('\n', '').replace('X', '')
-            bios_list.append(splitbios)
-    biosstring = ''
-    for value, idx in zip(bios_list, range(len(bios_list))):
-        biosstring += bios_list[idx] + '.'
-    biosstring = biosstring[:-1]
-
-#
-# Silicon Init Version
-#
-    silicon_criteria = ["gSiPkgTokenSpaceGuid.PcdSiliconInitVersionMajor",
-                        "gSiPkgTokenSpaceGuid.PcdSiliconInitVersionMinor",
-                        "gSiPkgTokenSpaceGuid.PcdSiliconInitVersionRevision",
-                        "gSiPkgTokenSpaceGuid.PcdSiliconInitVersionBuild"]
-    siliconlist = []
-    for silicon in SiDec:
-        if silicon.startswith(tuple(silicon_criteria)):
-            siliconsplit = silicon.split('|')[1].split('x')[1]
-            siliconlist.append(siliconsplit)
-    siliconstring = ''
-    for value, idx in zip(siliconlist, range(len(siliconlist))):
-        siliconstring += siliconlist[idx] + '.'
-    siliconstring = siliconstring[:-1] + '\n'
-
-    return biosstring, siliconstring.strip('\n')
-
 #
 # Adds header with Intel Logo
 #
@@ -177,8 +124,8 @@ def create_header(document):
     r.add_picture(LogoFile , width=Inches(1.8))
     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
   
-def write_section_in_table(document, lines, program):
-    root_url = gen_url_root(program)    
+def write_section_in_table(document, lines, PlatConfig, RepoName, args):
+    root_url = GenBaseCommitURL(PlatConfig, RepoName)    
     row = ''
     commit_line = []    
     
@@ -190,7 +137,7 @@ def write_section_in_table(document, lines, program):
         For SiC, all the commits are seperated into sections in IP_separator(). But, binary content will have all the commits. 
         Added code to seperate content into 2 tables for binary only
     '''
-    if not GenerateSICReleaseNotes:
+    if not RepoName == 'Intel':
         FeatAddedTable = create_page_with_title(document,"Features Added")
         document.add_page_break()
         IssueFixedTable = create_page_with_title(document,"Issues Fixed")   
@@ -204,7 +151,7 @@ def write_section_in_table(document, lines, program):
             continue
 
         elif "Firstline:" in line:
-            if GenerateSICReleaseNotes:
+            if RepoName == 'Intel':
                 row = document.add_row().cells                
             else:
                 for j in range(i+1,len(lines)):
@@ -216,10 +163,10 @@ def write_section_in_table(document, lines, program):
                         break #"Feature Description" not found in current commit                        
             
             write_stuff(row[1], "Title:", Cambria11BlackBoldText)
-            p2 = row[1].add_paragraph(line.replace('Firstline:','').strip('/n').strip())
+            p2 = row[1].add_paragraph(line.replace('Firstline:','').strip('\n').strip())
             p2.paragraph_format.left_indent = Inches(0.125)
             # Add version number in the last column
-            row[2].text = end_tag
+            row[2].text = args.End
             
         elif "Commit:" in line:
             commit_line = line.replace('Commit:','')            
@@ -293,14 +240,22 @@ def add_hyperlink(paragraph, text, url):
 
     return hyperlink
 
-#
-# Generates url for link in word document
-#
-def gen_url_root(program):
-    if GenerateSICReleaseNotes:
-        return "https://github.com/otcshare/CCG-" + program + "-Generic-Full/commit/"
-    else:
-        return "https://github.com/otcshare/CCG-" + program + "-Generic-Binaries/commit/"
+def GenBaseCommitURL(PlatConfig, RepoName):
+    '''
+    Generates base of commit url
+    Args:
+        PlatConfig[in]: Platform configuration
+        RepoName[in]: Name of repo
+    Returns:
+        Url: Url of repo commit
+    '''
+    Url = None
+    for Repo in PlatConfig['CERepos']:
+        if Repo['Name'] == RepoName:
+            Url = Repo['OtcShare'].replace('.git', '/commit/')
+            break
+
+    return Url
 
 #
 # Adds commit content for each IP/Feature into log 
@@ -316,7 +271,7 @@ def add_IP_entry_to_log(ip_logtext, CommitContent):
 #
 # Adds new IP section and header to document
 #
-def add_IP_to_document(document, content, section_string, program):
+def add_IP_to_document(document, content, section_string, PlatConfig, RepoName, args):
     if len(content) == 0:
        return
     count = 0
@@ -328,7 +283,7 @@ def add_IP_to_document(document, content, section_string, program):
                 count += 1
     #print('Number of ' + section_string + ' changes: ' + str(count) + '\n')    
     table = create_page_with_title(document,section_string)    
-    write_section_in_table(table, content, program)
+    write_section_in_table(table, content, PlatConfig, RepoName, args)
     document.add_page_break()
 
 #
@@ -469,39 +424,6 @@ def create_table_of_contents_page(document):
     document.add_page_break()       
 
 #
-# Generates log based on n-1 and current git tags
-#
-def gen_change_log(start_tag, end_tag):
-    cmd_response = os.system(
-        'git log --pretty="%n================================================================================%n%nCommit: %H '
-        '%n ------------------------------------------------------------------------------------------------------------%n'
-        'Firstline:%B%n%nIP Tags : %n------------------------------------------------------------------------------------------------------------%n[Changed '
-        'Files]" --name-only ' + start_tag.strip(' ') + '..' + end_tag.strip(' ') + ' > temp_RN.log')
-    #print('git log command return code: ' + str(cmd_response) + '\n')
-    if cmd_response:
-        os.remove('temp_RN.log')
-        exit()
-
-    logfile = open('temp_RN.log', "r")
-    loglines = logfile.readlines()
-    logfile.close()
-    os.remove('temp_RN.log')
-
-    cmd_response = os.system(
-        'git rev-list --count ' + start_tag.strip(' ') + '..' + end_tag.strip(' ') + ' > count')
-    #print('git rev-list command return code: ' + str(cmd_response) + '\n')
-    if cmd_response:
-        os.remove('temp_RN.log')
-        exit()
-
-    countfile = open('count', "r")
-    count = countfile.readlines()
-    countfile.close()
-    os.remove('count')
-    #print('Total Changes: ' + count[0].strip('\n'))
-    return loglines
-
-#
 # This function retrieves full data of a hsd
 #
 def get_hsd_info(hsd_num):
@@ -618,7 +540,7 @@ def IP_separator(ip_sections,logdata):
            hsd_num = line.split("Hsd-es-id:",1)[1].split(',')[0].strip()
            # Assume hsd as bug by default
            table = Tables.IssuesFixed.value
-           if "N/A" not in hsd_num:
+           if "N/A" not in hsd_num and "NA" not in hsd_num:
                hsd_data = get_hsd_info(hsd_num)
                TagBuffer = hsd_data.json()['data'][0]['component']
                found = False
@@ -712,111 +634,118 @@ def create_known_issues_page(document):
     document.add_heading("Known Issues", level=1)
     
 
-class ValidateUserInput(argparse.Action):
-    def __init__(self, option_strings, valid_options, arg_name, dest, help=None, metavar=None, default=None):
-        super().__init__(option_strings=option_strings, dest=dest, help=help, metavar=metavar, default=default)
-        self.valid_options = valid_options
-        self.arg_name = arg_name
+def GetRepoName(PlatConfig, RepoPath):
+    '''
+    Determine CE Repo Name
+    Args:
+        PlatConfig[in]: Platform configuration
+        RepoPath[in]: Path to repo
+    Returns:
+        RepoName: Name of repo
+    '''
+    RepoName = None
+    for Repo in PlatConfig['CERepos']:
+        OriginUrl = Git.GetOriginUrl(RepoPath)
+        #check if url is either Staging or OtcShare
+        if Repo['Staging'] == OriginUrl or Repo['OtcShare'] == OriginUrl:
+            RepoName = Repo['Name']
+            break
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        if values not in self.valid_options:
-            clear_terminal()
-            parser.print_help(sys.stderr)
-            parser.error(f'\033[91mThe {self.arg_name} {values} is not a valid option, See above for valid options\033[0m')
-        setattr(namespace, self.dest, values)
+    return RepoName
 
 
-def define_arguments():
-    error = 0
-    description_str = f'''You can run the script with C:\\python38\\python.exe {PROJECT_NAME[0]}.
-    If you have python installed at a different location you can just change the Python executable path: C:\\python38\\python.exe to your specific location.'''
-    parser = argparse.ArgumentParser(description=description_str,
-        epilog=textwrap.dedent('''\
-            Supported products:
-                ADL (AlderLake),
-                RPL (RaptorLake),
-                MTL (MeteorLake),
-                ARL-H (ArrowLake -H/U),
-                ARL-S (ArrowLake - S/Hx),
-                LNL (LunarLake),
-                PTL (PantherLake)'''))
-    
-    parser.add_argument('-start', help=r'''Start tag for release notes
-                                                   Ex: ADL.xxxx.xx (AlderLake),
-                                                       RPL.xxxx.xx (RaptorLake),
-                                                       MTL.xxxx.xx (MeteorLake),
-                                                       ARLH.xxxx.xx (ArrowLake - H/U),
-                                                       ARLS.xxxx.xx (ArrowLake - S/Hx)
-                                                       LNL.xxxx.xx (LunarLake),
-                                                       PTL.xxxx.xx (PantherLake)''')
+def ParseArguments():
+    '''
+    Parse Release Notes arguments
 
-    parser.add_argument('-end', help=r'''End tag for release notes
-                                                   Ex: ADL.xxxx.xx (AlderLake),
-                                                       RPL.xxxx.xx (RaptorLake),
-                                                       MTL.xxxx.xx (MeteorLake),
-                                                       ARLH.xxxx.xx (ArrowLake - H/U),
-                                                       ARLS.xxxx.xx (ArrowLake - S/Hx)
-                                                       LNL.xxxx.xx (LunarLake),
-                                                       PTL.xxxx.xx (PantherLake)''')
+    Returns:
+        args: Release Notes arguments
+    '''
+
+    epilog=textwrap.dedent('''\
+        Supported products:
+            ADL (AlderLake),
+            RPL (RaptorLake),
+            MTL (MeteorLake),
+            ARL-H (ArrowLake -H/U),
+            ARL-S (ArrowLake - S/Hx),
+            LNL (LunarLake),
+            PTL (PantherLake)''')
+    parser = argparse.ArgumentParser(epilog=epilog)
+
+    TagHelp = '''tag for release notes
+                    Ex: ADL.xxxx.xx (AlderLake),
+                        RPL.xxxx.xx (RaptorLake),
+                        MTL.xxxx.xx (MeteorLake),
+                        ARLH.xxxx.xx (ArrowLake - H/U),
+                        ARLS.xxxx.xx (ArrowLake - S/Hx)
+                        LNL.xxxx.xx (LunarLake),
+                        PTL.xxxx.xx (PantherLake)'''
+        
+    parser.add_argument('Platform', help='Platform that being release')
+
+    parser.add_argument('-s', '--Start', required=True, help=('Start' + TagHelp))
+
+    parser.add_argument('-e','--End', required=True, help=('End' + TagHelp))
+
+    parser.add_argument('-r', '--Repo', help='Path to repo to generate release notes', default=None)
 
     # Add further arguments here
     args = parser.parse_args()
-    PlatConfig = GetPlatformConfig(program)
     
-    if any(arg is None for arg in (args.start,args.end)):        
-        parser.print_help()
-        exit()
+    PlatConfig = GetPlatformConfig(args.Platform)
 
-    #Validate tags with the provided program
-    valid_options_for_tags = PlatConfig['ProgramTag'] 
-    if valid_options_for_tags not in args.start :
-        clear_terminal()
+    # Validate the start and end tags
+    if PlatConfig['ProgramTag'] not in args.Start:
         parser.print_help(sys.stderr)
-        print(f'\033[91mThe start tag is not a valid option for the project, See above for valid options\033[0m')
+        print(f'\033[91mThe Start tag is not a valid option for the project, See above for valid options\033[0m')
         exit()
-        
-    if valid_options_for_tags not in args.end :
-        clear_terminal()
+    elif PlatConfig['ProgramTag'] not in args.End:
         parser.print_help(sys.stderr)
-        print(f'\033[91mThe end tag is not a valid option for the project, See above for valid options\033[0m')
-        exit()
+        print(f'\033[91mThe End tag is not a valid option for the project, See above for valid options\033[0m')
+        exit()    
     
+    # Validate repo exists
+    if args.Repo is not None:
+        if not Git.IsRepo(args.Repo):
+            parser.print_help(sys.stderr)
+            print(f'\033[91mThe Repo path is not git repo\033[0m')
+            exit()
     return args
 
-def clear_terminal():
-    os.system('cls' if os.name=='nt' else 'clear')
-
-def update_toc(docx_file):
+def UpdateTableOfContents(DocxFile):
+    '''
+    This function updates the table of contents in the docx file.
+    
+    Args:
+        DocxFile: path to the docx file
+    '''
     word = win32com.client.DispatchEx("Word.Application")
-    doc = word.Documents.Open(docx_file)
+    doc = word.Documents.Open(DocxFile)
     doc.TablesOfContents(1).Update()
     doc.Close(SaveChanges=True)
     word.Quit()
 
-def gen_release_notes_docx(ip_sections, logdata):
+def GenReleaseNotesDocx(PlatConfig, args, logdata):
     '''
-    assumption 1: script will be ran from root of repo folder
-    assumption 2: folder name will be 
-                    CCG-<project name>-Generic-Binaries for binary 
-                    CCG-<project name>-Generic-Full for SIC
-    TBD: Need to change code if folder name changes
-    '''
-    pattern = "CCG-[A-Za-z]+(-[A-Za-z]+)?-[A-Za-z]+-Binaries"
-    global GenerateSICReleaseNotes
-    FolderName = os.path.split(cwd)[1]
-    x = re.findall(pattern, FolderName)
-    if x:
-        GenerateSICReleaseNotes = False
-    else:
-        GenerateSICReleaseNotes = True
+    This function generates the release notes in docx format
+    and saves it in the current working directory.
+    It also opens the generated docx file.
     
+    Args:
+        PlatConfig: platform configuration
+        args: arguments
+        logdata: change log data
+
+    '''
     document1 = Document()
     create_header(document1)
     create_footer(document1)
-    create_title_page(document1, program_name, end_tag)
+    create_title_page(document1, PlatConfig['ProgramName'], args.End)
     create_licensing_page(document1)
     create_table_of_contents_page(document1)
-    if GenerateSICReleaseNotes:
+    RepoName = GetRepoName(PlatConfig, args.Repo)
+    if RepoName == 'Intel':
         DocName = "Silicon_Release_Notes.docx"
         logtexts = IP_separator(ip_sections,logdata) 
         for j, entry in enumerate(table_sections,start=0):
@@ -835,11 +764,14 @@ def gen_release_notes_docx(ip_sections, logdata):
                 document1.add_page_break()
             for i, entry in enumerate(ip_sections,start=0):
                 #print('Number of ' + entry[0] + ' section lines: ' + str(len(logtexts[i])))
-                add_IP_to_document(document1, logtexts[i][j], entry[0], program)
-    else:
+                add_IP_to_document(document1, logtexts[i][j], entry[0],  PlatConfig, RepoName, args)
+    elif RepoName == 'Binaries':
         DocName = "Binary_Release_Notes.docx"
-        create_release_kit_summary_page(document1, program, program_name, end_tag)
-        write_section_in_table(document1, logdata, program)
+        create_release_kit_summary_page(document1,  args.Platform,  PlatConfig['ProgramName'], args.End)
+        write_section_in_table(document1, logdata, PlatConfig, RepoName, args)
+    else:
+        print('Unable origin url doesn\'t match with any of the repo in platform yaml file')
+        exit()
         
     column_widths = [Inches(1.125), Inches(4.5), Inches(1.125)]  # Example widths    
     for table in document1.tables:        
@@ -859,65 +791,35 @@ def gen_release_notes_docx(ip_sections, logdata):
 
     document1.save(DocName)
     print('Updating table of contents')
-    update_toc(os.path.join(cwd, DocName))
+    UpdateTableOfContents(os.path.join(os.getcwd(), DocName))
     os.system('start '+DocName)
 
-#Main
-args = ""
-program = ""
-start_tag = ""
-end_tag = ""
-program_name = ""
-program_sku = ""
-PlatConfig = ""
-cwd = os.getcwd()
+def main():
 
-# Anyway, we should execute from binary/source git directory
-# Hence get the program name from the current directory name
-program = cwd[cwd.rfind("CCG-")+len("CCG-"):cwd.rfind("-Generic")]
+    args = ParseArguments()
 
-#create PROGRAM DATA from Platform.yaml file (Ex: MTL.yaml, ARLS.yaml etc.)
-# Get arguments
-args = define_arguments()
+    # Get platform configuration (Ex: MTL.yaml, ARLS.yaml, etc.)
+    PlatConfig = GetPlatformConfig(args.Platform)
 
-# Define variables
-start_tag = args.start
-end_tag = args.end
+    print('Generating Release Notes for Program ' + PlatConfig['ProgramName'] + '(' + args.Platform + ')')
+    print('\nBIOS label details: Start and End respectively: ' + args.Start + ' to ' + args.End, '\n')
 
-PlatConfig = GetPlatformConfig(program)
+    # Get commit history from start tag to end tag
+    if args.Repo is not None:
+        RepoPath = args.Repo
+    else:
+        RepoPath = os.getcwd()
 
-# Get details from the program
-program_name = PlatConfig['ProgramName']
-program_sku = PlatConfig['ProgramSKU']
+    PrettyFormat = (
+            '%n================================================================================%n%nCommit: %H '
+            '%n------------------------------------------------------------------------------------------------------------%n'
+            'Firstline:%B%n%nIP Tags : %n------------------------------------------------------------------------------------------------------------%n[Changed '
+            'Files]')
+    LogData = Git.GitLog(RepoPath, args.Start, args.End, PrettyFormat)
+    LogData = LogData.split('\n')
+
+    GenReleaseNotesDocx(PlatConfig, args, LogData)
 
 
-#print("\n Program %r " %program)
-#print("\n Project %r " %project)
-#print("\n Start tag %r " %start_tag)
-#print("\n End Tag %r " %end_tag)
-
-# Clean terminal
-clear_terminal()
-
-#
-# Entry format [['Section Header','component name in hsd'
-#
-ip_sections = [['SA','bios.sa'], \
-               ['PCH','bios.pch'], \
-               ['MRC','bios.mrc_client'], \
-               ['CPU','bios.cpu_pm'], \
-               ['Platform',['bios.platform','fw.ifwi.silicon_fw.client']], \
-               ['ME',['bios.me','bios.manageability']], \
-               ['PCI/PCIE',['bios.iio','bios.uncore']], \
-               ['TCSS',['bios.ipsd_tcss', 'bios.tcss']], \
-               ['SECURITY', 'bios.security'], \
-               ['FSP', 'bios.fsp']]
-
-print('Generating Release Notes for Program ' + program_name + '(' + program + ')')
-print('\nBIOS label details: Start and End respectively: ' + start_tag + ' to ' + end_tag, '\n')
-#bios_ver, silicon_ver = capture_versions(cwd)
-#print("\nthis is what i got  : " + bios_ver)
-#print("\nthis is what sic got  : " + silicon_ver)
-
-logdata = gen_change_log(start_tag, end_tag)
-gen_release_notes_docx(ip_sections, logdata)
+if __name__ == "__main__":
+    main()

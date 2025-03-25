@@ -215,3 +215,53 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
     RetCode = call (Command)
 
     return RetCode
+
+def GitLog(RepoPath, StartTag, EndTag, PrettyFormat):
+    '''
+    Get git log from repo
+    Args:
+        RepoPath[in]: Path to the repository
+        StartTag[in]: Start tag for log
+        EndTag[in]: End tag for log
+        PrettyFormat[in]: Pretty format for log
+
+    Returns:
+        Log[in]: Git log
+    '''
+    Repo = git.Repo(RepoPath)
+    Log = Repo.git.log(f'{StartTag}..{EndTag}', pretty=PrettyFormat, name_only=True)
+    return Log
+
+def IsRepo(path):
+    '''
+    Check if the given path is a valid Git repository.
+
+    Args:
+        path: Path to check.
+    Returns:
+        True if the path is a Git repository, False otherwise.
+    '''
+    try:
+        # Attempt to initialize the repository
+        git.Repo(path).git_dir
+        return True
+    except:
+        return False
+
+def GetOriginUrl(RepoPath):
+    '''
+    Get the origin URL of the Git repository.
+
+    Args:
+        RepoPath: Path to the Git repository.
+    Returns:
+        The origin URL of the repository.
+    '''
+    try:
+        repo = git.Repo(RepoPath)
+        origin_url = repo.remotes.origin.url
+        print(origin_url)
+        return origin_url
+    except Exception as e:
+        print(f"Error getting origin URL: {e}")
+        return None
