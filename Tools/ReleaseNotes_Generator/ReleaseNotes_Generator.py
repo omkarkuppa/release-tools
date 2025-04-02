@@ -769,7 +769,10 @@ def GenReleaseNotesDocx(PlatConfig, args, logdata):
             font.name = "Verdana"
             style.element.rPr.rFonts.set(qn("w:asciiTheme"), "Verdana")
             document1.add_heading(table_sections[j], level=1)
-            if (len(logtexts[0][j]) == 0):
+            listlen = 0
+            for i, entry in enumerate(ip_sections,start=0):
+                listlen +=  len(logtexts[i][j])         
+            if (listlen == 0):
                 write_stuff(document1, " NA ", title2)
                 document1.add_page_break()
             for i, entry in enumerate(ip_sections,start=0):
