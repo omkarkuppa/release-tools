@@ -1,5 +1,7 @@
 FullName: Granite Rapids WS
+ProgramName: Granite Rapids WS
 ProjectName: GraniteRapidsWS
+ProgramTag: GNRSPWS
 
 Build:
   FspWCommand: py GnrwsRpPkg\PlatformBIOSBuild.py -c GNRSRF -fspwrapper
@@ -52,8 +54,21 @@ CERepos:
     GitExportIni: GnrWsFDBinRepo.ini
     Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.gnr-ws-generic-binaries.git
     OtcShare: https://github.com/otcshare/CCG-GNR-WS-Generic-Binaries.git
-
-# ?Tags? for release notes and backstop
-# File paths could be different between projects?
-# I know for GNR WS its different.
-Tags:
+# Release Notes Generator IP Sections
+# Note: GNR WS is using a server CPU base, so the IP sections are different from the client.
+#       Since GNR WS is the last workstation CPU that will use a server CPU, it 
+#       makes sense to have the IP section separate from the main client CPU defined in
+#       the Release Notes Generator script.
+IpSections:
+  - [SA, bios.sa]
+  - [PCH, bios.pch]
+  - [MRC, [bios.mrc_client, bios.mrc_server, bios.mem_decode]]
+  - [CPU, bios.cpu_pm]
+  - [Platform, [bios.platform, fw.ifwi.silicon_fw.client, fw.ifwi.bios]]
+  - [ME, [bios.me, bios.manageability]]
+  - [PCI/PCIE, bios.iio]
+  - [Seamless, bios.seamless]
+  - [Security, bios.security]
+  - [RAS, bios.ras]
+  - [Uncore, bios.uncore]
+  - [FSP, bios.fsp]

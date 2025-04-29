@@ -680,7 +680,8 @@ def ParseArguments():
             ARL-H (ArrowLake -H/U),
             ARL-S (ArrowLake - S/Hx),
             LNL (LunarLake),
-            PTL (PantherLake)''')
+            PTL (PantherLake)
+            GNRWS (Granite Rapids Workstation)''')
     parser = argparse.ArgumentParser(epilog=epilog)
 
     TagHelp = '''tag for release notes
@@ -690,7 +691,8 @@ def ParseArguments():
                         ARLH.xxxx.xx (ArrowLake - H/U),
                         ARLS.xxxx.xx (ArrowLake - S/Hx)
                         LNL.xxxx.xx (LunarLake),
-                        PTL.xxxx.xx (PantherLake)'''
+                        PTL.xxxx.xx (PantherLake)
+                        GNRSPWS.xxxx.xx (Granite Rapids Workstation)'''
         
     parser.add_argument('Platform', help='Platform that being release')
 
@@ -816,6 +818,11 @@ def main():
 
     print('Generating Release Notes for Program ' + PlatConfig['ProgramName'] + '(' + args.Platform + ')')
     print('\nBIOS label details: Start and End respectively: ' + args.Start + ' to ' + args.End, '\n')
+
+    if 'IpSections' in PlatConfig and PlatConfig['IpSections'] is not None:
+        print('IpSections found in platform yaml and will be used instead of global Ip Sections')
+        global ip_sections
+        ip_sections = PlatConfig['IpSections']
 
     # Get commit history from start tag to end tag
     if args.Repo is not None:
