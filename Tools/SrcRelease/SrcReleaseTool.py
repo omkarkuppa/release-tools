@@ -289,16 +289,30 @@ def GitExportStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
     os.chdir(GitExportDir)
     print('GitExport CWD: ' + os.getcwd())
     PinFilePath = GetPinManifestPath(Workspaces)
+
     for Repo in PlatConfig['CERepos']:
         # Check if Repo has successful been Git Exported already
         if Repo['Name'] in RelInfo['Steps']['GitExport']['Repo']:
             if RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] == True:
                 continue
+    
+        # Ensure 'Repo' is a dictionary from yaml file
+        if not isinstance(RelInfo['Steps']['GitExport'].get('Repo'), dict):
+            RelInfo['Steps']['GitExport']['Repo'] = {}
         
+        # Check if Repo path exists
         ExternRepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
+        ExternRepoExists = os.path.exists(ExternRepoPath)
+        InternRepoPath = os.path.join(Workspaces.InternSource, Repo['Name'])
+        InternRepoExists = os.path.exists(InternRepoPath)
+
+        if not ExternRepoExists or not InternRepoExists:
+            print('Error: Repo does not exist: {}'.format(Repo['Name']))
+            RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] = False
+            continue
+
         ExternBaseCommit, InternBaseCommit = Git.GetLastCommitIds(ExternRepoPath)
         IntenTargetBranch, InternTargetCommit = PinHelper.GetTargetInfo(PinFilePath, Repo['Name'])
-        # ?Maybe move to after clone in case failed gitexport would run commit?
         RepoInfo = {}
         RepoInfo['Name'] = Repo['Name']
         RepoInfo['Internal'] = {}
@@ -309,10 +323,6 @@ def GitExportStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
         
         RetCode = Git.GitExport(Workspaces.InternSource, Workspaces.ExternSource, Repo['Name'], InternBaseCommit, InternTargetCommit, Repo['GitExportIni'])
 
-        # Ensure 'Repo' is a dictionary
-        if not isinstance(RelInfo['Steps']['GitExport'].get('Repo'), dict):
-            RelInfo['Steps']['GitExport']['Repo'] = {}
-
         RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] = (RetCode == 0)
         if (RetCode == 0) != True:
             break
@@ -322,7 +332,14 @@ def GitExportStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
         RepoInfo['External']['TargetCommit'] = ExternTargetCommit
         RelInfo['Repo'].append(RepoInfo)
 
-    return True
+    Status =  True
+    for Repo in PlatConfig['CERepos']:
+        if Repo['Name'] in RelInfo['Steps']['GitExport']['Repo']:
+            Status &= RelInfo['Steps']['GitExport']['Repo'][Repo['Name']]
+        else:
+            Status = False
+
+    return Status
 
 def FetchLogStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
     '''
