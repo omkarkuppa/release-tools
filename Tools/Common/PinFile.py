@@ -1,5 +1,3 @@
-import sys
-import os
 import xml.etree.ElementTree as ET
 
 def GetEdkRepoProject(PinPath):
@@ -29,7 +27,7 @@ def GetTargetInfo(PinPath, Repo):
 
     Commit = None
     Branch = None
-    for Source in root.findall('.//Combination/Source'):
+    for Source in root.findall('.//Combination//Source'):
         if Source.attrib['localRoot'] == Repo:
             Commit = Source.attrib['commit']
             Branch = Source.attrib['branch']

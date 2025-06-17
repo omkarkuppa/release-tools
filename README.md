@@ -16,7 +16,20 @@ edkrepo clone \path\to\workspace CrTools
 ```
 5. Copy UserConfig_template.yaml and rename to UserConfig.yaml
 6. Update UserConfig.yaml
-
+7. Vscode setting for unittesting
+```json
+{
+    "python.testing.unittestArgs": [
+        "-v",
+        "-s",
+        "./Tests",
+        "-p",
+        "test_*.py"
+    ],
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": true
+}
+```
 
 ## Tools Overview
 

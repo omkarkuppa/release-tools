@@ -9,6 +9,7 @@ def GetUserConfig():
         UserConfig: User Config from yaml file
     '''
     UserFilePath = os.path.join(os.path.dirname(__file__),'..\\UserConfig.yaml')
+    UserFilePath = os.path.abspath(UserFilePath)
     print(UserFilePath)
     assert os.path.exists(UserFilePath), "UserConfig.yaml doesn't exist"
     with open(UserFilePath, 'r') as file:

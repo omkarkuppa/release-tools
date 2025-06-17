@@ -10,6 +10,7 @@ def GetPlatformConfig(Platform):
     '''
     PlatFile = '..\\Platforms\\{}.yaml'.format(Platform)
     PlatFilePath = os.path.join(os.path.dirname(__file__), PlatFile)
+    PlatFilePath = os.path.abspath(PlatFilePath)
     assert os.path.exists(PlatFilePath), "Platform config doesn't exist for {}.".format(Platform)
     with open(PlatFilePath, 'r') as file:
         PlatConfig = yaml.safe_load(file)

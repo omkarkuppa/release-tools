@@ -1,0 +1,242 @@
+================================================================================ 
+Commit: 3088c729dbf0ad80f3c7c21d488bfa60ef9d54a5 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:18 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0041.D.03,
+	LOGANVL.0.RPB.0036.D.87,
+	KSYVLLE.1.RPB.0031.D.16,
+	GNRSPWS.0.RPB.0035.D.19
+
+Hsd-es-id: N/A"
+Original commit date: Sun Mar 30 11:11:33 2025 -0700
+Original commit hash: 6e39c1b62cc2bf86099d3fa35f823f5277f2f882
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: 02213a4b72d3f9263c0d55fbc5ae37997b34eab0 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:15 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0041.D.02,
+	LOGANVL.0.RPB.0036.D.86,
+	KSYVLLE.1.RPB.0031.D.15,
+	GNRSPWS.0.RPB.0035.D.18
+
+Hsd-es-id: N/A"
+Original commit date: Sun Mar 30 04:13:16 2025 -0700
+Original commit hash: 588af2ed098d86b36d0a9e53e6fb7cf903bfd67b
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: 76ca3d228ad8af76245bfcde87edd9996b329b25 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:13 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0041.D.01,
+	LOGANVL.0.RPB.0036.D.85,
+	KSYVLLE.1.RPB.0031.D.14,
+	GNRSPWS.0.RPB.0035.D.17
+
+Hsd-es-id: N/A"
+Original commit date: Sat Mar 29 11:11:38 2025 -0700
+Original commit hash: b7512a26d33d2a0fb3776722d87cefcb58bdfe07
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: 83777f12ad163678de78e99bd68594f1b4f83a53 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:10 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0040.D.99,
+	LOGANVL.0.RPB.0036.D.84,
+	KSYVLLE.1.RPB.0031.D.13,
+	GNRSPWS.0.RPB.0035.D.16,
+	Server-RC-0x02.0x00.0x01.0326
+
+Hsd-es-id: N/A"
+Original commit date: Sat Mar 29 04:12:10 2025 -0700
+Original commit hash: 8e9199713cc283a0910a3341b695b491df1e79b4
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+CpRcPkg/CpRcPkg.dec
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: f3dc8cb6229aee0b0201fede41c6242bc2544671 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:07 2025 -0700 
+-------------------------------------------------------------------------------- 
+[CWF-AP A0 PO][ICCCI][RAS][B0 TI] SPD cannot recover successfully at SPD2/3
+
+[Issue Description]
+Error injection at socket0, MC3, mapping to SPD2 leads to unrecovery of SPD.
+
+[Resolution]
+- I3C to SMBUS instance mapping is incorrect in case of CWF.
+- It should align with GNR instead of SRF since SPDs are allocated in die 9 & die 11
+
+Package/Module:
+ServerRasPkg
+
+[Impacted Platform]
+CWF
+
+Hsd-es-id: 16027133539
+
+Original commit date: Fri Mar 28 22:20:37 2025 +0530
+Change-Id: Id33357f7fbf1acf82f32c41113eb1ff8b06a5616
+Original commit hash: 4213cfebd6abfc0d4d47a20001649e0a0c167546
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+ServerRasPkg/Library/SmbRecLib/SmbRecLibGnr.c
+
+================================================================================ 
+Commit: adca4358b874766ea0c70d0df32e9b7f75e59234 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:04 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0040.D.98,
+	LOGANVL.0.RPB.0036.D.83,
+	KSYVLLE.1.RPB.0031.D.12,
+	GNRSPWS.0.RPB.0035.D.15
+
+Hsd-es-id: N/A"
+Original commit date: Fri Mar 28 11:13:55 2025 -0700
+Original commit hash: e4bd8374c80fa716eb7754557d4d1f7a5abbbb1c
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: 4472cfc298bb09c2f1ffb8a828d04727c403c4b1 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:30:02 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0040.D.97,
+	LOGANVL.0.RPB.0036.D.82,
+	KSYVLLE.1.RPB.0031.D.11,
+	GNRSPWS.0.RPB.0035.D.14
+
+Hsd-es-id: N/A"
+Original commit date: Fri Mar 28 04:11:33 2025 -0700
+Original commit hash: 7bd2f87d372d69954e53740b66aef9c0b689dab3
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: f207288786f5d593673e8135059d49bea8156f67 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:29:58 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0040.D.96,
+	LOGANVL.0.RPB.0036.D.81,
+	KSYVLLE.1.RPB.0031.D.10,
+	GNRSPWS.0.RPB.0035.D.13
+
+Hsd-es-id: N/A"
+Original commit date: Thu Mar 27 21:18:23 2025 -0700
+Original commit hash: 21c6820f2703054ae1db81cd0183964594e14161
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+
+================================================================================ 
+Commit: f038a1bdde00d65cb52e636bc6372b7f7ffd5ce9 
+Author: DCPAE SERVER <dcpae.server@intel.com> 
+Date: Wed May 28 16:29:19 2025 -0700 
+-------------------------------------------------------------------------------- 
+"[TeamCity] SvrG3 ServerGen3_main_gen3_Daily Daily Updating Version/ID: BCHSTRM.0.RPB.0040.D.95,
+	LOGANVL.0.RPB.0036.D.80,
+	KSYVLLE.1.RPB.0031.D.09,
+	GNRSPWS.0.RPB.0035.D.12
+
+Hsd-es-id: N/A"
+Original commit date: Thu Mar 27 18:44:11 2025 -0700
+Original commit hash: 4cf15a4d56e4c6038ead502951fde44e684479f1
+
+-------------------------------------------------------------------------------- 
+[Changed Files]
+BirchStreamOpenBoardPkg/PreBuildSetupPcdDefaults.dsc.inc
+GnrwsRpPkg/Platform/Dxe/Setup/OverclockSetup.hfr
+GnrwsRpPkg/Platform/Dxe/Setup/OverclockSetup.uni
+GnrwsRpPkg/Tool/BoardInfo/GNRWS/BtFeatureDsmGnrWs.asl
+GnrwsRpPkg/Tool/GenBiosId/BiosId.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdD.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdR.env
+GnrwsRpPkg/Tool/GenBiosId/BiosIdS.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdD.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdR.env
+GnrwsRpPkg/Tool/GenIfwiId/IfwiIdS.env
+ServerPlatformPkg/Features/Acpi/Dxe/AcpiPlatform/AcpiPlatform.c
+ServerPlatformPkg/Features/Acpi/Dxe/AcpiPlatform/AcpiPlatform.inf
+ServerPlatformPkg/Features/Acpi/Dxe/AcpiPlatform/AcpiPlatformHooks.c
+ServerPlatformPkg/Features/Acpi/Dxe/AcpiPlatform/AcpiPlatformHooks.h
+ServerPlatformPkg/Include/Guid/OcSetupVariable.h
+ServerPlatformPkg/Library/OcPolicyUpdateCommonLib/OcPolicyUpdateCommonLib.c
+ServerSiliconPkg/Iio/Library/IioPostMemInitLib/IioPostMemInitLib.c
+ServerSiliconPkg/Iio/Library/IioPostMemInitLib/IioPostMemInitLib.inf
+ServerSiliconPkg/Iio/Library/IioVmdInit/IioVmdInit.c
+ServerSiliconPkg/Iio/Library/IioVmdInit/IioVmdInitPchLess.inf
+ServerSiliconPkg/Overclocking/Include/Library/OcCommonLib.h
+ServerSiliconPkg/Overclocking/Include/OcPolicyPei.h
+ServerSiliconPkg/Overclocking/OcInit.c
+ServerSiliconPkg/Overclocking/OcInitPostMem.c
+ServerSiliconPkg/SiliconPkg.dec

@@ -1,3 +1,4 @@
 Tools/UserConfig.yaml
 **/__pycache__/
 .vscode/
+.coverage
