@@ -1,0 +1,89 @@
+FullName: WildcatLake
+ProgramName: WildcatLake
+ProjectName: WCL
+ProgramSKU: WCL
+ProgramTag: WCL
+Build:
+  FspWCommand: prep.bat fspw && bld.bat
+  Directory: Intel\PantherLakeBoardPkg
+Artifactory:
+  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/WildcatLake/wildcatlake_program_platform/
+  BinRelFiles:
+    # FSP Debug Binaries
+    - FileName: PantherLakeFspBinPkgVsDbgWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Debug
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsDbgWithSymbol.7z
+      FspBldPath: .\
+    # FSP Release Binaries
+    - FileName: PantherLakeFspBinPkgVsRel.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRel.7z
+    - FileName: PantherLakeFspBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRelWithSymbol.7z
+    #Signed FSP Debug Binaries
+    - FileName: PantherLakeFspSignedBinPkgVsDbgWithSymbol.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Debug
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsDbgWithSymbol.7z
+    #Signed FSP Release Binaries
+    - FileName: PantherLakeFspSignedBinPkgVsRel.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Release
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsRel.7z
+    - FileName: PantherLakeFspSignedBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Signed_Binary_X64_VS_Release
+      SaveFile: FSP\Signed\PantherLakeFspSignedBinPkgVsRelWithSymbol.7z
+    # BIOS Debug Rom
+    # TBD    
+    #- FileName: _External_FSP_Wrapper_X64_VS_Debug_BuildPkg.7z
+    #  FileDir: External_FSP_Wrapper_X64_VS_Debug
+    #  ExtractFiles:
+    #    - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+    #      SaveFile: BIOS\Debug\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_Prod.rom
+    #    - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+    #      SaveFile: BIOS\Debug\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_DEBUG_PreProd.rom
+    # BIOS Release Rom
+    #- FileName: _External_FSP_Wrapper_X64_VS_Release_BuildPkg.7z
+    #  FileDir: External_FSP_Wrapper_X64_VS_Release
+    #  ExtractFiles:
+    #    - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+    #      SaveFile: BIOS\Release\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_Prod.rom
+    #    - ZipFile: BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+    #      SaveFile: BIOS\Release\BIOS_PTL_P_External_{LabelPeriod}_Dispatch_VS_RELEASE_PreProd.rom
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: Edk2.7z
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Platforms.7z   
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Staging.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Binaries.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: BinFilesForExternalBuild.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Intel.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+  SrcRelFiles:
+    # Pin File: must be save as PinFile.xml
+    - FileName: PinFile.xml
+      FileDir: null
+      SaveFile: .\PinFile.xml
+# Customer Enabling Repos for releases
+CERepos:
+  - Name: Intel
+    FetchLog: True
+    GitExportIni: 
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.wcl-generic-full.git
+    OtcShare: https://github.com/otcshare/CCG-WCL-Generic-Full.git
+  - Name: Binaries
+    FetchLog: False
+    GitExportIni: 
+    # scripts written to have staging repo. We might be able to just utilize otcshare as both.
+    Staging: 
+    OtcShare: https://github.com/otcshare/CCG-WCL-Generic-Binaries.git
