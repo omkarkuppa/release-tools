@@ -99,6 +99,7 @@ def GitClone(Repo, Workspace):
 
 def GitPush(RepoPath, RemoteName='origin', BranchName=None , Force=False, Tags=False):
     '''
+    #todo: Test this function
     Push changes to the remote repository
 
     Args:
@@ -124,6 +125,76 @@ def GitPush(RepoPath, RemoteName='origin', BranchName=None , Force=False, Tags=F
         print(f"Error pushing to remote: {e}")
         RetCode = -1
 
+    return RetCode
+
+def GitPull(RepoPath, RemoteName='origin', BranchName=None):
+    '''
+    #todo: Test this function
+
+    Pull changes from the remote repository
+
+    Args:
+        RepoPath[in]: Path to the local repository
+        RemoteName[in]: Name of the remote repository (default is 'origin')
+        BranchName[in]: Name of the branch to pull (default is 'main')
+    Return:
+        RetCode: Return code from git pull (0 for success, -1 for failure)
+    '''
+    RetCode = 0
+    try:
+        repo = git.Repo(RepoPath)
+        remote = repo.remote(name=RemoteName)
+        
+        if BranchName is None:
+            BranchName = repo.active_branch.name
+        
+        remote.pull(BranchName)
+    except Exception as e:
+        print(f"Error pulling from remote: {e}")
+        RetCode = -1
+
+    return RetCode
+
+def GitAdd(RepoPath, FilePattern='.'):
+    '''
+    #todo: Test this function
+
+    Stage files for commit in the repository.
+
+    Args:
+        RepoPath[in]: Path to the local repository
+        FilePattern[in]: File pattern to add (default is all files)
+    Return:
+        RetCode: Return code from git add (0 for success, -1 for failure)
+    '''
+    RetCode = 0
+    try:
+        repo = git.Repo(RepoPath)
+        repo.index.add(FilePattern)
+    except Exception as e:
+        print(f"Error adding files: {e}")
+        RetCode = -1
+    return RetCode
+
+def GitCommit(RepoPath, message):
+    '''
+    #todo: Test this function
+
+    Commit staged changes to the repository.
+
+    Args:
+        RepoPath[in]: Path to the local repository
+        message[in]: Commit message
+    Return:
+        RetCode: Return code from git commit (0 for success, -1 for failure)
+    '''
+    RetCode = 0
+    try:
+        repo = git.Repo(RepoPath)
+        repo.index.commit(message)
+    except Exception as e:
+        print(f"Error committing changes: {e}")
+        RetCode = -1
     return RetCode
 
 def EdkRepoClone(ProjectName, Workspace):

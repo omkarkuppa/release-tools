@@ -9,3 +9,5 @@ CrTools: C:\mssql\tools\CrTools\iafw-cr-tools
 Workspace: C:\mssql
 # 7zip tool
 7Zip: C:\Program Files\7-Zip\7z.exe
+# CcgReleaseNote: Local repo of https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+CcgReleaseNotes: C:\mssql\CcgReleaseNote

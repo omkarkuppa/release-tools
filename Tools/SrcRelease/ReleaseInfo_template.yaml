@@ -1,5 +1,6 @@
 Repo: []
-Steps:
+WorkWeek: null
+Setup:
   Artifactory:
     Status: null
   GitInternalRepo:
@@ -7,16 +8,26 @@ Steps:
   GitExternalRepo:
     Status: null
     Repo: []
+  PreExportGetCommitId:
+    Status: null
+    Repo: []
   GitExport:
     Status: null
     Repo: []
+  PostExportGetCommitId:
+    Status: null
+    Repo: []  
   FetchLog:
     Status: null
   Backstop:
     Status: null
+Staging:
+  Reword:
+    Status: null
   Staging:
     Status: null
     Repo: []
+Post:
   OtchShare:
     Status: null
     Repo: []

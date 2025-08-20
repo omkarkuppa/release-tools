@@ -69,7 +69,9 @@ def FindUrlBaseOffStr(BaseUrl, Str):
     # if search string is None then return baseurl
     if Str == None:
         return BaseUrl
-    
+    print('*******************')
+    print('Searching for: {}'.format(BaseUrl))
+    print('*******************')
     Response = urlopen(BaseUrl)
 
     html = Response.read()

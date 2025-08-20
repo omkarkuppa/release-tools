@@ -10,12 +10,15 @@ Ex.
     GNRWS:
     py BinaryReleaseTool.py GNRWS 30.D.59
 '''
+#todo: add handling of code moves to different branch, utilizing the pinfile
+#todo: add handling when code moves from milestone branch back to the main branch
 import sys
 import os
 import argparse
 import shutil
 import stat
 import time
+import re
 from subprocess import call
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -25,6 +28,20 @@ import Common.Artifactory as Artifactory
 import Common.GitHelper as Git
 import Common.PinFile as PinHelper
 
+
+
+class StepInformation():
+    '''
+    Class to hold information about a step in the release process.
+    '''
+    def __init__(self, PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+        self.PlatConfig = PlatConfig
+        self.UserConfig = UserConfig
+        self.Workspaces = Workspaces
+        self.Args = Args
+        self.RelInfo = RelInfo
+        self.Stage = None
+        self.StepName = None
 
 class StructWorkspaces():
     Root = None         # Main Workspace for this release
@@ -67,6 +84,23 @@ def SetupSrcRelWorkspace(UserConfig, Platform, Label):
     print('Tool Directory: ' + Workspaces.Tools)
 
     return Workspaces
+
+def IsAllReposCompleted(StepInfo):
+    '''
+    This is used to check if all Repos have been completed for a specific step
+    Args:
+        StepInfo[in]: Step Information
+    Return:
+        Status: True if all Repos have been completed otherwise False
+    '''
+    Status =  True
+    for Repo in StepInfo.PlatConfig['CERepos']:
+        if Repo['Name'] in StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo']:
+            Status &= StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']]
+        else:
+            Status = False
+    
+    return Status
 
 def GetPinManifestPath(Workspaces):
     return os.path.join(Workspaces.Root, 'PinFile.xml')
@@ -171,48 +205,41 @@ def UpdateReleaseInfo(Workspace, RelInfo):
     with open(RelInfoPath, 'w') as File:
         yaml.dump(RelInfo, File, sort_keys=False)
 
-def ArtifactoryStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+def ArtifactoryStep(StepInfo):
     '''
     Get Pin Manifest file from artifactory
 
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
+        StepInfo[in]: Step Information
     
     Return:
         Status: True if completed step otherwise False
     '''
     FilesKey = 'SrcRelFiles'
-    Artifactory.GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Args.Label, Workspaces.Root, Workspaces.Temp)
+    Artifactory.GetArtifactoryFiles(StepInfo.PlatConfig, StepInfo.UserConfig, FilesKey, StepInfo.Args.Label, StepInfo.Workspaces.Root, StepInfo.Workspaces.Temp)
     
     return True
 
-def GitInternalRepoStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+def GitInternalRepoStep(StepInfo):
     '''
     Get Source Repo(Internal repos)
 
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
-    
+        StepInfo[in]: Step Information
     Return:
         Status: True if completed step otherwise False
     '''
     # Read Pinfile to get project name
-    PinFilePath = GetPinManifestPath(Workspaces)
+    PinFilePath = GetPinManifestPath(StepInfo.Workspaces)
     ProjectName = PinHelper.GetEdkRepoProject(PinFilePath)
     print('Edkrepo ProjectName' + ProjectName)
 
+    #todo: Check to make sure on correct branch, if not then switch to correct branch
+
     # Get Source Repo(Internal repos)
-    if os.path.exists(Workspaces.InternSource):
-        shutil.rmtree(Workspaces.InternSource)
-    RetCode = Git.EdkRepoClone(ProjectName, Workspaces.InternSource)
+    if os.path.exists(StepInfo.Workspaces.InternSource):
+        shutil.rmtree(StepInfo.Workspaces.InternSource)
+    RetCode = Git.EdkRepoClone(ProjectName, StepInfo.Workspaces.InternSource)
 
     return (RetCode == 0)
 
@@ -226,258 +253,394 @@ def RemoveReadOnly(Func, Path, _):
     os.chmod(Path, stat.S_IWRITE)
     Func(Path)
 
-def GitExternalRepoStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
-    '''
-    Get External Source Repos
 
-    Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
-    
-    Return:
-        Status: True if completed step otherwise False
-    '''
-    for Repo in PlatConfig['CERepos']:
-        RepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
-
-        # Check if Repo has successful been downloaded already
-        if Repo['Name'] in RelInfo['Steps']['GitExternalRepo']['Repo']:
-            if RelInfo['Steps']['GitExternalRepo']['Repo'][Repo['Name']] == True:
-                continue
-            else:
-                # Failed before removed folders to have a clean git clone
-                if os.path.exists(RepoPath):
-                        shutil.rmtree(RepoPath, onerror=remove_readonly)
-                        
-                        # Wait until the directory is removed
-                        while os.path.exists(RepoPath):
-                            time.sleep(0.1)
-                        
-        
-        RetCode = Git.GitClone(Repo['Staging'], RepoPath)
-        
-        # Ensure 'Repo' is a dictionary
-        if not isinstance(RelInfo['Steps']['GitExternalRepo'].get('Repo'), dict):
-            RelInfo['Steps']['GitExternalRepo']['Repo'] = {}
-        
-        RelInfo['Steps']['GitExternalRepo']['Repo'][Repo['Name']] = (RetCode == 0)
-        if (RetCode == 0) != True:
-            break
-
-    return (RetCode == 0)
-
-def GitExportStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
-    '''
-    Git export code from internal source to external source
-    
-    Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
-    
-    Return:
-        Status: True if completed step otherwise False
-    '''
-    # Need to change to git directory to run it
-    SaveCurrentDir = os.getcwd()
-    GitExportDir = os.path.join(UserConfig['CrTools'], 'xpg-tools\\GitExport')
-    os.chdir(GitExportDir)
-    print('GitExport CWD: ' + os.getcwd())
-    PinFilePath = GetPinManifestPath(Workspaces)
-
-    for Repo in PlatConfig['CERepos']:
-        # Check if Repo has successful been Git Exported already
-        if Repo['Name'] in RelInfo['Steps']['GitExport']['Repo']:
-            if RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] == True:
-                continue
-    
-        # Ensure 'Repo' is a dictionary from yaml file
-        if not isinstance(RelInfo['Steps']['GitExport'].get('Repo'), dict):
-            RelInfo['Steps']['GitExport']['Repo'] = {}
-        
-        # Check if Repo path exists
-        ExternRepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
-        ExternRepoExists = os.path.exists(ExternRepoPath)
-        InternRepoPath = os.path.join(Workspaces.InternSource, Repo['Name'])
-        InternRepoExists = os.path.exists(InternRepoPath)
-
-        if not ExternRepoExists or not InternRepoExists:
-            print('Error: Repo does not exist: {}'.format(Repo['Name']))
-            RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] = False
-            continue
-
-        ExternBaseCommit, InternBaseCommit = Git.GetLastCommitIds(ExternRepoPath)
-        IntenTargetBranch, InternTargetCommit = PinHelper.GetTargetInfo(PinFilePath, Repo['Name'])
-        RepoInfo = {}
-        RepoInfo['Name'] = Repo['Name']
-        RepoInfo['Internal'] = {}
-        RepoInfo['External'] = {}
-        RepoInfo['Internal']['TargetCommit'] = InternTargetCommit
-        RepoInfo['Internal']['BaseCommit'] = InternBaseCommit
-        RepoInfo['External']['BaseCommit'] = ExternBaseCommit
-        
-        RetCode = Git.GitExport(Workspaces.InternSource, Workspaces.ExternSource, Repo['Name'], InternBaseCommit, InternTargetCommit, Repo['GitExportIni'])
-
-        RelInfo['Steps']['GitExport']['Repo'][Repo['Name']] = (RetCode == 0)
-        if (RetCode == 0) != True:
-            break
-
-        ExternTargetCommit, InternTargetCommit = Git.GetLastCommitIds(ExternRepoPath)
-
-        RepoInfo['External']['TargetCommit'] = ExternTargetCommit
-        RelInfo['Repo'].append(RepoInfo)
-
-    Status =  True
-    for Repo in PlatConfig['CERepos']:
-        if Repo['Name'] in RelInfo['Steps']['GitExport']['Repo']:
-            Status &= RelInfo['Steps']['GitExport']['Repo'][Repo['Name']]
-        else:
-            Status = False
-
-    return Status
-
-def FetchLogStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+def FetchLogStep(StepInfo):
     '''
     Runs the FetchLog Tool which gets the commit messages between 
     to labels/commits id and saves them to a log file
     
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
+        StepInfo[in]: Step Information
     
     Return:
         Status: True if completed step otherwise False
     '''
 
-    for Repo in PlatConfig['CERepos']:
+    for Repo in StepInfo.PlatConfig['CERepos']:
         if Repo['FetchLog'] == False:
             continue
 
-        RepoInfo = None
-        for Info in RelInfo['Repo']:
+        # Get RepoInfo to use CommitIds to use for fetch tool
+        for Info in StepInfo.RelInfo['Repo']:
             if Info['Name'] == Repo['Name']:
                 RepoInfo = Info
 
-        RepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
+        RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
         os.chdir(RepoPath)
         print('Changed to directory: ', os.getcwd())
 
         # ? Update to use repo name if we ever need to do checks for multiple repos?
-        FetchLog = os.path.join(Workspaces.Root, 'Staging.log')
-        FetchCommitLog(Workspaces.Tools, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'], FetchLog)
+        FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
+        FetchCommitLog(StepInfo.Workspaces.Tools, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'], FetchLog)
 
     return True
 
-def BackstopStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+def BackstopStep(StepInfo):
     '''
     Run BackStop tool which flags keywords found in fetch log and saves report
 
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
+        StepInfo[in]: Step Information
     
     Return:
         Status: True if completed step otherwise False
     '''
     # ? Update to use repo name if we ever need to do checks for multiple repos?
-    FetchLog = os.path.join(Workspaces.Root, 'Staging.log')
-    BackstopOutput = os.path.join(Workspaces.Root, 'ReportText.txt')
-    BackStopLog (Workspaces.Tools, FetchLog, PlatConfig['ProjectName'], BackstopOutput)
+    FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
+    BackstopOutput = os.path.join(StepInfo.Workspaces.Root, 'ReportText.txt')
+    BackStopLog (StepInfo.Workspaces.Tools, FetchLog, StepInfo.PlatConfig['ProjectName'], BackstopOutput)
 
     return True
 
-def RewordStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+def RewordStep(StepInfo):
     '''
     Run Reword tool which rewrites commit message base off Staging.log
 
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
-    
+        StepInfo[in]: Step Information
+
     Return:
         Status: True if completed step otherwise False
     '''
-    FetchLog = os.path.join(Workspaces.Root, 'Staging.log')
+    FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
 
-    for Repo in PlatConfig['CERepos']:
+    for Repo in StepInfo.PlatConfig['CERepos']:
         if Repo['FetchLog'] == False:
             continue
 
         RepoInfo = None
-        for Info in RelInfo['Repo']:
+        # Get RepoInfo to use CommitIds to use for fetch tool
+        for Info in StepInfo.RelInfo['Repo']:
             if Info['Name'] == Repo['Name']:
                 RepoInfo = Info
 
-        RepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
+        RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
         os.chdir(RepoPath)
         print('Changed to directory: ', os.getcwd())
 
         # ? Update to use repo name if we ever need to do checks for multiple repos?
-        FetchLog = os.path.join(Workspaces.Root, 'Staging.log')
-        
-        RewordTool(Workspaces.Tools, FetchLog, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'])
+        FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
 
-def StagingStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+        RetCode = RewordTool(StepInfo.Workspaces.Tools, FetchLog, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'])
+        if RetCode != 0:
+            print('Reword Tool failed with return code: {}'.format(RetCode))
+            return False
+    return True
+
+def PreExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
     '''
+    Gets the commits ids before git export
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
-
+        StepInfo[in]: Step Information
     Return:
         Status: True if completed step otherwise False
     '''
-    for Repo in PlatConfig['CERepos']:
-        RepoPath = os.path.join(Workspaces.ExternSource, Repo['Name'])
+    RetCode = 0
+    PinFilePath = GetPinManifestPath(StepInfo.Workspaces)
 
-        # Check if Repo has already been pushed to staging
-        if Repo['Name'] in RelInfo['Steps']['Staging']['Repo']:
-            if RelInfo['Steps']['Staging']['Repo'][Repo['Name']] == True:
-                continue
-                        
-        
-        RetCode = Git.GitPush(RepoPath, Repo['Staging'], None, True, True)
-        
-        # Ensure 'Repo' is a dictionary
-        if not isinstance(RelInfo['Steps']['Staging'].get('Repo'), dict):
-            RelInfo['Steps']['Staging']['Repo'] = {}
-        
-        RelInfo['Steps']['Staging']['Repo'][Repo['Name']] = (RetCode == 0)
-        if (RetCode == 0) != True:
+    # Check if Repo path exists
+    ExternRepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+    ExternRepoExists = os.path.exists(ExternRepoPath)
+    InternRepoPath = os.path.join(StepInfo.Workspaces.InternSource, Repo['Name'])
+    InternRepoExists = os.path.exists(InternRepoPath)
+
+    if not ExternRepoExists or not InternRepoExists:
+        print('Error: Repo does not exist: {}'.format(Repo['Name']))
+        StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] = False
+        RetCode = 1
+        return RetCode
+
+    ExternBaseCommit, InternBaseCommit = Git.GetLastCommitIds(ExternRepoPath)
+    IntenTargetBranch, InternTargetCommit = PinHelper.GetTargetInfo(PinFilePath, Repo['Name'])
+    RepoInfo = {}
+    RepoInfo['Name'] = Repo['Name']
+    RepoInfo['Internal'] = {}
+    RepoInfo['External'] = {}
+    RepoInfo['Internal']['TargetCommit'] = InternTargetCommit
+    RepoInfo['Internal']['BaseCommit'] = InternBaseCommit
+    RepoInfo['External']['BaseCommit'] = ExternBaseCommit
+
+    StepInfo.RelInfo['Repo'].append(RepoInfo)
+
+    return RetCode
+
+def PostExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
+    '''
+    Gets the commits ids after git export
+    '''
+    RetCode = 1
+
+    ExternRepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+    ExternRepoExists = os.path.exists(ExternRepoPath)
+
+    if not ExternRepoExists:
+        print('Error: Repo does not exist: {}'.format(Repo['Name']))
+        StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] = False
+        RetCode = 1
+        return RetCode
+
+    ExternTargetCommit, InternTargetCommit = Git.GetLastCommitIds(ExternRepoPath)
+
+    for RepoInfo in StepInfo.RelInfo['Repo']:
+        if RepoInfo['Name'] == Repo['Name']:
+            RepoInfo['External']['TargetCommit'] = ExternTargetCommit
+            RetCode = 0
             break
 
-    return (RetCode == 0)
-    
-    
-def OtcShareStep(PlatConfig, UserConfig, Workspaces, Args, RelInfo):
+    return RetCode
+
+def GitExportSubTask(StepInfo, Repo, FailedPervious):
     '''
+    Git Export Sub Task
     Args:
-        PlatConfig[in]: Platform configuration
-        UserConfig[in]: User Configuration
-        Workspaces[in]: All Workspaces
-        Args[in]: Tool Arguments
-        RelInfo[in/out]: Release Information 
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+
+    Return:
+        RetCode: Return code from Git Export
+    '''
+    RetCode = 0
+
+    # CD to Git Export Directory
+    SaveCurrentDir = os.getcwd()
+    GitExportDir = os.path.join(StepInfo.UserConfig['CrTools'], 'xpg-tools\\GitExport')
+    os.chdir(GitExportDir)
+    print('GitExport CWD: ' + os.getcwd())
+
+
+    RepoInfo = None
+    for RepoInfoTemp in StepInfo.RelInfo['Repo']:
+        if RepoInfoTemp['Name'] == Repo['Name']:
+            RepoInfo = RepoInfoTemp
+            break
+
+    RetCode = Git.GitExport(
+            StepInfo.Workspaces.InternSource, 
+            StepInfo.Workspaces.ExternSource, 
+            Repo['Name'],
+            RepoInfo['Internal']['BaseCommit'],
+            RepoInfo['Internal']['TargetCommit'],
+            Repo['GitExportIni'])
+
+    #CD back to original directory
+    os.chdir(SaveCurrentDir)
+
+    return RetCode
+
+def GitExternalSubTask(StepInfo, Repo, FailedPervious):
+    '''
+    Git External Sub Task
+    Args:
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+
+    Return:
+        RetCode: Return code from Git Clone
+    '''
+    RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+
+    if FailedPervious:
+        # If previous step failed, remove the repo path to ensure a clean clone
+        if os.path.exists(RepoPath):
+                shutil.rmtree(RepoPath, onerror=RemoveReadOnly)
+                
+                # Wait until the directory is removed
+                while os.path.exists(RepoPath):
+                    time.sleep(0.1)
+    
+    RetCode = Git.GitClone(Repo['Staging'], RepoPath)
+
+    return RetCode
+                        
+def StagingSubTask(StepInfo, Repo, FailedPervious):
+    '''
+    Staging Sub Task
+    Args:
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+
+    Return:
+        RetCode: Return code from Git Push
+    '''
+    RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+
+    RetCode = Git.GitPush(RepoPath, BranchName=Repo['Staging'], Force=True, Tags=False)
+
+    return RetCode
+
+def FinalStagingSubTask(StepInfo, Repo, FailedPervious):
+    '''
+    Final Staging Sub Task
+    Args:
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+
+    Return:
+        RetCode: Return code from Git Push
+    '''
+    RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+
+    RetCode = Git.GitPush(RepoPath, BranchName=Repo['FinalStaging'], Force=True, Tags=True)
+
+    return RetCode
+
+def OtcShareSubTask(StepInfo, Repo, FailedPervious):
+    '''
+    OtcShare Sub Task
+    Args:
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+    Return:
+        RetCode: Return code from Git Push
+    '''
+    RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
+
+    RetCode = Git.GitPush(RepoPath, BranchName=Repo['OtcShare'], Force=True, Tags=True)
+
+    return RetCode
+
+def PostLogsSubTask(StepInfo, Repo, FailedPervious):
+    '''
+    Post Logs Sub Task
+    Args:
+        StepInfo[in]: Step Information
+        Repo[in]: Repository Information
+        FailedPervious[in]: If this step failed for this repo
+    Return:
+        RetCode: Return code from Git Push
+    '''
+    
+    # pull latest code
+    RepoPath = os.path.join(StepInfo.UserConfig['CcgReleaseNotes'], Repo['Name'])
+    RetCode = Git.GitPull(RepoPath)
+
+    FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
+    BackstopOutput = os.path.join(StepInfo.Workspaces.Root, 'ReportText.txt')
+
+
+    WorkWeekDir = os.path.join(RepoPath, 
+                            StepInfo.UserConfig['ReleaseNoteFolder'], 
+                            StepInfo.RelInfo['WorkWeek'])
+    if not os.path.exists(WorkWeekDir):
+        os.makedirs(WorkWeekDir)
+    
+
+    DestFetchLog = os.path.join(WorkWeekDir, 'Staging.log')
+    shutil.copy2(FetchLog, DestFetchLog)
+
+    DestBackstopOutput = os.path.join(WorkWeekDir, 'ReportText.txt')
+    shutil.copy2(BackstopOutput, DestBackstopOutput)
+
+    # git add and commit files
+    RetCode = Git.GitAdd(RepoPath, [DestFetchLog, DestBackstopOutput])
+    GitMessage = 'Add Staging log and Backstop report for  {} {}'.format(StepInfo.Args.Platform, StepInfo.Args.Label)
+    RetCode |= Git.GitCommit(RepoPath, GitMessage)
+    RetCode |= Git.GitPush(RepoPath, Force=False, Tags=False)
+
+    return RetCode
+
+def GeneralStep(StepInfo, SubTask):
+    '''
+    General Step that can be used for any step that doesn't have a specific function
+
+    Args:
+        StepInfo[in]: Step Information
 
     Return:
         Status: True if completed step otherwise False
     '''
-    
+    print('Running General Step')
+    for Repo in StepInfo.PlatConfig['CERepos']:
+
+        FailedPervious = True
+        # Check if Repo has already been pushed to staging
+        if Repo['Name'] in StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo']:
+            if StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] == True:
+                continue
+            else:
+                FailedPervious = True
+
+        RetCode  = SubTask(StepInfo, Repo, FailedPervious)
+
+        # Ensure 'Repo' is a dictionary
+        if not isinstance(StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName].get('Repo'), dict):
+            StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'] = {}
+
+        print('Repo: {}, RetCode: {}'.format(Repo['Name'], RetCode))
+
+        StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] = (RetCode == 0)
+        if (RetCode != 0):
+            break
+
+    Status = IsAllReposCompleted(StepInfo)
+
+    return Status
+
+# Source Release Steps Dictonary
+# 'NameOfStep': FunctionToCall
+#  All Functions must have same Arguments/returns
+StagesOfReleasePlan = {
+    'Setup': {
+        'Artifactory': {'Task': ArtifactoryStep, 'SubTask': None},
+        'GitInternalRepo': {'Task': GitInternalRepoStep, 'SubTask': None},
+        'GitExternalRepo': {'Task': GeneralStep, 'SubTask': GitExternalSubTask},
+        'PreExportGetCommitId': {'Task': GeneralStep, 'SubTask': PreExportGetCommitIdSubtask},
+        'GitExport': {'Task': GeneralStep, 'SubTask': GitExportSubTask},
+        'PostExportGetCommitId': {'Task': GeneralStep, 'SubTask': PostExportGetCommitIdSubtask},
+        'FetchLog': {'Task': FetchLogStep, 'SubTask': None},
+        'Backstop': {'Task': BackstopStep, 'SubTask': None}
+        #post files to https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+        #'PostLogs': {'Task': PostLogsSubTask, 'SubTask': None},
+        #push to staging
+        #'Staging': {'Task': GeneralStep, 'SubTask': StagingSubTask}
+        #draft email to release email to team.
+    },
+    'Staging': {
+        #todo: test 'staging'
+        #sync reword files from CCG-ReleaseNotes-Review.git
+        'Reword': RewordStep,
+        'Staging': {'Task': GeneralStep, 'SubTask': FinalStagingSubTask}
+    },
+    'Post': {
+        #todo: test 'post'
+        'OtcShare': {'Task': GeneralStep, 'SubTask': OtcShareSubTask}
+    }
+}
+
+def GetStagesOfReleaseNames():
+    '''
+    Get the names of the stages of the release plan
+    Return:
+        List of stage names
+    '''
+    return list(StagesOfReleasePlan.keys())
+
+def ValidateWorkweekFormat(WorkWeek):
+    """
+    Validate that workweek follows ww##_YYYY format
+    Args:
+        workweek: String to validate
+    Returns:
+        True if valid format, False otherwise
+    """
+    Pattern = r'^ww\d{2}_\d{4}$'
+    return re.match(Pattern, WorkWeek) is not None
+
 def ParseArgs():
     '''
     Parse ReleaseTool arguments
@@ -487,6 +650,10 @@ def ParseArgs():
     Parser.add_argument('Platform', help='Platform that being release')
     Parser.add_argument('Label', help='Label of release')
 
+    Parser.add_argument('-s', '--stage', choices=GetStagesOfReleaseNames(), help='Stage of release plan to run', default='Setup')
+    Parser.add_argument('-w', '--workweek', help='Work week of release follow ww##_YYYY format ex. ww01_2023')
+    Parser.add_argument('-v', '--verbose', action='store_true', help='Verbose output')
+    #todo: implement logging
     return Parser.parse_args ()
 
 def main():
@@ -499,31 +666,37 @@ def main():
     Workspaces = SetupSrcRelWorkspace(UserConfig, Args.Platform, Args.Label)
 
     RelInfo = GetReleaseInfo(Workspaces)
+    StepInfo = StepInformation(PlatConfig, UserConfig, Workspaces, Args, RelInfo)
 
-    # Source Release Steps Dictonary
-    # 'NameOfStep': FunctionToCall
-    #  All Functions must have same Arguments/returns
-    StepsDict = {
-        'Artifactory': ArtifactoryStep,
-        'GitInternalRepo': GitInternalRepoStep,
-        'GitExternalRepo': GitExternalRepoStep,
-        'GitExport': GitExportStep,
-        'FetchLog': FetchLogStep,
-        'Backstop': BackstopStep
-    }
 
-    LastSteps = {
-        'Reword': RewordStep,
-        #ToDo: should there be a pre-staging right after git export/backstop for sending to team
-        'Staging': StagingStep,
-        'OtcShare': OtcShareStep
-    }
+    # Set Work Week if not set
+    if StepInfo.RelInfo['WorkWeek'] is None:
+        if Args.workweek is None:
+            print('Error: Work week must be specified for Setup stage')
+            sys.exit(1)
+        elif not ValidateWorkweekFormat(Args.workweek):
+            print('Error: Work week must be in format ww##_YYYY')
+            sys.exit(1)
+        else:
+            StepInfo.RelInfo['WorkWeek'] = Args.workweek
+            UpdateReleaseInfo(Workspaces.Root, RelInfo)
 
-    for StepName in StepsDict:
-        if RelInfo['Steps'][StepName]['Status'] != True:
+    StepInfo.Stage = Args.stage
+    StageSteps = StagesOfReleasePlan[StepInfo.Stage]
+    for StepName, Task in StageSteps.items():
+        StepInfo.StepName = StepName
+        if StepInfo.RelInfo[StepInfo.Stage][StepName]['Status'] == True:
+            print('Skipping Step: ' + StepName)
+        else:
             print('Running Step: ' + StepName)
-            Status = StepsDict[StepName](PlatConfig, UserConfig, Workspaces, Args, RelInfo)
-            RelInfo['Steps'][StepName]['Status'] = Status
+
+            #Start Task, Pass  in sub task if exists
+            if Task['SubTask'] is None:
+                Status = Task['Task'](StepInfo)
+            else:
+                Status = Task['Task'](StepInfo, Task['SubTask'])
+    
+            StepInfo.RelInfo[StepInfo.Stage][StepName]['Status'] = Status
             UpdateReleaseInfo(Workspaces.Root, RelInfo)
 
             if Status != True:
@@ -532,8 +705,7 @@ def main():
                 break
             else:
                 print('Finished Step: ' + StepName)
-
-
     
+
 if __name__ == "__main__":
     main()

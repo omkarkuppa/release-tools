@@ -3,6 +3,8 @@ ProgramName: Granite Rapids WS
 ProjectName: GraniteRapidsWS
 ProgramTag: GNRSPWS
 
+ReleaseNoteFolder: GraniteRapidsWs
+
 Build:
   FspWCommand: py GnrwsRpPkg\PlatformBIOSBuild.py -c GNRSRF -fspwrapper
   Directory: Intel
