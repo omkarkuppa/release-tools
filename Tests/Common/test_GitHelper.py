@@ -32,7 +32,7 @@ class TestGitHelper(unittest.TestCase):
         MockRepo.assert_called_once_with('/repo')
 
     @patch('Tools.Common.GitHelper.git.Repo')
-    def test_GetLastCommitIds(self, MockRepo):
+    def test_GetLastOriginalCommitIds(self, MockRepo):
         mock_repo = MagicMock()
         mock_repo.git.log.return_value = (
             "commit abcdef1234567890\n"
@@ -40,9 +40,40 @@ class TestGitHelper(unittest.TestCase):
             "Original commit hash: 1234567890abcdef\n"
         )
         MockRepo.return_value = mock_repo
-        commit, orig_commit = GitHelper.GetLastCommitIds('/repo')
+        commit, orig_commit = GitHelper.GetLastOriginalCommitIds('/repo')
         self.assertEqual(commit, 'abcdef1234567890')
         self.assertEqual(orig_commit, '1234567890abcdef')
+    @patch('Tools.Common.GitHelper.git.Repo')
+    def test_GetLastOriginalCommitIdsMultCommits(self, MockRepo):
+        mock_repo = MagicMock()
+        mock_repo.git.log.return_value = (
+            "commit abcdef1234567899\n"
+            "Author: Test1\n"
+            "commit abcdef1234567898\n"
+            "Author: Test2\n"
+            "commit abcdef1234567890\n"
+            "Author: Test\n"
+            "Original commit hash: 1234567890abcdef\n"
+        )
+        MockRepo.return_value = mock_repo
+        commit, orig_commit = GitHelper.GetLastOriginalCommitIds('/repo')
+        self.assertEqual(commit, 'abcdef1234567890')
+        self.assertEqual(orig_commit, '1234567890abcdef')
+    @patch('Tools.Common.GitHelper.git.Repo')
+    def test_GetLastOriginalCommitIdsNoOriginalCommit(self, MockRepo):
+        mock_repo = MagicMock()
+        mock_repo.git.log.return_value = (
+            "commit abcdef1234567899\n"
+            "Author: Test1\n"
+            "commit abcdef1234567898\n"
+            "Author: Test2\n"
+            "commit abcdef1234567890\n"
+            "Author: Test\n"
+        )
+        MockRepo.return_value = mock_repo
+        commit, orig_commit = GitHelper.GetLastOriginalCommitIds('/repo')
+        self.assertEqual(commit, None)
+        self.assertEqual(orig_commit, None)
 
     @patch('Tools.Common.GitHelper.git.Repo')
     def test_GitLog(self, MockRepo):

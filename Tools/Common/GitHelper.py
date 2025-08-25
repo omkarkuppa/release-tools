@@ -215,9 +215,10 @@ def EdkRepoClone(ProjectName, Workspace):
     return RetCode
 
 
-def GetLastCommitIds(RepoPath):
+def GetLastOriginalCommitIds(RepoPath, NumOfCommits=100):
     '''
-    Get last Commit ID and Original Commit ID from repo
+    Finds the Original Commit ID from repo and provides Commit Id and Original Commit ID
+    If no original commit ID is found, the commit ID will be returned as None.
     Args:
         RepoPath[in]: Path to the repository
     
@@ -226,9 +227,8 @@ def GetLastCommitIds(RepoPath):
         OrignalCommit[in]: Last Orignal Commit Id of repository
     '''
     Repo = git.Repo(RepoPath)
-    # get last commit
-    # ToDo: Look into grabing more logs, last commit might been something we need to add
-    LastCommitMsg = Repo.git.log('-1')
+    # get last commits
+    LastCommitMsg = Repo.git.log(f'-{NumOfCommits}')
     OrignalCommit = None
     Commit = None
 

@@ -360,7 +360,7 @@ def PreExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
         RetCode = 1
         return RetCode
 
-    ExternBaseCommit, InternBaseCommit = Git.GetLastCommitIds(ExternRepoPath)
+    ExternBaseCommit, InternBaseCommit = Git.GetLastOriginalCommitIds(ExternRepoPath)
     IntenTargetBranch, InternTargetCommit = PinHelper.GetTargetInfo(PinFilePath, Repo['Name'])
     RepoInfo = {}
     RepoInfo['Name'] = Repo['Name']
@@ -389,7 +389,7 @@ def PostExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
         RetCode = 1
         return RetCode
 
-    ExternTargetCommit, InternTargetCommit = Git.GetLastCommitIds(ExternRepoPath)
+    ExternTargetCommit, InternTargetCommit = Git.GetLastOriginalCommitIds(ExternRepoPath)
 
     for RepoInfo in StepInfo.RelInfo['Repo']:
         if RepoInfo['Name'] == Repo['Name']:
