@@ -3,6 +3,10 @@
 # These are applications/workspace that path need to be defined
 # by end user
 #
+
+#User Name used for email signature
+UserName: John Doe
+
 # Download using edkrepo clone. project: CrTools
 CrTools: C:\mssql\tools\CrTools\iafw-cr-tools
 # Workspace area to download repos etc.

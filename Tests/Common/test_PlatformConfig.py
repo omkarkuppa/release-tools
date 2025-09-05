@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch, mock_open
 from Tools.Common.PlatformConfig import GetPlatformConfig
+from Tools.Common.PlatformConfig import GetCeRepoField
+
 import os
 
 class TestGetPlatformConfig(unittest.TestCase):
@@ -48,6 +50,34 @@ class TestGetPlatformConfig(unittest.TestCase):
         with self.assertRaises(AssertionError) as Context:
             GetPlatformConfig('PTL')
         self.assertEqual(str(Context.exception), "Platform config doesn't exist for PTL.")
+
+class TestGetCeRepoField(unittest.TestCase):
+    def setUp(self):
+        self.plat_config = {
+            'CERepos': [
+                {'Name': 'RepoA', 'Url': 'https://repoA.git', 'Branch': 'main'},
+                {'Name': 'RepoB', 'Url': 'https://repoB.git', 'Branch': 'dev'}
+            ]
+        }
+
+    def test_field_found(self):
+        value = GetCeRepoField(self.plat_config, 'RepoA', 'Url')
+        self.assertEqual(value, 'https://repoA.git')
+
+    def test_field_not_found_raises_keyerror(self):
+        with self.assertRaises(KeyError) as context:
+            GetCeRepoField(self.plat_config, 'RepoA', 'NonExistentField')
+        self.assertIn("Field 'NonExistentField' not found in repo 'RepoA'", str(context.exception))
+
+
+    def test_repo_not_found(self):
+        value = GetCeRepoField(self.plat_config, 'RepoC', 'Url')
+        self.assertIsNone(value)
+
+    def test_field_found_other_repo(self):
+        value = GetCeRepoField(self.plat_config, 'RepoB', 'Branch')
+        self.assertEqual(value, 'dev')
+
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()

@@ -4,6 +4,7 @@ ProjectName: GraniteRapidsWS
 ProgramTag: GNRSPWS
 
 ReleaseNoteFolder: GraniteRapidsWs
+ReleasePlanEmail: CCG CCE WED WCE US SysFW <ccg.cce.wed.wce.us.sysfw@intel.com>; Prabhakar, Asha <Asha.Prabhakar@intel.com>
 
 Build:
   FspWCommand: py GnrwsRpPkg\PlatformBIOSBuild.py -c GNRSRF -fspwrapper

@@ -21,6 +21,8 @@ Setup:
     Status: null
   Backstop:
     Status: null
+  DraftPlanEmail:
+    Status: null
 Staging:
   Reword:
     Status: null

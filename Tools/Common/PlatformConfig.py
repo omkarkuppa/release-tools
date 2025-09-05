@@ -17,3 +17,22 @@ def GetPlatformConfig(Platform):
     
     return PlatConfig
 
+
+def GetCeRepoField(PlatConfig, RepoName, Field):
+    '''
+    Get the specified field value from the specified CE repo
+    Args:
+        PlatConfig[in]: Platform Configuration
+        RepoName[in]: Name of the repo
+        Field[in]: Field to retrieve
+    Return:
+        FieldValue: Value of the specified field
+    '''
+    FieldValue = None
+    for Repo in PlatConfig['CERepos']:
+        if Repo['Name'] == RepoName:
+            if Field not in Repo:
+                raise KeyError(f"Field '{Field}' not found in repo '{RepoName}'")
+            FieldValue = Repo[Field]
+            break
+    return FieldValue

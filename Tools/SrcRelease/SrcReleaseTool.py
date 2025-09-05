@@ -27,6 +27,7 @@ from Common.PlatformConfig import *
 import Common.Artifactory as Artifactory
 import Common.GitHelper as Git
 import Common.PinFile as PinHelper
+import Common.Email as Email
 
 
 
@@ -438,6 +439,50 @@ def GitExportSubTask(StepInfo, Repo, FailedPervious):
 
     return RetCode
 
+def DraftReleasePlanEmail(StepInfo):
+    '''
+    Draft Release Plan Email
+    Args:
+        StepInfo[in]: Step Information
+
+    Return:
+        RetCode: Return code from Draft Email Creation
+    '''
+    RetCode = 0
+    # Get Path to template of PlanSrcReleaseEmail.html
+    PlanSrcReleasePath = os.path.join(StepInfo.Workspaces.Tools, 'SrcRelease\\PlanSrcReleaseEmail_template.html')
+    with open(PlanSrcReleasePath, 'r') as File:
+        PlanReleaseEmailContent = File.read()
+
+    # Release Notes Staging Log
+    ReleaseNotesLogUrl = 'https://github.com/otcshare/CCG-ReleaseNotes-Review/tree/master/{}/{}'.format(StepInfo.PlatConfig['ReleaseNoteFolder'], StepInfo.RelInfo['WorkWeek'])
+
+    CodeLink = GetCeRepoField(StepInfo.PlatConfig, 'Intel', 'Staging')
+    # Format Email Content
+    Test = PlanReleaseEmailContent.format(
+                                PlatformName = StepInfo.PlatConfig['FullName'],
+                                ReleaseWW = StepInfo.RelInfo['WorkWeek'],
+                                BiosVersion = StepInfo.Args.Label,
+                                RespondByWW = 'None',
+                                ReleaseNotesLogUrl = ReleaseNotesLogUrl,
+                                CodeLink = CodeLink,
+                                SenderName = StepInfo.UserConfig['UserName'])
+
+    SubjectTitle = 'Release Plan: {} {}'.format(StepInfo.PlatConfig['FullName'], StepInfo.Args.Label)
+    OutputPath = os.path.join(StepInfo.Workspaces.Root, 'ReleasePlan{}_{}.eml'.format(StepInfo.Args.Platform, StepInfo.Args.Label))
+
+    # Note ',' are use to seperate so you need to replace '\,'
+    ToEmail = StepInfo.PlatConfig['ReleasePlanEmail'].replace(',', '\,')
+    # Create Draft Email
+    Email.CreateDraftEmail(
+        ToEmail=ToEmail,
+        Subject=SubjectTitle,
+        HtmlBody=Test,
+        OutputPath=OutputPath
+    )
+
+    return RetCode
+
 def GitExternalSubTask(StepInfo, Repo, FailedPervious):
     '''
     Git External Sub Task
@@ -534,7 +579,7 @@ def PostLogsSubTask(StepInfo, Repo, FailedPervious):
 
 
     WorkWeekDir = os.path.join(RepoPath, 
-                            StepInfo.UserConfig['ReleaseNoteFolder'], 
+                            StepInfo.PlatConfig['ReleaseNoteFolder'], 
                             StepInfo.RelInfo['WorkWeek'])
     if not os.path.exists(WorkWeekDir):
         os.makedirs(WorkWeekDir)
@@ -603,12 +648,12 @@ StagesOfReleasePlan = {
         'GitExport': {'Task': GeneralStep, 'SubTask': GitExportSubTask},
         'PostExportGetCommitId': {'Task': GeneralStep, 'SubTask': PostExportGetCommitIdSubtask},
         'FetchLog': {'Task': FetchLogStep, 'SubTask': None},
-        'Backstop': {'Task': BackstopStep, 'SubTask': None}
+        'Backstop': {'Task': BackstopStep, 'SubTask': None},
         #post files to https://github.com/otcshare/CCG-ReleaseNotes-Review.git
         #'PostLogs': {'Task': PostLogsSubTask, 'SubTask': None},
         #push to staging
         #'Staging': {'Task': GeneralStep, 'SubTask': StagingSubTask}
-        #draft email to release email to team.
+        'DraftPlanEmail': {'Task': DraftReleasePlanEmail, 'SubTask': None}
     },
     'Staging': {
         #todo: test 'staging'
