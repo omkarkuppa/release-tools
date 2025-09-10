@@ -1,0 +1,198 @@
+RKL XCOPM BIOS RC release steps.
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+RKL XCOMP BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder RKL_XCOPM_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for RKL XCOMP :  
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full.git
+	checkout staging branch : git checkout staging_<BIOS Version>
+	
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer Edk2 repository and checkout the branch for RKL XCOMP. Use below two commands for the same:
+	git clone https://github.com/otcshare/CCG-Generic-Edk2.git
+	
+	
+7. Clone Edk2Platforms customer repository: 
+	git clone https://github.com/otcshare/CCG-Generic-EDK2Platforms.git
+    	
+	
+9. Clone internal source code and checkout RKL XCOMP release branch:
+	Create new folder XCOMP. Go to this new folder. 
+	Download code by: edkrepo clone . Cometlake
+	Switch to branch: release/rocketlake_xcomp_permanent or main (Please check release notes)
+	
+
+10. Download RKL XCOMP release notes from here. Pick the BIOS version you are about to release:
+	https://intel.sharepoint.com/sites/rocket-lake-clientbios-developer-forum/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2Frocket%2Dlake%2Dclientbios%2Ddeveloper%2Dforum%2FShared%20Documents%2FRelease%20Notes
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+    https://ubit-artifactory-or.intel.com/ui/native/rocketlake-release-local-or-local/Non-Restricted/Label/
+	
+    Packages to extract for external code are below:
+	RoyalPark.7z
+    CometLakeFspPkg.7z
+    CometLakeFspBinPkg.7z
+    CometLakeSilicon.7z
+    CometLakePlatform.7z
+    CometLakeSiliconPkg.7z
+    CometLakePlatSamplePkg.7z
+
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+
+2. Configure paths for :
+	- source (Internal development repository -> XCOMP/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full). 
+	
+3. Checkout staging branch in inner source repo. use below commands.
+	git checkout staging_<BIOS version>
+
+4. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_RKL_XCOMP.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   
+5. Once export is complete check if all commits are exported properly by:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   If certain files/tags needs to be updated in the ini file, make the change. Reset the staging review repository and retry the export.
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.adl-pss-full
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD staging > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat BIOS_Version_5021_00..HEAD staging_<Branch Name> > ../staging.log
+	- Goto folder CCG-ReleaseNotes-Review\RKLXCOMP\2024
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Commit the staging log and report.py
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repostioty of release notes)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Push the staging branch to remote
+
+	- goto folder firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full
+	- git push origin staging_<BIOS version>
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. Pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat <path to folder/file>/CCG-ReleaseNotes-Review/RKLXCOMP/2023/WW36/staging.log BIOS_Version_5021_00..HEAD
+	 
+3. Check the git log. Verify if the reword completed successfully.
+
+4. Let us prepare for the merge.
+
+5. Checkout the master branch. use command git checkout <branch name>
+   git checkout master 
+	
+6. Merge the changes of staging to master. use command git merge <staging branch name>
+	git merge staging_BranchName
+
+7. Tag the master branch : Use command git tag <tag name>
+   
+8. Once export is complete check if all commits are merged properly by:
+	git log
+	
+9. Extract the external package Intel folder. Compare the merged code with external package. 
+   code should match.
+   
+10. tag and push the code to innersouce master
+	git push origin master:master
+	git push origin master:master --tags
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 5
+
+Creating the SiC for RKL XCOMP
+
+1. Create a folder with name SiC
+
+2. Download the innersource code to this new folder.
+   Use command : git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full.git
+   
+3. Goto folder SiC. Run the make_sic batch file to create the SiC for RKL XCOMP.
+   Use command: <path to firmware.boot.uefi.iafw.customerenabling.release-tools>/firmware.boot.uefi.iafw.customerenabling.release-tools/CML/make_sic.bat
+   
+4. Once the make_sic.bat finishes, compare the SiC folders to the external code. The changes should match.
+
+5. Push the SiC code to innersource sic repo.
+   Goto SiC folder.
+   Use the command: git push https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-sic master:master 
+   Use the command: git push https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-sic master:master --tags
+
+6.  The EDK2 ane EDK2Platform code is released. Branch details below:
+    EDK2: EDK2_RKL_XComp_Intel
+	EDK2Platforms: master
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 4
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+
+1. Goto folder (intel innersource) - firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full
+
+   Below command will take changes from innersource and push to OTC share
+   Execute Command: git push https://github.com/otcshare/CCG-CML-XCOMP-RKL-Full.git master:master
+
+   Below command will push the tags innersource and push to OTC share customer repo
+   Execute Command:git push https://github.com/otcshare/CCG-CML-XCOMP-RKL-Full.git --tags
+   
+2. Goto folder (intel innersource) - firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-sic
+
+   Below command will take changes from innersource and push to OTC share
+   Execute Command: git push https://github.com/otcshare/CCG-CML-XCOMP-RKL-SiC.git master:master
+
+   Below command will push the tags innersource and push to OTC share customer repo
+   Execute Command:git push https://github.com/otcshare/CCG-CML-XCOMP-RKL-SiC.git --tags
+
+3. The release is complete. Send the release mail to everyone.

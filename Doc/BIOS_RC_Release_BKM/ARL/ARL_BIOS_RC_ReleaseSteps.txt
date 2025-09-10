@@ -1,0 +1,290 @@
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+ARL BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder ARL_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for ARL :  
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full.git (ARL-S)
+        git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.arl-h-generic-full.git (ARL-H)
+
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer ARL full RC repository. Use below command for the same:
+	git clone https://github.com/otcshare/CCG-ARL-S-Generic-Full.git (ARL-S)
+        git clone https://github.com/otcshare/CCG-ARL-H-Generic-Full.git (ARL-H)
+	
+7. Clone customer ARL Binaries repository: 
+	git clone https://github.com/otcshare/CCG-ARL-S-Generic-Binaries.git (ARL-S)
+        git clone https://github.com/otcshare/CCG-ARL-H-Generic-Binaries.git (ARL-H)
+	
+8   Clone internal source code and checkout ARL CCE release branch. ARL is developed on a branch of MTL. This branch is called as program branch   internally:
+	Create new folder ARL. Go to this new folder.
+	Download code by: edkrepo clone . Meteorlake
+	Goto Intel or Edk etc folder. Use cd <folder name>
+	Checkout the ARL-S release/program branch : git checkout platform/arrowlake_s_program (ARL-S)
+                                                    git checkout platform/meteorlake_program (ARL H/U)
+
+10. Download ARL release notes from here. Pick the BIOS version you are about to release: 
+	https://intel.sharepoint.com/sites/MeteorLakeBIOS/Shared%20Documents/Forms/AllItems.aspx?csf=1&web=1&e=uqKV00&cid=b9364ee1%2D9b80%2D4deb%2D99ed%2D4371b381caa8&FolderCTID=0x012000220DA86CC712ED4198CC87122D776281&viewid=9c668aa0%2D3dbf%2D426f%2Dbe51%2D1fc9d212a7ac&id=%2Fsites%2FMeteorLakeBIOS%2FShared%20Documents%2FBIOS%20Release%20Notes%2FMTL%2DS
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+
+	https://ubit-artifactory-or.intel.com/ui/repos/tree/General/client-bios-or-local/Daily/MeteorLake/arrowlake_s_program_platform
+	
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+12. Download the code from repositroy for automation. Applicable for platforms with automation MTL and onwards.
+    git clone 
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Email IBV Team before starting.
+
+For all folders, do below first and if not properly you can re-download
+git clean -fdx
+git reset --hard
+git pull
+git status
+git remote -v (to see the Repo Name)
+
+Delet tag : Git tag -d tagname
+
+For ARL code, for latest
+edkrepo sync -uo
+edkrepo "git checkout platform/meteorlake_program" or "git checkout platform/arrowlake_s_program"
+git pull
+
+If we want to update Staging log after Pushing code to master of Inner source
+--------------------------------------------------------------------------
+Reset to commit of previous tag --> git reset --hard "CommitID of Old Tag"
+Force the remote also to same --> git push origin HEAD --force
+
+Then again pull the staging log by resetting to previous commit ID.
+Reword
+Git log
+checkout master, Merge staging to master
+Match the code
+Push code to inner source
+
+If Tagging is not proper anytime in Inner Source/OtcShare
+----------------------------------------------------------
+git tag -d TAGName
+git push --delete origin TAGName
+
+Above will delete the tag and delete in Repo also
+
+To add new Tags
+----------------
+git tag -a TAGName Commit ID
+git push origin TAGName or git push origin --tags
+
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+   ClientBinaryRepo_ARL.ini (Same as MTL and rename as ARL)
+   ClientIntelRepo_ARL.ini ( Use this as Automation INI is not set)
+
+2. Configure paths for :
+	- source (Internal development repo -> ARL/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full). 
+	
+3. Create a local staging branch in inner source repo. use below commands. 
+	git checkout -b staging_<BIOSVersion>
+
+4. export commits to the branch. use below steps:
+   Before this check for start and end tag in source repo.
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py (or automation py) -c ./IniFiles/ClientIntelRepo_ARL.ini -l ../../../Export_Log.txt -q -B <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   Ex: python gitexport.py -c ./IniFiles/ClientIntelRepo_ARL.ini -l ../../../Export_Log.txt -q -B 453c2a940efc33e8c0be3d381caf12cc83352b2a -E c98779c8b33d1d05c6ce9f6c0ba854fed4c8676a
+
+   NOTE: To get the START_COMMIT_HASH and END_COMMIT_HASH refer to the release notes.
+   If you are using automation repo use the git log/gitk to get the commit IDs.
+   Please ensure to use correct INI file for export. Check all parameters of this command.
+   Use the correct ini file name. Check all input parameters for the export.
+   
+5. Once export is complete check if all commits are exported properly by in CCE Staging repository firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   if any changes, make changes and commit the changes. 
+   
+   Add the external Doxygen files to Doxygen folder.
+   Add "Doxygen" from https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/MeteorLake/arrowlake_s_program_platform/MeteorLake_4052_81/External_Doxygen_Windows/ Repo and select "CMH" files and FSP Integration file.
+   Copy"License.txt" from "C:\MTL_BIOS_Releases\CCG-MTL-Generic-Full" folder to "C:\MTL_BIOS_Releases\firmware.boot.uefi.iafw.customerenabling.mtl-generic-full" then do below steps.
+   
+   use command : git status (for changed files)
+   use command : git add * (to add all changes)
+   use command : git commit - m "<Add commit message here>"
+   
+7. To push the local branch to remote use command:
+   use command : git push origin <Branch name>:<Branch name> (to push code for review)
+   eg: for locally created branch branchB
+   git checkout -b branchB (creates a branch locally)
+   git push origin branchB:branchB (pushes local branch to remote)
+
+	
+------------------------------------------------------------------------------------------------------------------------
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD <branch name> > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat ARLS.3385.81..HEAD staging_3433_80 > ../staging.log
+	
+	- Goto folder CCG-ReleaseNotes-Review\ArrowlakeS\2023 <or the year you are working in> 
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Goto review repository folder CCG-ReleaseNotes-Review. Commit the staging log and report.txt
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repositoty of release notes)
+
+4. Build the code by taking "Customer enabling repo and renaming to Intel" with all External packages.
+   prep mtls r && bld (ARL-S/Hx)
+   prep r && bld (ARL H/U) Same as MTL H/U
+
+5. Send Release Email
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/reword.bat <path to staging log file>/ARL_BIOS_Release/CCG-ReleaseNotes-Review/ArrowlakeS/2023/WW25/staging.log ARL.3187.00..HEAD
+	 
+3. Check the git log.
+
+4. Let us prepare for the merge.
+
+5. Checkout the master branch. use command git checkout <branch name>
+   git checkout master 
+	
+6. Merge the changes of staging to master. use command git merge <staging branch name>
+	git merge staging_BranchName
+        Ex: git merge staging_3494_90
+
+7. Tag the master branch : Use command git tag <tag name>
+   git tag ARL.3473.80 or git tag ARLH.3473.80 (For ARL-H)
+   git tag SIC_Version_0D.00.97.30
+   git tag WW23_2024 and if second then it is WW23_2_2024
+   
+8. Once export is complete check if all commits are merged properly by:
+	git log
+	
+9. Extract the external package Intel folder. Compare the merged code with external package. 
+   code should match.
+   
+10. tag and push the code to innersouce master
+        git remote -v
+	git push origin master:master
+	git push origin master:master --tags
+
+-----------------------------------------------------------------------------------------------------------------
+
+Stage 3 : PREPARE ARL BINARIES REPOSITORY CCG-ARL-Generic-Binaries
+
+1. Goto intenal Edkrepo code : ARL/Binaries folder 
+   checkout branch: git checkout platform/arrowlake_s_program (ARL-S)
+                    git checkout platform/meteorlake_program (ARL H/U)
+   execute command to pull latest code: git pull
+   git status
+   
+
+2. Export commits to the branch. use below steps:
+   source = C:/ARL_BIOS_Releases/ARL/Binaries
+   target = C:/ARL_BIOS_Releases/CCG-ARL-S-Generic-Binaries/Binaries   
+
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientBinaryRepo_ARL.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+
+3. Once export is complete, check git history. Extract external Binaries folder and compare the external Binaries folder with exported CCG-ARL-Generic-Binaries\Binaries. They must match perfectly. If any changes pick and make a commit.
+
+4. Rewrite the git history of exported binaries:
+   use command : git rebase -i <LAST TAG>
+   NOTE: This command will open a file. Delete 'Pick' from commits to rewrite using "r" option. And edit the commit history here. Save and close file.
+
+5. Prepare the CCG-ARL-Generic-Binaries\DeviceBinaries folder. 
+   Extract the external BinFilesForExternalBuild.7z : Extract to BinFilesForExternalBuild
+   Copy and replace all files from : Gop and IntelGraphicsPeim to 'C:\ARL_BIOS_Releases\CCG-ARL-S-Generic-Binaries\DeviceBinaries'
+
+6. Now copy all FSP binaries from external and place in 'C:\ARL_BIOS_Releases\CCG-ARL-S-Generic-Binaries\FSPPkgs'
+
+   External_FSP_Binary_VS_Debug_MTLS/ (For ARL-S), WIthout S for normal MTL releases
+   External_FSP_Binary_VS_Debug_MTLS/  (For ARL-S)
+   External_FSP_Wrapper_VS_Debug_MTLS/
+   External_FSP_Wrapper_VS_Release_MTLS/
+
+   For ARL Binary Kit - 789223     
+
+7. Push the Binaries to Customer Repo.
+   git status
+   git add *
+   git status
+   git commit -m "Updated FSP Packages" 
+   git log (To see the Updated commit message you just wrote)
+   git tag ARL.3473.80 or    git tag ARLH.3473.80 (For ARL-H)
+   git push origin
+   git push origin --tags
+
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 4
+
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+1.  Goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.arl-s-generic-full
+    Tag and push the code to otcshare
+	git push https://github.com/otcshare/CCG-ARL-S-Generic-Full.git master:master (ARL-S)
+	git push https://github.com/otcshare/CCG-ARL-S-Generic-Full.git master:master --tags
+
+        git push https://github.com/otcshare/CCG-ARL-H-Generic-Full.git master:master (ARL-H)
+	git push https://github.com/otcshare/CCG-ARL-H-Generic-Full.git master:master --tags
+	
+11. Generate release notes. (See MTL Release Steps)
+    Create the GitHub release.
+    Add the EDK2 and EDK2Platforms Recipe in the release.
+    Add release notes.
+   
+2. Push ARL binaries CCG-ARL-Generic-Binaries along with tag.
+   Add release notes for Binaries.
+
+3. Send release notification email. 
+
+4. Update the ARL S Binary Kit in OneKit
+   

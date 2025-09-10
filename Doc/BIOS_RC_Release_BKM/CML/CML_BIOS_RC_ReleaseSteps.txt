@@ -1,0 +1,198 @@
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+CML BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder CML_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for CML :  
+   For full code : git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-intel.git
+   For SiC code  : git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-sic.git
+	
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer CML full RC repository. Use below command for the same:
+	git clone https://github.com/otcshare/CCG-CML-Generic-Full.git
+	
+7. Clone customer CML Binaries repository: 
+	git clone https://github.com/otcshare/CCG-CML-Generic-SiC.git
+
+	
+8.  Clone internal source code and checkout CML CCE release branch. This branch is called as program branch internally:
+	Create new folder CML. Go to this new folder.
+	Download code by: edkrepo clone . Cometlake
+	Goto Intel or Edk etc folder. Use cd <folder name>
+	Checkout the CML release/program branch : git checkout release/cml_1452_00_9 or main (Check BIOS label release notes)
+
+9.  Download CML release notes from here. Pick the BIOS version you are about to release: 
+	https://intel.sharepoint.com/sites/cometlake-bios-developer-forum/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2Fcometlake%2Dbios%2Ddeveloper%2Dforum%2FShared%20Documents
+
+10. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+
+	https://ubit-artifactory-or.intel.com/artifactory/cometlake-release-or-local/Non-Restricted/Label/
+	
+	Binaries from here : https://ubit-artifactory-or.intel.com/artifactory/cometlake-release-or-local/Staging/Label/
+	
+	Packages to extract for external code are below:
+	
+	RoyalPark.7z
+    CometLakeFspPkg.7z
+    CometLakeFspBinPkg.7z
+    CometLakeSilicon.7z
+    CometLakePlatform.7z
+    CometLakeSiliconPkg.7z
+    CometLakePlatSamplePkg.7z
+	
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	    : Please check the BIOS label release notification email for details of BIOS branch, artifactory link, Binaries link and release notes.
+
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+
+2. Configure paths for :
+	- source (Internal development repo -> CML/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.cml-intel). 
+	
+3. Checkout master branch in inner source repo. use below commands. Master here is default. If you already have it you may skip this step.
+	git checkout master
+	
+	NOTE: Refer to the release notes for correct branch name.
+	
+5.  Goto firmware.boot.uefi.iafw.customerenabling.cml-intel. Checkout staging branch. 
+    Use command: git checkout -b staging_<BIOS version>
+
+4. Export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l ../../../Export_Log.txt -q -B <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+
+   NOTE: To get the START_COMMIT_HASH and END_COMMIT_HASH refer to the release notes.
+   
+   Please ensure to use correct INI file for export. Check all parameters of this command.
+   Use the correct ini file name. Check all input parameters for the export.
+   
+5. Once export is complete check if all commits are exported properly by in CCE Staging repository firmware.boot.uefi.iafw.customerenabling.cml-intel:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   if any changes, make changes and commit the changes. 
+   use command : git status (for changed files)
+   use command : git add * (to add all changes)
+   use command : git commit - m "<Add commit message here>"
+   use command : git tag <TAG_NAME> (to tag the code with BIOS and SiC version)
+   use command : git push origin (to push code for review)
+   use command : git push origin --tags (to push tags for review)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Generate staging log and push the staging branch to GitHub
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.cml-intel
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD staging > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat BIOS_Version_6021_00..HEAD staging_<BIOS version> > ../staging.log
+	
+	- Goto folder CCG-ReleaseNotes-Review\CometLake\2024 <or the year you are working in> 
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Goto review repository folder CCG-ReleaseNotes-Review. Commit the staging log and report.txt
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repositoty of release notes)
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.cml-intel.git
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat <path to staging log file>/CML_BIOS_Release/CCG-ReleaseNotes-Review/Cometlake/2024/WW20/staging.log BIOS_Version_6021_00..HEAD
+	 
+3. Check the git log. Merge the changes to master and tag the code with relevant BIOS version. Use commands:
+   git checkout master 
+   git merge staging_<BIOS version>
+   git tag <BIOS version> and tag with respective SiC version.
+   git push origin master
+   git push origin --tags
+
+4. Let is create the SiC code. Make a new folder TMP_CML_SIC. Download the innersource code in this directory.
+   git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-intel.git TMP_CML_SIC
+   Run the command to create the SiC: <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/CML/make_sic.bat
+
+5. Let us prepare for the export for SiC innersource. Configure paths for :
+	- source (CC Temporary SiC folder -> TMP_CML_SIC) and 
+	- target repository (innersource SiC repository -> firmware.boot.uefi.iafw.customerenabling.cml-sic).
+	- Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+    - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+	
+6. Check the contents of SiC innersource repository. 
+   If the SiC contents matches with the external source push the code and tags. 
+   - goto firmware.boot.uefi.iafw.customerenabling.cml-sic folders
+   - push the code using: git push origin
+   - push the tags using: git push origin --tags
+	
+
+7. Let us prepare for the export. Configure paths for :
+	- source (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.cml-intel) and 
+	- target repository (customer otcshare repository -> CCG-CML-Generic-Full). 
+	
+8. Checkout master branch in innersource repo. use below commands.
+	git checkout master
+
+9. export commits to the branch. START_COMMIT_HASH and END_COMMIT_HASH to be taken from the inner source repository. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   
+10. Once export is complete check if all commits are exported properly by:
+	git log
+	
+11. Extract the external package Intel folder. Compare the exported code with external package. 
+   code should match.
+   
+12. tag and push the code to otcshare
+	git push origin 
+	git push origin --tags
+
+11. Repeat stage 2 steps 7,8,9,10,11,12 for SiC repository where:
+    - source (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.cml-sic) and 
+	- target repository (customer otcshare repository -> CCG-CML-Generic-SiC).
+
+12. The EDK2 ane EDK2Platform code is released. Branch details below:
+    EDK2: EDK2_Stable_201908_Intel
+	EDK2Platforms: master
+	
+11. Send release notification email.

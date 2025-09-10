@@ -1,0 +1,34 @@
+From bfd50040fe57a6e8286562b3a7b2c4fbe9024ccd Mon Sep 17 00:00:00 2001
+From: ClientSysFWGit <clientsysfwgit@intel.com>
+Date: Thu, 6 Aug 2020 10:09:17 +0530
+Subject: [PATCH 3/3] disable gop config as default
+
+---
+ CometLakePlatSamplePkg/Setup/SaSetup.hfr | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/CometLakePlatSamplePkg/Setup/SaSetup.hfr b/CometLakePlatSamplePkg/Setup/SaSetup.hfr
+index ecceb528..c4e1387a 100644
+--- a/CometLakePlatSamplePkg/Setup/SaSetup.hfr
++++ b/CometLakePlatSamplePkg/Setup/SaSetup.hfr
+@@ -1184,8 +1184,8 @@
+         oneof varid   =  SA_SETUP.GopConfigEnable,
+           prompt   = STRING_TOKEN(STR_GOP_CONFIG_ENABLE_PROMPT),
+           help     = STRING_TOKEN(STR_GOP_CONFIG_ENABLE_HELP),
+-          option text = STRING_TOKEN (STR_ENABLED_STRING), value= 1, flags = DEFAULT | MANUFACTURING | RESET_REQUIRED;
+-          option text = STRING_TOKEN (STR_DISABLED_STRING), value = 0, flags = RESET_REQUIRED;
++          option text = STRING_TOKEN (STR_ENABLED_STRING), value= 1,  flags = RESET_REQUIRED;
++          option text = STRING_TOKEN (STR_DISABLED_STRING), value = 0, flags = DEFAULT | MANUFACTURING | RESET_REQUIRED;
+         endoneof;
+ 
+         suppressif ideqval SA_SETUP.GopConfigEnable == 0;
+@@ -9005,4 +9005,4 @@ suppressif (ideqval CPU_SETUP_VOLATILE_DATA.CpuFamilyModel == CPU_FM_CFL);
+   #undef PORT_INDEX
+ endif;
+ 
+-endif;
+\ No newline at end of file
++endif;
+-- 
+2.16.2.windows.1
+

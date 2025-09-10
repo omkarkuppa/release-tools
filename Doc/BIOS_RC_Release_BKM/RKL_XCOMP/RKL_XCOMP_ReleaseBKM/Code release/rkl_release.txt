@@ -1,0 +1,87 @@
+\\gar.corp.intel.com\ec\proj\ba\NTG\SAE-BA\Team-Share\PCoE\Trainings
+
+till Label 1501 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 845f93bfb7f6af4e5c1d9f2fe8a5db2f1356fe20   -E    150203c369f76f615bbb384190823e053682bd99               
+
+till Label 2054 (released)
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S fc53bac651523ec0eb141250638b705dc8bc3698    -E   aa2172d20eeb88a7e17a1849d2bdcd1e47de4c36                    
+
+till Label 2092 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 145e7018407b1e1726082cfea8d361df92f3dc0c    -E   24ddd2c04a431e641e6ae8bb3d971e68a208c753                       
+
+till Label 2164 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 1e2ae27b4514afd8d11f7b7efc239c82fcea8d08    -E   20293dc94b906a103e03f0d0692d4612715472ff                            
+
+till Label 2271-84 <Released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S a1281955169b632f64da1ae083e6a0d9d632e52e    -E    e0bcc63d8b06b7ca7e5967c88425cece7445b8c4                                
+
+till Label 2313-85
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S e0bcc63d8b06b7ca7e5967c88425cece7445b8c4    -E    a92a5e515f89fcfb559f0b236861c14fabcd18b2                                 
+
+till Label 2343-87 <release>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S a92a5e515f89fcfb559f0b236861c14fabcd18b2     -E    ca703011ac3b6c02cf90c44b6fff9d48d71550e1                                  
+
+till Label 2362-88 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S ca703011ac3b6c02cf90c44b6fff9d48d71550e1     -E    dbc2b8bbe9190990627571cd5cded6baf0aa1e77                                   
+
+till Label 2432-89 
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S dbc2b8bbe9190990627571cd5cded6baf0aa1e77     -E    8501401b01e43c2ef906e75d8cc02cd0cfc03c70                                    
+
+till Label 2474-90 
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 8501401b01e43c2ef906e75d8cc02cd0cfc03c70     -E    2ccb9c3f2e86ce4a77a52642c8eecd126d3075df                                     
+
+till Label 2482-91 
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 2ccb9c3f2e86ce4a77a52642c8eecd126d3075df     -E    1bcb2d4a3e48304fa34bd318d437e7ee75210276                                      
+
+till Label 2493-92 released
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 1bcb2d4a3e48304fa34bd318d437e7ee75210276     -E    0648619bcd78801cfcb74a43c4208e74ce840b0b                                       
+
+till Label 3094_00_93
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 0648619bcd78801cfcb74a43c4208e74ce840b0b     -E    7bacb9feea40c1da3037ebddb7f6fe32a9078c4b                                        
+
+till Label 3103_00_94 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S 7bacb9feea40c1da3037ebddb7f6fe32a9078c4b     -E    b62d91890ad0680bdc46bf658e6f6fad9851e153                                         
+
+till Label 3173_00_01 <released>
+python gitexport.py -c ./IniFiles/ClientIntelRepo_CML.ini -l Export_log.txt -S b62d91890ad0680bdc46bf658e6f6fad9851e153     -E    a6a25515ab2c746ade4d2cab0a9125e97364ef0b                                          
+
+
+python gitexport.py -c ./IniFiles/CMLEdk2.ini -l Export_log.txt -S 84a6d6720f7e2a4382409b54ace505276b582f81     -E   1ec0eb46b05f48be948ad7239e72ad86f05bac39                   
+
+
+python gitexport.py -c ./IniFiles/CMLEdk2.ini -l Export_log.txt -S 1ec0eb46b05f48be948ad7239e72ad86f05bac39      -E   f89147edb34f2b691de68ca1a772a21f218cc233   
+
+python gitexport.py -c ./IniFiles/CMLEdk2.ini -l Export_log.txt -S f89147edb34f2b691de68ca1a772a21f218cc233       -E   d979794a04bcff030e7ae5b59e256ac976071188                     
+                 
+
+
+../client_sil_code-ccg-bios-release-tool/fetch_log.bat BIOS_Version_1263_00_29..HEAD staging >../staging_ww28.log
+
+git push <remote> <local_branch>:<remote_name>
+
+
+
+
+Hello All,
+ I am sharing the steps for generating the Release notes below :
+1. Git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools into your git-source area 
+(this is where all your git source code sits) for me it is /c/git-source 
+ 
+Post pushing the source code and tags into the Otchsare
+Cd to /c/git-source/CCG-xx-Generic-full
+Generating the release notes
+
+Run the follow script to get the latest release notes :
+	py /c/git-source/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/ReleaseNotes/Release_Notes.py 
+If you need old release notes then just determine last two release tags for start and end of release notes based on WW_
+
+For example : If I need releasenotes for RKL between  the tags WW38_2021 and WW51_2021 the command will be 
+py /c/git-source/ firmware.boot.uefi.iafw.customerenabling.release-tools /Tools/ReleaseNotes/Release_Notes.py -S WW38_2021 -e WW51_2021
+	
+Convert this word doc to pdf 
+Go to otcshare -> CCG-xx-Generic-full -> Tags -> Click on latest Tag -> Click on Release from tag -> Attach the Release_ notes.pdf -> Click on Publish release 
+
+Important note : If you are not using bashrc script then this Generatenotes.py script will fail. This is because the generatenotes.py script is looking for the environment variable named “Base”. In my case Base = /c/git-source 
+
+If you do not have bashrc script then you can do the following to set this environment variable :
+$ export base=c:/ws/adl_release

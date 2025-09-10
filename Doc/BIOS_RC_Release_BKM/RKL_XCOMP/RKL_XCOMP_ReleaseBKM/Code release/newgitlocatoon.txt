@@ -1,0 +1,2 @@
+https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-full
+https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.cml-xcomp-rkl-sic

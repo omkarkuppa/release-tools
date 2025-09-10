@@ -1,0 +1,185 @@
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+JSL BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder JSL_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for JSL for SiC and full code :  
+   git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.jsl-full.git
+   git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.jsl-sic.git
+	
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer JSL full RC repository. Use below command for the same:
+	git clone https://github.com/otcshare/CCG-JSL-Generic-Full.git
+	
+7. Clone customer JSL SiC repository: 
+	git clone https://github.com/otcshare/CCG-JSL-Generic-Sic.git
+	
+8. Clone internal source code and checkout JSL CCE release branch. This branch is called as program branch internally:
+	Create new folder JSL. Go to this new folder.
+	Download code by: edkrepo clone . Jasperlake
+	Goto Intel or Edk etc folder. Use cd <folder name>
+	Checkout the JSL release/program branch or JSL permanent branch : 
+	git checkout release/jasperlake_permanent (for permanent branch)
+	git checkout release/jasperlake_release (for release branch)
+
+9. Download JSL release notes from BIOS label information from IPU team. Pick the BIOS version you are about to release.
+
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+
+	https://ubit-artifactory-or.intel.com/ui/repos/tree/General/jasperlake-release-local-or-local/Non-Restricted/JSLP_Permanent/Label/JasperLake_Label6021_00_17
+	
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+
+2. Configure paths for :
+	- source (Internal development repo -> JSL/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.jsl-full). 
+	
+3. Checkout master branch in inner source repo. use below commands. Master here is default. If you already have it you may skip this step.
+	git checkout master
+
+4. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_JSL.ini -l ../../../Export_Log.txt -q -B <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   - For example : python gitexport.py -c ./IniFiles/ClientIntelRepo_JSL.ini -l ../../../Export_Log.txt -q -S 66695573c9dd3a435c6bd5c4d241d820e8281936 -E fdc12a9f74d1aeade763fe60e0005b09f6187b93
+
+   NOTE: To get the START_COMMIT_HASH and END_COMMIT_HASH refer to the release notes.
+   
+   Please ensure to use correct INI file for export. Check all parameters of this command.
+   Use the correct ini file name. Check all input parameters for the export.
+   
+5. Once export is complete check if all commits are exported properly by in CCE Staging repository firmware.boot.uefi.iafw.customerenabling.jsl-full:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   if any changes, make changes and commit the changes. 
+   use command : git status (for changed files)
+   use command : git add * (to add all changes)
+   use command : git commit - m "<Add commit message here>"
+   use command : git tag <TAG_NAME> (to tag the code with BIOS and SiC version)
+   use command : git push origin (to push code for review)
+   use command : git push origin --tags (to push tags for review)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.jsl-full
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD master > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat JSL`.3187.00..HEAD master > ../staging.log
+	
+	- Goto folder CCG-ReleaseNotes-Review\Jasperlake\2024 <or the year you are working in> 
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Goto review repository folder CCG-ReleaseNotes-Review. Commit the staging log and report.txt
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repositoty of release notes)
+	
+4. For Edk2 and Edk2Platforms on JSL we release the code. Branches are as below:
+   Branch for Edk2 (https://github.com/otcshare/CCG-Generic-Edk2.git): EDK2_JSL_Intel 
+   Branch for Edk2Platforms (https://github.com/otcshare/CCG-Generic-EDK2Platforms.git): EDK2Platforms_JSL_Intel
+   
+   Export the code for:
+   Edk2 using ini file: ClientRepo_EDK2.ini 
+   Edk2Platforms using ini file: ClientRepo_Edk2Platforms.ini
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.jsl-full
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat <path to staging log file>/JSL_BIOS_Release/CCG-ReleaseNotes-Review/Jasperlake/2024/WW12/staging.log JSL.3187.00..HEAD
+	 
+3. Check the git log.
+	
+4. Extract the external package Intel folder. Compare the exported code with external package. 
+   code should match.
+   
+5. tag and push the code to otcshare
+	git push origin 
+	git push origin --tags
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 3 : PREPARE JSL SiC
+
+1. Download the innersource code in folder INTERMEDIATE_TEMP_SIC_JSL
+   git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.jsl-full.git INTERMEDIATE_TEMP_SIC_JSL
+  
+2. Goto INTERMEDIATE_TEMP_SIC_JSL folder and run make_sic batch file of JSL
+   cd INTERMEDIATE_TEMP_SIC_JSL
+   <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/JSL/make_sic.bat
+   
+3.  Configure paths for JSL SiC:
+	- source (path to INTERMEDIATE_TEMP_SIC_JSL) and 
+	- target repository (CC innersource SiC repository -> firmware.boot.uefi.iafw.customerenabling.jsl-sic). 
+
+4. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_JSL_SiC.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   - Example : python gitexport.py -c ./IniFiles/ClientIntelRepo_JSL_SiC.ini -l ../../../Export_Log.txt -q -S 637c3847c7c04a8ec78cefceadfebe654f117ec9 -E b22e4fde553a60d56ca91cdd3eb7b357813f3f67
+   
+5. Compare the SIC code using beyond compare to check for correctness.
+
+6. Tag the innersource JSL SIC repo with relevant tags.
+   git tag <TAG_NAME>
+   
+7. Push the code and tags to innersource repo.
+   git push origin
+   git push origin --tags
+-----------------------------------------------------------------------------------------------------------------
+Stage 4
+
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+Export the code to local customer repo from the innersource repo. Use start and end SHA IDS from the innersource repo.
+Change the source and target repositories in ini file.
+Compare the code and push it along with tags to OTCShare.
+
+The JSL has below EDK2 branches on OTCShare:
+
+1. EDK2Platforms: origin/EDK2Platforms_JSL_Intel
+2. EDK2: EDK2_JSL_Intel

@@ -1,0 +1,222 @@
+ADL-N and TWL BIOS RC release steps.
+The internal staging repository and customer repository for ADL-N and TWL are same. Code is based on ADL-N code. IPU releases to happen from the TWL branch.
+So the changes are to be released from the TWL branch for coming releases. All the steps and ini files remain common for ADL-N and TWL BIOS RC releases.
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+ADL-N/TWL BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder ADLN_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for ADL-N :  
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full.git
+	checkout staging branch : git checkout staging_<BIOS Version>
+	
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer Edk2 repository and checkout the branch for ADL-N/TWL. Use below two commands for the same: (We do not need this for release)
+	git clone https://github.com/otcshare/CCG-Generic-Edk2.git
+	git checkout EDK2_ADL_N_Intel
+	
+7. Clone Edk2Platforms customer repository: (We do not need this for release)
+	git clone https://github.com/otcshare/CCG-Generic-EDK2Platforms.git	
+	
+9. Clone internal source code and checkout ADL-N/TWL release branch:
+	Create new folder ADL. Go to this new folder. 
+	Download code by: edkrepo clone . Alderlake
+	Checkout the ADL-N release branch : git checkout release/adln_program 
+	
+	Checkout the TWL release branch : git checkout platform/twinlake_program (Verify the branch name - Check for email from T V, Krishnamoorthy <krishnamoorthy.t.v@intel.com>)
+	
+	Please note that ADL-N IPU releases are moved to TWL BIOS branch. Please select the branch accordingly.
+
+10. Download ADLN/TWL release notes from here. Pick the BIOS version you are about to release: 
+	ADL-N:
+	https://intel.sharepoint.com/sites/alderlake-bios-developer-forum/ADLN%20Documents/Forms/AllItems.aspx?id=%2Fsites%2Falderlake%2Dbios%2Ddeveloper%2Dforum%2FADLN%20Documents%2FADLN%5FRelease%5FNotes&viewid=220be4eb%2Dde8c%2D4fe3%2Da82d%2D5a084568f6cf
+	
+	TWL:
+	https://intel.sharepoint.com/sites/alderlake-bios-developer-forum/ADLN%20Documents/Forms/AllItems.aspx?e=5%3A86da66471ade4e54be5ada17f97e4f1e&sharingv2=true&fromShare=true&at=9&cid=6c10d55a%2D47bb%2D4619%2Daf1d%2D0711f36a6faa&FolderCTID=0x01200072A80E6C0FEB6E43873FA1FE7D303DED&id=%2Fsites%2Falderlake%2Dbios%2Ddeveloper%2Dforum%2FADLN%20Documents%2FTWL%2FTWL%5FReleaseNotes&viewid=220be4eb%2Dde8c%2D4fe3%2Da82d%2D5a084568f6cf
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+	
+	ADL-N: 
+	https://ubit-artifactory-or.intel.com/ui/repos/tree/General/alderlake-bios-release-or-local%2FNon-Restricted%2FLabel%2FADL_N%2Fadln_program_rel%2FAlderLake_Label3064_01_67
+	
+	TWL: 
+	https://ubit-artifactory-or.intel.com/artifactory/alderlake-bios-release-or-local/Non-Restricted/Label/TWL/twinlake_platform/TwinLake_Label5142_00_298/
+
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+
+2. Configure paths for :
+	- source (Internal development repository -> ADL/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full). 
+	
+3. Checkout staging branch in inner source repo. use below commands.
+	git checkout staging_<BIOS version>
+
+4. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL-N.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   
+   Note: START_COMMIT_HASH and END_COMMIT_HASH SHA ID's need to be picked from Release Notes.
+   
+5. Once export is complete check if all commits are exported properly by:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   If certain files/tags needs to be updated in the ini file, make the change. Reset the staging review repository and retry the export.
+   
+   Note: License File if removed, add the same and then check in.
+   
+   use command : git status (for changed files)
+   use command : git add * (to add all changes)
+   use command : git commit - m "<Add commit message here>"
+   use command : git tag <TAG_NAME> (to tag the code with BIOS and SiC version)
+                 Ex: git tag MTL.3471.85
+                     git tag SiC_Version_0D.00.97.10
+   use command : git push origin (to push code for review)
+   use command : git push origin --tags (to push tags for review)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD staging > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat ADLN.3187.00..HEAD staging_<Branch Name> > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat TWL.3187.00..HEAD staging_<Branch Name> > ../staging.log
+	
+	- For ADL-N: Goto folder CCG-ReleaseNotes-Review\Alderlake-N\2024
+	- For TWL:   Goto folder CCG-ReleaseNotes-Review\Twinlake\2024
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Commit the staging log and report.py
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repostioty of release notes)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Push the staging branch to remote
+
+	- goto folder firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+	- git push origin staging_<BIOS version>
+	
+4. Build the code by taking "Customer enabling repo and renaming to Intel" with all External packages.
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. Pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+	- reword by command 
+	Ex: 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat <path to folder/file>/ADLN_BIOS_Release/CCG-ReleaseNotes-Review/Alderlake/2022/WWxx/staging.log ADL.3187.00..HEAD
+	 
+	 Note: make some changes in Staging log so we are sure that reword is done successfully.
+	 
+3. Check the git log. Verify if the reword completed successfully.
+
+4. Let us prepare for the merge.
+
+5. Checkout the master branch. use command git checkout <branch name>
+   git checkout master 
+	
+6. Merge the changes of staging to master. use command git merge <staging branch name>
+	git merge staging_BranchName (Staging is what we have created above)
+
+7. Tag the master branch : Use command git tag <tag name>
+   
+8. Once export is complete check if all commits are merged properly by:
+	git log
+	
+9. Extract the external package Intel folder. Compare the merged code with external package. 
+   code should match.
+   
+10. tag and push the code to innersouce master
+	git push origin master:master
+	git push origin master:master --tags
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 3
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+
+1. Goto folder (interl innersource) - firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+
+2. Below command will take changes from innersource and push to OTC share
+Execute Command: git push https://github.com/otcshare/CCG-ADL-N-Generic-Full.git master:master
+
+3. Below command will push the tags innersource and push to OTC share customer repo
+Execute Command:git push https://github.com/otcshare/CCG-ADL-N-Generic-Full.git --tags
+
+4. Create EDK recipe like how we do for ADL-N/TWN programs.
+   Check the Release Notes and see if EDK2, Edk2Staging and Edk2Platforms SHAID are different or same for release you are making.
+   To confirm follow below steps.
+   1. Check SHAID of EDK2, Edk2Staging and Edk2Platforms of current release and previous release.\
+   2. Go to MTL/EDK2 Cloned folder and open a Git Bash Here.
+   3. Checkout the branch
+      Ex: git branch -r (Will give list of branches and search for "Program" and pick appropriately)
+          git checkout platform/meteorlake_program or git checkout release/meteorlake_p_milestone
+          git pull
+          git log (Search for the "EDK2" SHAID taken from release notes if present in git Log)
+          gitk& (Search for cherry pick of that SHAID) and update in Tags Release Notes.
+          Remove "Change Log" line.
+          Set as "Latest Release"
+          Update "Previous Tag" from "Auto" to "Previous release"
+          Generate Release Notes.
+   4. Do same for all.
+    
+   NOTE: edkrepo sync --update-local-manifest for latest code or download fresh when serach for SHAID not working.
+
+5. Generate Release notes and upload the same in PDF format (Pull latest code)
+      a. Copy the "release note" generate few files only in "CCG-ADL-N-Generic-Full" repo main folder. 
+         Do not copy GIT and Pycache.
+      b. Edit the "release_notes_config.py" file with Start and End tags.
+         Ex: progarm name for ARL is "ADL-N"
+      c. Run the "python release_notes_generator.py" file and convert the file to PDF.
+      d. Make sure ADL-N/TWN labels are correct and upload the Release notes and publish.
+          Ex: git branch -r (Will give list of branches and search for "Program" and pick appropriately)
+          git checkout platform/meteorlake_program
+          git log (Search for the "EDK2" SHAID if present in git Log)
+          gitk& (Search for cherry pick) and update in Tags Release Notes.
+
+6. The release is complete. Send the release mail to everyone.
