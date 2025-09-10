@@ -1,0 +1,164 @@
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles/ADL
+
+--------------------------------------------------------------------------------------------------------
+STAGE ONE 
+
+ADL-N BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder ADL_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for ADL-N :  
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.adl-pss-full.git
+	checkout staging branch : git checkout staging
+	
+4. Clone CR tools for BIOS release : 
+	git clone ssh://ageed@git-ger-5.devtools.intel.com:29418/iafw-iafw-cr-tools
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer Edk2 repository and checkout the branch for ADL. Use bewlo two commands for the same:
+	git clone https://github.com/otcshare/CCG-Generic-Edk2.git
+	git checkout EDK2_Trunk_Intel
+	
+7. Clone Edk2Platforms customer repository: 
+	git clone https://github.com/otcshare/CCG-Generic-EDK2Platforms.git
+	
+
+8. Clone customer otcshare repository : 
+   git clone https://github.com/otcshare/CCG-ADL-Generic-Full.git
+	
+9. Clone internal source code and checkout ADL release branch:
+	Create new folder ADL. Go to this new folder.
+	Download code by: edkrepo clone . Alderlake
+	Checkout the ADL N release branch : git checkout release/alderlake_program_branch
+
+10. Download ADL release notes from here. Pick the BIOS version you are about to release: 
+	https://intel.sharepoint.com/sites/alderlake-bios-developer-forum/Shared%20Documents/Forms/AllItems.aspx?RootFolder=%2Fsites%2Falderlake%2Dbios%2Ddeveloper%2Dforum%2FShared%20Documents%2FADLS%5FRelease%5FNotes&FolderCTID=0x01200066C0C41E08AE1F4C9C8DF635A7EC23C8
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+
+	https://ubit-artifactory-or.intel.com/ui/repos/tree/General/alderlake-bios-release-or-local/Non-Restricted/Label/ADL/Program_Branch
+	
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+
+2. Configure paths for :
+	- source (Internal development repo -> ADL/Intel) and 
+	- target repository (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.adl-pss-full). 
+	
+3. Checkout staging branch in inner source repo. use below commands.
+	git checkout staging
+
+4. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   
+5. Once export is complete check if all commits are exported properly by:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+	If some changes are found match the changes with external sources and make a commit.
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.adl-pss-full
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD staging > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat ADL.3187.00..HEAD staging > ../staging.log
+	
+	- Goto folder CCG-ReleaseNotes-Review\Alderlake\2022 
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Commit the staging log and report.py
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repostioty of release notes)
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Push the staging branch to remote
+
+	- goto folder firmware.boot.uefi.iafw.customerenabling.adl-pss-full
+	- git push origin staging
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.adl-pss-full
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat <path to folder/file>/ADLN_BIOS_Release/CCG-ReleaseNotes-Review/Alderlake/2022/WW25/staging.log ADL.3187.00..HEAD
+	 
+3. Check the git log.
+
+4. Let us prepare for the export.
+
+5. Configure paths for :
+	- source (CC innersource repository -> firmware.boot.uefi.iafw.customerenabling.adl-pss-full) and 
+	- target repository (customer otcshare repository -> CCG-ADL-Generic-Full). 
+	
+6. Checkout staging branch in inner source repo. use below commands.
+	git checkout staging
+
+7. export commits to the branch. use below steps:
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   
+8. Once export is complete check if all commits are exported properly by:
+	git log
+	
+9. Extract the external package Intel folder. Compare the exported code with external package. 
+   code should match.
+   
+10. tag and push the code to otcshare
+	git push origin staging
+	git push origin --tags
+	
+11. Send release notification email.
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 3
+
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+
+
+1. Goto folder (interl innersource) - firmware.boot.uefi.iafw.customerenabling.adl-n-generic-full
+2. Below command will take changes from innersource and push to OTC share
+Execute Command: git push https://github.com/otcshare/CCG-ADL-N-Generic-Full.git master:master
+3. Below command will push the tags innersource and push to OTC share customer repo
+Execute Command:git push https://github.com/otcshare/CCG-ADL-N-Generic-Full.git --tags
+4. The release is complete. Send the release mail to everyone.

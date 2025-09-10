@@ -1,0 +1,41 @@
+python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL.ini -l ../../../Export_Log.txt -q -S 40250156624328968c382211cf00cc814df4dca2 -E b2f90e900e72434a728865d3f9de7a053d7c34e1
+
+python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL.ini -l ../../../Export_Log.txt -q -S b2f90e900e72434a728865d3f9de7a053d7c34e1 -E 82d2c01ed5f533286599479babf57457a9489825
+
+../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat ADL.2181.00..HEAD staging > ../staging.log
+
+python ../../../../firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+
+python gitexport.py -c ./IniFiles/ClientRepo_EDK2.ini -l ../../../Export_Log.txt -q -S 349af29e1bce63ccbe23316b1048ea67cccc72ca -E 349af29e1bce63ccbe23316b1048ea67cccc72ca
+
+python gitexport.py -c ./IniFiles/ClientRepo_Edk2Platforms.ini -l ../../../Export_Log.txt -q -S 6fdaa4387eeea77af48ba0db1d70c80e4ca44cbf -E f7c4f416c3c260afa8f57941c64c2329a4cc33f8
+
+../firmware.boot.uefi.iafw.customerenabling.release-tools/reword.bat /c/ADL_2197_00_141/CCG-ReleaseNotes-Review/Alderlake/2021/WW21/staging.log ADL.2181.00..HEAD
+
+python gitexport.py -c ./IniFiles/ClientIntelRepo_ADL.ini -l ../../../Export_Log_IntermediateMakeSic.txt -q -S e8b333f5ef35640816d64c818da437175634b2e5 -E 0bf6d5e9dc2e9b8cf87ec128c2fc5eccc4ebc97d
+
+
+issue commit on EDK2:
+
+commit 1cf1f54486f6f91f902c2aa2795555523c2514da (HEAD)
+Author: Abner Chang <abner.chang@hpe.com>
+Date:   Wed Mar 24 15:35:54 2021 +0800
+
+    RedfishPkg/RedfishDiscoverDxe: EFI Redfish Discover Protocol
+
+    (cherry picked from commit 7e7b729f6cf97c6e3df8ac36a2bf3d6189bde24c)
+
+    BZ#:2906
+    EDK2 EFI Redfish Discover Protocol implementation. Refer to UEFI
+    spec 2.9 section 31.1.
+
+    Signed-off-by: Abner Chang <abner.chang@hpe.com>
+    Cc: Nickle Wang <nickle.wang@hpe.com>
+    Cc: Jiaxin Wu <jiaxin.wu@intel.com>
+    Cc: Siyuan Fu <siyuan.fu@intel.com>
+    Cc: Fan Wang <fan.wang@intel.com>
+    Cc: Jiewen Yao <jiewen.yao@intel.com>
+    Reviewed-by: Nickle Wang <nickle.wang@hpe.com>
+    (cherry picked from commit 7e7b729f6cf97c6e3df8ac36a2bf3d6189bde24c)
+
+    Change-Id: I773e575f78d1124c8342cc5055b7a7459887e51f
