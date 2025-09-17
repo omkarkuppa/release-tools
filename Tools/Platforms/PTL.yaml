@@ -80,9 +80,9 @@ CERepos:
     GitExportIni:  ClientIntelRepo_PTL.ini
     Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new.git
     OtcShare: https://github.com/otcshare/CCG-PTL-Generic-Full.git
-  #- Name: Binaries
-  #  FetchLog: False
-  #  GitExportIni:
+  - Name: Binaries
+    FetchLog: False
+    GitExportIni: 
     # scripts written to have staging repo. We might be able to just utilize otcshare as both.
-  #  Staging: 
-  #  OtcShare: https://github.com/otcshare/CCG-PTL-Generic-Binaries.git
+    Staging: 
+    OtcShare: https://github.com/otcshare/CCG-PTL-Generic-Binaries.git
