@@ -1,0 +1,40 @@
+Get to know which Innersource GOP branch you are working on.
+
+
+Ex: Innersource : https://github.com/intel-innersource/drivers.gpu.firmware.gop-driver/tree/PrememDisplay_MTL#
+
+1. Create a folder by name GOP
+2. Clone particular Innersource - git clone https://github.com/intel-innersource/drivers.gpu.firmware.gop-driver.git
+3. Go inside "GOP\drivers.gpu.firmware.gop-driver" folder and do below
+   git checkout -t remotes/origin/PrememDisplay_MTL -b BranchName
+   dt extensions enable gfx (Do not install VS code)
+   dt update (for any dt extensions issue)
+4. dt gfx workspace select drivers.gpu.firmware.gop-driver\config\manifests\windows.yml -- This to be run from GOP folder.
+5. dt sync - Run from GOP folder (if sync is not happening properly ttry "dt sync --delete-unknown-content", "dt gfx authentication save-credentials")
+6. Copy the required binaries/files provided from BIOS DEV team.
+   git add .
+   git commit -s
+   dt pr create
+   
+   
+7. To build: Open CMD in \GOP\drivers.gpu.firmware.gop-driver\Build-scripts
+          python mkall.py -p MTL -b 1019 (increment the version seeing the old)
+		  
+    Binaries will be generated in "\GOP\Build\MTL\IntelGraphicsPeim". We can take both Debug and release folder "IntelGraphicsPeim.efi" and rename them accordingly as per external binary names.
+	Debug - C:\GOP\Build\MTL\IntelGraphicsPeim\DEBUG_VS2019\IA32
+    Release - C:\GOP\Build\MTL\IntelGraphicsPeim\RELEASE_VS2019\IA32
+
+8. 	Download the ARL Code
+    edkrepo clone MTL MeteorLake (family/meteorlake    branch - ARLH)
+    git checkout -b gop
+	Copy the above generated Gop Debug Binaries in ARL Binaries folder
+    git add .
+    git commit -s
+    edkrepo sr --title "Integrate uGOP V1019" -- RAISE a PR again
+ 
+ 
+9. BUILD the BIOS
+   Cmd: prep solenabled
+		bld
+				   
+10. Check the BIOS.rom on eDP panel and no external Graphics card connected. Then release the Kit to the customer and get this PR mergered for upcoming ARL SKUs (H/U and S/Hx)
