@@ -1,0 +1,397 @@
+
+GET INI files here: https://github.com/asgeed/bios_release_scripts/tree/master/WAFiles
+Now INI files are checked in CCE-Release-Tools (https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools\Tools\INI_Files
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+If  before ALpha, we need to work everything on OTCShare.
+If first time on Innersource, we need to do the following.
+
+1.	Clone OTCShare code 
+2.	Push to Innersource as your base.
+3.      Your Innersource code should be same as OTCShare code. 
+4.	Export to Innersource
+5.	Add Doxygen and License and make a new Commit
+6.	Push the commit to Staging branch
+7.	Generate Staging.log, Report.txt
+8.	Make manual changes for Staging log as this is already pushed and folks had reviewed.
+9.	Reword the Staging.log from older to new label
+10.	Checkout the main branch
+11.	Merge the Staging branch
+12.	Do all the Label tagging
+13.	Push the code and tags to Innersource
+14.	Push code from Innersource to OTCShare Main
+
+Below things to be done before Alpha:
+ 
+1. Take the previous(PTL) INI file and compare against the CRTools INI file. Keep this ready before 2nd label release of any platform. 
+2. Run a Git Export by giving the same starting and ending SHA ID of the BKC label (To prevent history creation)  
+3. Make changes to the INI file and it may take long iterations. Get the "Compare results" Report from Beyond Compare and take the File paths from it instead of manual clicking on each file.
+4. Then, Innersource code to be compared against External DEV shared artifactory code.
+5. Add Doxygen and License File
+6. Make a commit and push to Innersource
+4. Tag the commit
+5. Push the same code to OTCShare and Tag
+
+For Binaries also we follow the same procedure as above till Alpha. 
+
+We do no do these below things before Alpha
+
+1. Do not release any "Commit History" till Alpha
+2. No Release Notes updates
+3. No EDK2 recipe
+
+During Export In order to prevent history creation, you need to give same starting and ending SHA ID.
+Pick SHA ID from the label you want to release that is before Alpha. Give the same starting and ending SHA ID.
+After export completes, you can compare it with artifactory code.
+If you see any discrepancies like orphan files then add those to the ini file. If you see restricted code that means our ini file is missing some extra flags. Compare our ini file with dev team’s ini. 
+Add those flags to our ini.
+Hard reset our local otcshare repo and delete all the files from this repo except .git folder.
+Run gitexport again and do the compare.
+The codes should match and if you check git log, there will be only 1 commit created for this export.
+
+........................................................................................................
+
+If we face any problem with GitExport, 
+
+1. Clone the Innersource Repo again
+2. Create staging branch
+3. Delete all folders in Innersource repo except .git folder
+4. Run Export and compare code
+5. Then commit
+Commit should have only Doxygen and License files only not other exported file names.
+
+If GitExport stops in b/w for error, copy the IPClean Modules and IPClean.py from "firmware.boot.uefi.iafw.devops.ci.cr.tools\ccg-tools\IpClean" into "\firmware.boot.uefi.iafw.devops.ci.cr.tools\xpg-tools\IpClean"
+...................................................................................................
+
+
+Green MRC
+----------
+4 weeks needed to inform the MRC validation team
+Inform Lin, Benjamin <benjamin.lin@intel.com> as soon as you see Kit prep email so he will do sanity testing.
+Clone Green MRC and just update from https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/PantherLake_3144_01/MRC_Source_External/MemoryInit.7z
+
+1. git clone https://github.com/otcshare/CCG-PTL-GreenMRC.git
+2. Wait for Benjamin testing.
+3. Update "memoryinit" folder and commit.
+4. Add tags
+   Ex: PTL_MRC_0.0.72.0 and PTL.3144.01
+5. Inform Benjamin and he will send email for memory vendors.
+
+MRC_Source_External artifacts are now in here:
+for  ptl family branch:
+https://ubit-artifactory-or.intel.com/artifactory/server-bios-staging-local/Daily/IpCmdPtlBIOS/pantherlake_family/
+program platform branch:
+https://ubit-artifactory-or.intel.com/artifactory/server-bios-staging-local/Daily/IpCmdPtlBIOS/pantherlake_program_platform/
+
+.....................................................................................................
+STAGE ONE 
+
+ARL BIOS Release steps:
+
+DOWNLOAD REQUIRED REPOSITORIES, artifactory code and release notes for reference.
+
+1. Create a new folder PTL_BIOS_Release. In this new folder download all the necessary repositories. Use the commands listed in below step.
+
+2. Clone release notes review repository: 
+	git clone https://github.com/otcshare/CCG-ReleaseNotes-Review.git
+	
+3. Clone CCE internal review repository for PTL :  
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new  - staging repo link
+        (When the repo is new. First clone OTCShare into Innersource and then do the export)
+
+4. Clone CR tools for BIOS release : 
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.devops.ci.cr.tools.git
+	
+5. Clone BIOS release tools :
+	git clone https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.release-tools
+	
+6. Clone customer PTL full RC repository. Use below command for the same:
+	git clone https://github.com/otcshare/CCG-PTL-Generic-Full
+	
+7. Clone customer PTL Binaries repository: 
+	git clone https://github.com/otcshare/CCG-PTL-Generic-Binaries
+	
+8   Clone internal source code and checkout ARL CCE release branch. ARL is developed on a branch of MTL. This branch is called as program branch   internally:
+	Create new folder PTL. Go to this new folder.
+	Download code by: edkrepo clone . PantherLake
+	Goto Intel or Edk etc folder. Use cd <folder name>
+	Checkout the PTL release/program branch : git checkout platform/pantherlake_program
+
+10. Download PTL release notes from here. Pick the BIOS version you are about to release:
+    Check for email from Kumaraswamy, ChandanaX <chandanax.kumaraswamy@intel.com>/phanindrax.babu.pabba@intel.com
+	https://intel.sharepoint.com/sites/pantherlakebios/Shared%20Documents/Forms/AllItems.aspx?CID=33cc99f7%2D69a4%2D45c4%2D9916%2D064ca60030ab&FolderCTID=0x012000538D3A42F42AE54B8908B9A30BAD05B1&id=%2Fsites%2Fpantherlakebios%2FShared%20Documents%2FDevelopment%2FPTL%5FRelease%5FNotes
+
+11. Download artifactory code from here. This has external binaries and external code. Pick the BIOS version you are about to release:
+
+    https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/PantherLake_2382_01/
+	
+	NOTE: To get the access to artifactory please apply the AGS access from : Intel UEFI Continuous Integration Center - Permissions (sharepoint.com)
+	
+12. Download the code from repository for automation. Applicable for platforms with automation MTL and onwards.
+    git clone 
+	
+And now you have downloaded everything you need!! 
+
+------------------------------------------------------------------------------------------------------------------------
+
+Email IBV Team (Jobo Liu) before starting.
+
+git config --list (to see all the user name and user email settings for a repo)
+if anything is wrong, do below by going into that repo
+To see what is set
+git config --get user.email
+git config --get user.name
+git config --global --get user.email
+git config --global --get user.name
+
+To set
+git config --global user.name (global)
+git config --global user.email (global)
+git config user.name (local)
+git config user.email (local)
+
+For all folders, do below first and if not properly you can re-download
+git clean -fdx
+git reset --hard
+git pull
+git status
+git remote -v (to see the Repo Name)
+
+Delete tag : Git tag -d tagname
+
+Delete Branch: git branch -D branchname
+
+For PTL code, for latest
+edkrepo sync -uo
+git checkout platform/pantherlake_program
+git pull
+
+If we want to update Staging log after Pushing code to master of Inner source
+--------------------------------------------------------------------------
+Reset to commit of previous tag --> git reset --hard "CommitID of Old Tag"
+Force the remote also to same --> git push origin HEAD --force
+
+Then again pull the staging log by resetting to previous commit ID.
+Reword
+Git log
+checkout master, Merge staging to master
+Match the code
+Push code to inner source
+
+If Tagging is not proper anytime in Inner Source/OtcShare
+----------------------------------------------------------
+git tag -d TAGName
+git push --delete origin TAGName
+
+Above will delete the tag and delete in Repo also
+
+To add new Tags
+----------------
+git tag -a TAGName Commit ID
+git push origin TAGName or git push origin --tags
+
+
+Let us prepare for the export.
+
+1. Copy ini file to iafw-iafw-cr-tools\xpg-tools\GitExport\IniFiles
+   ClientBinaryRepo_PTL.ini 
+   ClientIntelRepo_PTL.ini
+
+2. Configure paths for :
+	- source (Internal development repo -> PTL/Intel) and 
+	- target repository (CC innersource repository -> https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new). 
+	
+3. Create a local staging branch in inner source repo. use below commands. 
+	git checkout -b staging_<BIOSVersion>
+
+4. export commits to the branch. use below steps:
+   Before this check for start and end tag in source repo.
+   
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py (or automation py) -c ./IniFiles/ClientIntelRepo_PTL.ini -l ../../../Export_Log.txt -q -B <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+   Ex: python gitexport.py -c ./IniFiles/ClientIntelRepo_ARL.ini -l ../../../Export_Log.txt -q -B 453c2a940efc33e8c0be3d381caf12cc83352b2a -E c98779c8b33d1d05c6ce9f6c0ba854fed4c8676a
+
+   NOTE: To get the START_COMMIT_HASH and END_COMMIT_HASH refer to the release notes.
+   If you are using automation repo use the git log/gitk to get the commit IDs.
+   Please ensure to use correct INI file for export. Check all parameters of this command.
+   Use the correct ini file name. Check all input parameters for the export.
+
+   Take SHAID from the BIOSLabel.Json ile which is part of the artifactory (Ex: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/PantherLake_2414_01/) 
+   
+5. Once export is complete check if all commits are exported properly by in CCE Staging repository https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full:
+	git log
+	
+6. Extract the external package Intel folder. Compare the exported code with external package. 
+   If some changes are found match the changes with external sources and make a commit.
+   if any changes, make changes and commit the changes. 
+   
+   Add the external Doxygen files to Doxygen folder.
+   Add "Doxygen" from https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/PantherLake/pantherlake_program_platform/PantherLake_4052_81/External_Doxygen_Windows/ Repo and select "CMH" files and FSP Integration file.
+   Copy"License.txt" from "C:\PTL_BIOS_Releasess\CCG-PTL-Generic-Full" folder to "C:\PTL_BIOS_Releases\firmware.boot.uefi.iafw.customerenabling.ptl-generic-full" then do below steps.
+   
+   use command : git status (for changed files)
+   use command : git add * (to add all changes)
+   use command : git commit - m "<Add commit message here>"
+   
+   Build the code: 
+   Command for building with Unsigned FSP binary : prep.bat fspunsigned && bld.bat
+   Command for building with Signed FSP binary : prep.bat fspw && bld.bat (Have the Signed FSP Package inlcuded)
+ 
+   
+7. To push the local branch to remote use command:
+   use command : git push origin <Branch name>:<Branch name> (to push code for review)
+   eg: for locally created branch branchB
+   git checkout -b branchB (creates a branch locally)
+   git push origin branchB:branchB (pushes local branch to remote)
+
+   Note: Until Alpha we do not provide any commit history, it is just the code. We do not push the code in Stage One
+         From Alpha onwards we push the code in innersource and commit history is provided.
+         Release Notes is available from Alpha onwards in GitHub OTCShare.
+------------------------------------------------------------------------------------------------------------------------
+Generate staging log and push the staging branch to github
+
+1. Generate the staging log by:
+	- goto folder firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new
+	- execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat (last bios label)..HEAD <branch name> > ../staging.log
+	e.g. execute command: ../firmware.boot.uefi.iafw.customerenabling.release-tools/fetch_log.bat ARLS.3385.81..HEAD staging_3433_80 > ../staging.log
+	
+	- Goto folder CCG-ReleaseNotes-Review\PantherLake\2025 <or the year you are working in> 
+	- Create a new folder with WW here.
+	- Copy the staging log here.
+
+2. Generate the report.txt by:
+	python <path to folder>/firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/BackStop/BackStopTool.py staging.log
+	
+3. Goto review repository folder CCG-ReleaseNotes-Review. Commit the staging log and report.txt
+	git status (shows all changed files)
+	git add * (adds all changed files)
+	git commit -m "Message here... " (commit the changes)
+	git push origin (push changes to server repository of release notes)
+
+4. Build the code by taking "Customer enabling repo and renaming to Intel" with all External packages.
+   //prep unsigned r && bld
+   //prep fspw (take the Signed FSP binary package) && bld
+   Command for building with Unsigned FSP binary : prep.bat fspunsigned && bld.bat
+   Command for building with Signed FSP binary : prep.bat fspw && bld.bat (Have the Signed FSP Package inlcuded)
+
+5. Send Release Email, Release Notes Link to be uploaded in Release Plan email.
+	
+And stage 1 is complete !! woohoo !!
+	
+------------------------------------------------------------------------------------------------------------------------
+
+Stage 2:
+
+1. pull reviewed release notes
+
+	- goto folder CCG-ReleaseNotes-Review
+	- git pull
+	
+2. reword commit messages
+
+	- goto folder (innersource repository) firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new
+	- reword by command 
+	 ../firmware.boot.uefi.iafw.customerenabling.release-tools/Tools/reword.bat <path to staging log file>/PTL_BIOS_Release/CCG-ReleaseNotes-Review/PantherLake/2024/WW25/staging.log ARL.3187.00..HEAD
+	 
+3. Check the git log.
+
+4. Let us prepare for the merge.
+
+5. Checkout the master branch. use command git checkout <branch name>
+   git checkout main 
+	
+6. Merge the changes of staging to master. use command git merge <staging branch name>
+	git merge staging_BranchName
+        Ex: git merge staging_3494_90
+
+7. Tag the master branch : Use command git tag <tag name>
+   git tag PTL.3473.80
+   git tag SIC_Version_0D.00.97.30
+   git tag WW23_2024 and if second day then it is WW23_2_2024 or WW23_4_2024 (Day 4)
+   
+8. Once export is complete check if all commits are merged properly by:
+	git log
+	
+9. Extract the external package Intel folder. Compare the merged code with external package. 
+   code should match.
+   
+10. tag and push the code to innersouce main
+        git remote -v
+	git push origin main:main
+	git push origin main:main --tags
+
+-----------------------------------------------------------------------------------------------------------------
+
+Stage 3 : PREPARE ARL BINARIES REPOSITORY CCG-ARL-Generic-Binaries
+
+1. Goto intenal Edkrepo code : PTL/Binaries folder 
+   checkout branch: git checkout platform/pantherlake_program
+   execute command to pull latest code: git pull
+   git status
+   
+
+2. Export commits to the branch. use below steps:
+   source = C:/PTL_BIOS_Releases/PTL/Binaries
+   target = C:/PTL_BIOS_Releases/CCG-PTL-Generic-Binaries/Binaries   
+
+   - Go to folder iafw-iafw-cr-tools/xpg-tools/GitExport
+   - export commits by running this command : python gitexport.py -c ./IniFiles/ClientBinaryRepo_PTL.ini -l ../../../Export_Log.txt -q -S <START_COMMIT_HASH> -E <END_COMMIT_HASH>
+
+3. Once export is complete, check git history. Extract external Binaries folder and compare the external Binaries folder with exported CCG-PTL-Generic-Binaries\Binaries. They must match perfectly. If any changes pick and make a commit.
+
+4. Rewrite the git history of exported binaries:
+   use command : git rebase -i <LAST TAG>
+   NOTE: This command will open a file. Delete 'Pick' from commits to rewrite using "r" option. And edit the commit history here. Save and close file.
+
+5. Now copy all FSP binaries from external and place in 'C:\PTL_BIOS_Releases\CCG-PTL-Generic-Binaries\FSPPkgs and SignedFSPPkgs'
+
+   External_FSP_Binary_X64_VS_Debug/ - FSPPkgs
+   External_FSP_Binary_X64_VS_Release/ - FSPPkgs
+   External_FSP_Wrapper_X64_VS_Debug/ - BIOS Binary
+   External_FSP_Wrapper_X64_VS_Release/ - BIOS Binary
+
+   External_FSP_Signed_Binary_X64_VS_Debug/ - FSPPKgs
+   External_FSP_Signed_Binary_X64_VS_Release/ - FSPPKGs
+   External_FSP_Signed_Wrapper_X64_VS_Debug/ - BIOS Binary
+   External_FSP_Signed_Wrapper_X64_VS_Release/ - BIOS Binary
+
+   For PTL Binary Kit - 815210     
+
+6. Push the Binaries to Customer Repo.
+   git status
+   git add *
+   git status
+   git commit -m "Updated FSP Packages" 
+   git log (To see the Updated commit message you just wrote)
+   git tag PTL.3473.80
+   git push origin
+   git push origin --tags
+
+
+-----------------------------------------------------------------------------------------------------------------
+Stage 4
+
+
+
+Push the code to OTCShare for customers. Below are the steps:
+
+1.  Goto folder (innersource repository) https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.ptl-generic-full-new
+    Tag and push the code to otcshare
+	git push https://github.com/otcshare/CCG-PTL-Generic-Full main:main
+	git push https://github.com/otcshare/CCG-PTL-Generic-Full main:main --tags
+
+2. Generate release notes. (See PTL Release Steps)
+    Create the GitHub release.
+    Add the EDK2 and EDK2Platforms Recipe in the release.
+    Add release notes.
+   
+3. Push PTL binaries CCG-PTL-Generic-Binaries along with tag.
+   Add release notes for Binaries.
+
+4. Send release notification email. 
+
+5. Update the PTL Binary Kit in OneKit
+   
