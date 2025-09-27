@@ -1,0 +1,77 @@
+FullName: Nova Lake S
+ProgramName: Nova Lake S
+ProjectName: NVLJenkins
+ProgramSKU: NVL S
+ProgramTag: NVL S
+Build:
+  FspWCommand: prep.bat fspw && bld.bat
+  Directory: Intel\NovaLakeBoardPkg
+Artifactory:
+  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/NovaLakeJenkins/novalake_program_platform/
+  Auth: true
+  BinRelFiles:
+    # FSP Debug Binaries
+    - FileName: NovaLakeFspBinPkgClangpdbLinuxDbg.7z
+      FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS
+      SaveFile: FSP\Unsigned\NovaLakeFspBinPkgClangpdbLinuxDbg.7z
+      FspBldPath: .\
+    # FSP Release Binaries
+    - FileName: NovaLakeFspBinPkgClangpdbLinuxRel.7z
+      FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS
+      SaveFile: FSP\Unsigned\NovaLakeFspBinPkgClangpdbLinuxRel.7z
+    - FileName: PantherLakeFspBinPkgVsRelWithSymbol.7z
+      FileDir: External_FSP_Binary_X64_VS_Release
+      SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRelWithSymbol.7z
+    # BIOS Debug Rom
+    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS_65_BuildPkg.7z 
+      FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS
+      ExtractFiles:
+        - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_PreProd.rom
+          SaveFile: BIOS\Debug\BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_PreProd.rom
+        - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_Prod.rom
+          SaveFile: BIOS\Debug\BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_Prod.rom
+    # BIOS Release Rom
+    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS_43_BuildPkg.7z
+      FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS
+      ExtractFiles:
+        - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_RELEASE_PreProd.rom
+          SaveFile: BIOS\Release\BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_RELEASE_PreProd
+        - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_RELEASE_Prod.rom
+          SaveFile: BIOS\Release\BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_RELEASE_Prod
+  BuildFiles:
+    # Build Folders need to build bios
+    - FileName: Edk2.7z
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Platforms.7z   
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Edk2Staging.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Binaries.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: BinFilesForExternalBuild.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+    - FileName: Intel.7z 
+      FileDir: Source_External
+      ExtractPath: .\
+  SrcRelFiles:
+    # Pin File: must be save as PinFile.xml
+    - FileName: PinFile.xml
+      FileDir: null
+      SaveFile: .\PinFile.xml
+# Customer Enabling Repos for releases
+CERepos:
+  - Name: Intel
+    FetchLog: True
+    GitExportIni:  ClientIntelRepo_NVLS.ini
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.nvl-s-generic-full.git
+    OtcShare: https://github.com/otcshare/CCG-NVL-S-Generic-Full.git
+  - Name: Binaries
+    FetchLog: False
+    GitExportIni:  ClientBinaryRepo_NVLS.ini
+    Staging: https://github.com/intel-innersource/firmware.boot.uefi.iafw.customerenabling.nvl-s-generic-binaries.git
+    OtcShare: https://github.com/otcshare/CCG-NVL-S-Generic-Binaries.git

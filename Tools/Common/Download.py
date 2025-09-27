@@ -1,8 +1,9 @@
 import os
 from functools import partial
-from urllib.request import urlopen
 import re
 
+import requests
+from requests.auth import HTTPBasicAuth
 from bs4 import BeautifulSoup
 
 from rich.progress import (
@@ -14,45 +15,48 @@ from rich.progress import (
     TransferSpeedColumn,
 )
 
-def DownloadFile(Url, DestFilePath):
+def DownloadFile(Url, DestFilePath, Username=None, Password=None):
     '''
     Download file from url
 
     Args:
         Url[in]: Url to download file
-        DestFilePath[in]: Destition File Path
+        DestFilePath[in]: Destination File Path
+        Username[in]: Optional username for authentication
+        Password[in]: Optional password for authentication
     '''
     ProgessInfo = Progress(
-                            TextColumn("[bold blue]{task.fields[FileName]}", justify="right"),
-                            BarColumn(bar_width=None),
-                            "[progress.percentage]{task.percentage:>3.1f}%",
-                            DownloadColumn(),
-                            TransferSpeedColumn(),
-                            TimeRemainingColumn(),
-                        )
+        TextColumn("[bold blue]{task.fields[FileName]}", justify="right"),
+        BarColumn(bar_width=None),
+        "[progress.percentage]{task.percentage:>3.1f}%",
+        DownloadColumn(),
+        TransferSpeedColumn(),
+        TimeRemainingColumn(),
+    )
 
     print('Start Downloading File. From: {}'.format(Url))
+
+    auth = HTTPBasicAuth(Username, Password) if Username and Password else None
 
     with ProgessInfo:
         FileName = Url.split("/")[-1]
         TaskId = ProgessInfo.add_task('Download', False, FileName=FileName)
 
-        Response = urlopen(Url)
+        with requests.get(Url, stream=True, auth=auth) as r:
+            r.raise_for_status()
+            total = int(r.headers.get('content-length', 0))
+            ProgessInfo.update(TaskId, total=total)
 
-        # This will break if the response doesn't contain content length
-        print(Response.info()["Content-length"])
-        ProgessInfo.update(TaskId, total=int(Response.info()["Content-length"]))
-
-
-        with open(DestFilePath, "wb") as dest_file:
-            ProgessInfo.start_task(TaskId)
-            for data in iter(partial(Response.read, 32768), b""):
-                dest_file.write(data)
-                ProgessInfo.update(TaskId, advance=len(data))
+            with open(DestFilePath, "wb") as dest_file:
+                ProgessInfo.start_task(TaskId)
+                for chunk in r.iter_content(chunk_size=32768):
+                    if chunk:
+                        dest_file.write(chunk)
+                        ProgessInfo.update(TaskId, advance=len(chunk))
 
     print('Finished Download. File Location: {}'.format(DestFilePath))
 
-def FindUrlBaseOffStr(BaseUrl, Str):
+def FindUrlBaseOffStr(BaseUrl, Str, Username=None, Password=None):
     '''
     Finds the URL by searching for a string in name
 
@@ -61,36 +65,39 @@ def FindUrlBaseOffStr(BaseUrl, Str):
     Args:
         BaseUrl[in]: Base URL to search for 
         Str[in]: string to search for 
+        Username[in]: Optional username for authentication
+        Password[in]: Optional password for authentication
     Return:
         LabelUrl: Label URL
     '''
     FoundLink = None
 
-    # if search string is None then return baseurl
-    if Str == None:
+    if Str is None:
         return BaseUrl
     print('*******************')
     print('Searching for: {}'.format(BaseUrl))
     print('*******************')
-    Response = urlopen(BaseUrl)
 
-    html = Response.read()
+    auth = HTTPBasicAuth(Username, Password) if Username and Password else None
+
+    r = requests.get(BaseUrl, auth=auth)
+    r.raise_for_status()
+    html = r.text
 
     soup = BeautifulSoup(html, 'html.parser')
-
     FindRe = re.compile('.*{}.*'.format(Str))
-
-    FoundLinks = soup.findAll('a', string=FindRe)
+    FoundLinks = soup.find_all('a', string=FindRe)
     
     print(Str)
     if len(FoundLinks) == 1:
         FoundLink = os.path.join(BaseUrl, FoundLinks[0]['href'])
         print(FoundLink)
     elif len(FoundLinks) == 0:
-        print('No Links found')
+        raise Exception('No links were found matching the search criteria: {}'.format(Str))        
     else:
         print('Multiple links found')
         for Link in FoundLinks:
             print(Link)
+        raise Exception('Multiple links were found matching the search criteria: {}'.format(Str))
     
     return FoundLink

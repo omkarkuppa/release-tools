@@ -11,39 +11,40 @@ Build:
   Directory: Intel
 Artifactory:
   Path: https://ubit-artifactory-or.intel.com/artifactory/server-bios-staging-local/Daily/GnrwsRp/main_gen3/
+  Auth: false
   BinRelFiles:
     # FSP Debug Binaries
-    - FileName: GnrwsRp_FspBinPkg_External_IP_Clean_Debug.7z
+    - FileName: BirchStreamFspBinPkg_External_IP_Clean_Debug.7z  
       FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Debug
       SaveFile: FSP\GnrwsFspBinPkg_Debug.7z
       FspBldPath: .\Intel
     # FSP Release Binaries
-    - FileName: GnrwsRp_FspBinPkg_External_IP_Clean_Release.7z
+    - FileName: BirchStreamFspBinPkg_External_IP_Clean_Release.7z  
       FileDir: GnrwsRp_FspBinPkg_FSP_Glue_External_IP_Clean_Release
       SaveFile: FSP\GnrwsFspFspBinPkg_Release.7z
     # BIOS Debug Rom
-    - FileName: GnrwsRp_FSP_Glue_External_IP_Clean_Debug_BuildPkg.7z
+    - FileName: GnrwsRp_main_gen3_GnrwsRp_FSP_Glue_External_IP_Clean_Debug
       FileDir: GnrwsRp_FSP_Glue_External_IP_Clean_Debug
       ExtractFiles:
         - ZipFile: bios_region.rom
           SaveFile: BIOS\Debug\BIOS_GNRWS_External_Dispatch_DEBUG.rom
     # BIOS Release Rom
-    - FileName: _GnrwsRp_FSP_Glue_External_IP_Clean_Release_BuildPkg.7z
+    - FileName: GnrwsRp_main_gen3_GnrwsRp_FSP_Glue_External_IP_Clean_Release_GCC
       FileDir: GnrwsRp_FSP_Glue_External_IP_Clean_Release
       ExtractFiles:
         - ZipFile: bios_region.rom
           SaveFile: BIOS\Release\BIOS_GNRWS_External_Dispatch_RELEASE.rom
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
-    - FileName: _GnrwsRp_External_IP_Clean_Souce_BuildPkg.7z
-      FileDir: GnrwsRp_External_IP_Clean_Souce
+    - FileName: Gnrws_External_IP_Clean_Souce_PO.7z 
+      FileDir: GnrwsRp_External_IP_Clean_Source_GCC
       ExtractFiles:
         - ZipFile: PinFile.xml
           SaveFile: PinFile.xml
   BuildFiles:
     # Build Folders need to build bios
-    - FileName: Gnrws_External_IP_Clean_Souce_PO.7z
-      FileDir: GnrwsRp_External_IP_Clean_Souce
+    - FileName: Gnrws_External_IP_Clean_Souce_PO.7z 
+      FileDir: GnrwsRp_External_IP_Clean_Source_GCC
       ExtractPath: .\
 # Customer Enabling Repos for releases
 CERepos:

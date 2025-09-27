@@ -4,8 +4,10 @@
 # by end user
 #
 
+# Username login
+UserName: JDoe
 #User Name used for email signature
-UserName: John Doe
+EmailName: John Doe
 
 # Download using edkrepo clone. project: CrTools
 CrTools: C:\mssql\tools\CrTools\iafw-cr-tools

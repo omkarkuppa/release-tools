@@ -244,6 +244,9 @@ def GetLastOriginalCommitIds(RepoPath, NumOfCommits=100):
             OrignalCommit = line.strip()
             break
 
+    if OrignalCommit is None:
+        Commit = None
+
     return Commit, OrignalCommit
 
 def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCommitId, IniFile):

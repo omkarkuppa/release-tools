@@ -17,6 +17,7 @@ import sys
 import os
 import shutil
 import argparse
+import getpass
 from pathlib import Path
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -121,6 +122,7 @@ def ParseArgs ():
     return Parser.parse_args ()
 
 def main():
+    Password = None
     # Get User Args and configs
     Args = ParseArgs ()
     UserConfig = GetUserConfig()
@@ -128,9 +130,10 @@ def main():
 
     # Setup Workspaces
     Workspaces = SetupGcRelWorkspace(UserConfig, Args.Platform, Args.Label)
-
+    if 'Auth' in PlatConfig['Artifactory'] and PlatConfig['Artifactory']['Auth']:
+        Password = getpass.getpass("Enter Artifactory Password for {}: ".format(UserConfig['UserName']))
     ReleaseFilesKey = 'BinRelFiles'
-    GetArtifactoryFiles(PlatConfig, UserConfig, ReleaseFilesKey, Args.Label, Workspaces.Release, Workspaces.Temp)
+    GetArtifactoryFiles(PlatConfig, UserConfig, ReleaseFilesKey, Args.Label, Workspaces.Release, Workspaces.Temp, Password)
 
     # If FSP are included then include License
     FspPath = os.path.join(Workspaces.Release, 'FSP')
@@ -150,7 +153,7 @@ def main():
     if Args.Fspwrapper != None:
         # Download build files
         BuildFilesKey = 'BuildFiles'
-        GetArtifactoryFiles(PlatConfig, UserConfig, BuildFilesKey, Args.Fspwrapper, Workspaces.Build, Workspaces.Temp)
+        GetArtifactoryFiles(PlatConfig, UserConfig, BuildFilesKey, Args.Fspwrapper, Workspaces.Build, Workspaces.Temp, Password)
         FspPath = None
         # copy fsp bins from current label
         for Binaries in PlatConfig['Artifactory']['BinRelFiles']:

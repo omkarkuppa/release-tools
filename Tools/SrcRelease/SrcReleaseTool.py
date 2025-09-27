@@ -19,6 +19,7 @@ import shutil
 import stat
 import time
 import re
+import getpass
 from subprocess import call
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -217,7 +218,19 @@ def ArtifactoryStep(StepInfo):
         Status: True if completed step otherwise False
     '''
     FilesKey = 'SrcRelFiles'
-    Artifactory.GetArtifactoryFiles(StepInfo.PlatConfig, StepInfo.UserConfig, FilesKey, StepInfo.Args.Label, StepInfo.Workspaces.Root, StepInfo.Workspaces.Temp)
+    Password = None
+    if 'Auth' in StepInfo.PlatConfig['Artifactory'] and StepInfo.PlatConfig['Artifactory']['Auth']:
+        Password = getpass.getpass("Enter Artifactory Password for {}: ".format(StepInfo.UserConfig['UserName']))
+
+    Artifactory.GetArtifactoryFiles(
+                            StepInfo.PlatConfig, 
+                            StepInfo.UserConfig, 
+                            FilesKey, 
+                            StepInfo.Args.Label, 
+                            StepInfo.Workspaces.Root,
+                            StepInfo.Workspaces.Temp,
+                            Password)
+
     
     return True
 
@@ -466,7 +479,7 @@ def DraftReleasePlanEmail(StepInfo):
                                 RespondByWW = 'None',
                                 ReleaseNotesLogUrl = ReleaseNotesLogUrl,
                                 CodeLink = CodeLink,
-                                SenderName = StepInfo.UserConfig['UserName'])
+                                SenderName = StepInfo.UserConfig['EmailName'])
 
     SubjectTitle = 'Release Plan: {} {}'.format(StepInfo.PlatConfig['FullName'], StepInfo.Args.Label)
     OutputPath = os.path.join(StepInfo.Workspaces.Root, 'ReleasePlan{}_{}.eml'.format(StepInfo.Args.Platform, StepInfo.Args.Label))

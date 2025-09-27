@@ -23,19 +23,21 @@ def GetLabelFormats(Label):
     LabelUnderscore = Label.replace('.','_')
     return LabelPeriod, LabelUnderscore
 
-def DownloadAndSaveFile(SaveFile, ArtFileUrl, Workspace):
+def DownloadAndSaveFile(SaveFile, ArtFileUrl, Workspace, UserName=None, Password=None):
     '''
     Download and save a file from Artifactory to the specified workspace.
     Args:
         SaveFile[in]: Relative path to save the file in the workspace 
         ArtFileUrl[in]: URL of the file to download
         Workspace[in]: Path to the workspace where the file will be saved
+        UserName[in]: Optional username for authentication
+        Password[in]: Optional password for authentication
     '''
     SaveFilePath = os.path.join(Workspace, SaveFile)
     os.makedirs(os.path.dirname(SaveFilePath), exist_ok=True)
-    DownloadFile(ArtFileUrl, SaveFilePath)
+    DownloadFile(ArtFileUrl, SaveFilePath, UserName, Password)
 
-def DownloadAndExtractFiles(ArtFile, ArtFileUrl, Path7Zip, Workspace, TempWorkspace, Label):
+def DownloadAndExtractFiles(ArtFile, ArtFileUrl, Path7Zip, Workspace, TempWorkspace, Label, UserName=None, Password=None):
     '''
     Downloads and extracts files from Artifactory to the specified workspace.
     Args:
@@ -45,6 +47,8 @@ def DownloadAndExtractFiles(ArtFile, ArtFileUrl, Path7Zip, Workspace, TempWorksp
         Workspace[in]: Path to the workspace where the files will be saved
         TempWorkspace[in]: Temporary workspace to extract the zip file before copying
         Label[in]: Label to get files from 
+        UserName[in]: Optional username for authentication
+        Password[in]: Optional password for authentication
     '''
     LabelPeriod, LabelUnderscore = GetLabelFormats(Label)
 
@@ -52,7 +56,7 @@ def DownloadAndExtractFiles(ArtFile, ArtFileUrl, Path7Zip, Workspace, TempWorksp
     TempFilePath = os.path.join(TempWorkspace, TempFileName)
 
     # Download and extract Zip
-    DownloadFile(ArtFileUrl, TempFilePath)
+    DownloadFile(ArtFileUrl, TempFilePath, UserName, Password)
 
     ZipWorkspace = os.path.join(TempWorkspace, Path(TempFilePath).stem)
     Extract7z(Path7Zip, TempFilePath, ZipWorkspace)
@@ -69,7 +73,7 @@ def DownloadAndExtractFiles(ArtFile, ArtFileUrl, Path7Zip, Workspace, TempWorksp
         os.makedirs(os.path.dirname(SaveFilePath), exist_ok=True)
         shutil.copy(ZipFilePath, SaveFilePath)
 
-def DownloadAndExtractPath(ExtractPath, ArtFileUrl, Path7Zip, Workspace, TempWorkspace):
+def DownloadAndExtractPath(ExtractPath, ArtFileUrl, Path7Zip, Workspace, TempWorkspace, UserName=None, Password=None):
     '''
     Downloads and extracts a directory from Artifactory to the specified workspace.
     Args:
@@ -78,18 +82,20 @@ def DownloadAndExtractPath(ExtractPath, ArtFileUrl, Path7Zip, Workspace, TempWor
         Path7Zip[in]: Path to 7Zip executable
         Workspace[in]: Path to the workspace where the directory will be extracted
         TempWorkspace[in]: Temporary workspace to extract the zip file before copying
+        UserName[in]: Optional username for authentication
+        Password[in]: Optional password for authentication
     '''
     TempFileName = os.path.basename(ArtFileUrl)
     TempFilePath = os.path.join(TempWorkspace, TempFileName)
 
     # Download and extract Zip
-    DownloadFile(ArtFileUrl, TempFilePath)
+    DownloadFile(ArtFileUrl, TempFilePath, UserName, Password)
 
     UnzipPath = os.path.join(Workspace, ExtractPath)
     Extract7z(Path7Zip, TempFilePath, UnzipPath)
 
 
-def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, TempWorkspace):
+def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, TempWorkspace, Password=None):
     '''
     Get Artifactory files to workspace
 
@@ -101,15 +107,27 @@ def GetArtifactoryFiles(PlatConfig, UserConfig, FilesKey, Label, Workspace, Temp
         Workspace[in]: Workspace to save files to
         TempWorkspace[in]: Tempory Workspace to extract zip to save files
     '''
-    LabelUrl = FindUrlBaseOffStr(PlatConfig['Artifactory']['Path'], Label)
-    
+    if 'Auth' in PlatConfig['Artifactory'] and PlatConfig['Artifactory']['Auth']:
+        if Password is None:
+            raise ValueError("Password must be provided if Artifactory authentication is enabled.")
+        elif 'UserName' not in UserConfig:
+            raise ValueError("UserConfig must contain 'UserName' if Artifactory authentication is enabled.")
+        elif UserConfig['UserName'] is None or UserConfig['UserName'] == '':
+            raise ValueError("UserConfig 'UserName' cannot be empty if Artifactory authentication is enabled.")
+        UserName = UserConfig['UserName']
+    else:
+        UserName = None
+        Password = None
+
+    LabelUrl = FindUrlBaseOffStr(PlatConfig['Artifactory']['Path'], Label, UserName, Password)
+
     for ArtFile in PlatConfig['Artifactory'][FilesKey]:
-        ArtFileDirUrl = FindUrlBaseOffStr(LabelUrl, ArtFile['FileDir'])
-        ArtFileUrl = FindUrlBaseOffStr(ArtFileDirUrl, ArtFile['FileName'])
-        
+        ArtFileDirUrl = FindUrlBaseOffStr(LabelUrl, ArtFile['FileDir'], UserName, Password)
+        ArtFileUrl = FindUrlBaseOffStr(ArtFileDirUrl, ArtFile['FileName'], UserName, Password)
+
         if 'SaveFile' in ArtFile:
-            DownloadAndSaveFile(ArtFile['SaveFile'], ArtFileUrl, Workspace)
+            DownloadAndSaveFile(ArtFile['SaveFile'], ArtFileUrl, Workspace, UserName, Password)
         if 'ExtractFiles' in ArtFile:
-            DownloadAndExtractFiles(ArtFile, ArtFileUrl, UserConfig['7Zip'], Workspace, TempWorkspace, Label)
+            DownloadAndExtractFiles(ArtFile, ArtFileUrl, UserConfig['7Zip'], Workspace, TempWorkspace, Label, UserName, Password)
         if 'ExtractPath' in ArtFile:
-            DownloadAndExtractPath(ArtFile['ExtractPath'], ArtFileUrl, UserConfig['7Zip'], Workspace, TempWorkspace)
+            DownloadAndExtractPath(ArtFile['ExtractPath'], ArtFileUrl, UserConfig['7Zip'], Workspace, TempWorkspace, UserName, Password)

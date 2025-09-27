@@ -43,6 +43,7 @@ class TestGitHelper(unittest.TestCase):
         commit, orig_commit = GitHelper.GetLastOriginalCommitIds('/repo')
         self.assertEqual(commit, 'abcdef1234567890')
         self.assertEqual(orig_commit, '1234567890abcdef')
+
     @patch('Tools.Common.GitHelper.git.Repo')
     def test_GetLastOriginalCommitIdsMultCommits(self, MockRepo):
         mock_repo = MagicMock()
@@ -59,6 +60,7 @@ class TestGitHelper(unittest.TestCase):
         commit, orig_commit = GitHelper.GetLastOriginalCommitIds('/repo')
         self.assertEqual(commit, 'abcdef1234567890')
         self.assertEqual(orig_commit, '1234567890abcdef')
+        
     @patch('Tools.Common.GitHelper.git.Repo')
     def test_GetLastOriginalCommitIdsNoOriginalCommit(self, MockRepo):
         mock_repo = MagicMock()
