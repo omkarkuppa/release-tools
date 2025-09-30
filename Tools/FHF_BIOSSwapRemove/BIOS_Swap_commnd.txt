@@ -1,0 +1,5 @@
+Open the cmd prompt. 
+Use command below:
+py BiosSwap_removeBios.py <IFWI name> NA ME16_OEM.bin -r
+
+e.g. : py BiosSwap_removeBios.py FHFDCRB.86B.WR.64.2023.40.2.03.1932_0053.D07_P20571_SPR_SPR_R_E5_S3_ADL_B1_ME16.bin  NA ME16_OEM.bin -r
