@@ -39,7 +39,8 @@ ip_sections = [['SA','bios.sa'], \
                ['PCI/PCIE',['bios.iio','bios.uncore']], \
                ['TCSS',['bios.ipsd_tcss', 'bios.tcss']], \
                ['SECURITY', 'bios.security'], \
-               ['FSP', 'bios.fsp']]
+               ['FSP', 'bios.fsp'], \
+               ['IFWI', 'fw.ifwi.unknown']]
 
 # Project constants
 PROJECT_NAME = ['ReleaseNotes_generator.py']
