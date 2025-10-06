@@ -413,6 +413,20 @@ def PostExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
 
     return RetCode
 
+def StallWaStep(StepInfo):
+    '''
+    Stall WA Step need after the repos are cloned before git export
+    Args:
+        StepInfo[in]: Step Information
+
+    Return:
+        RetCode: Return code from Stall WA
+    '''
+    print("WA Stalling for 30 seconds...")
+    time.sleep(30)
+
+    return True
+
 def GitExportSubTask(StepInfo, Repo, FailedPervious):
     '''
     Git Export Sub Task
@@ -657,6 +671,7 @@ StagesOfReleasePlan = {
         'Artifactory': {'Task': ArtifactoryStep, 'SubTask': None},
         'GitInternalRepo': {'Task': GitInternalRepoStep, 'SubTask': None},
         'GitExternalRepo': {'Task': GeneralStep, 'SubTask': GitExternalSubTask},
+        'StallWA': {'Task': StallWaStep, 'SubTask': None},
         'PreExportGetCommitId': {'Task': GeneralStep, 'SubTask': PreExportGetCommitIdSubtask},
         'GitExport': {'Task': GeneralStep, 'SubTask': GitExportSubTask},
         'PostExportGetCommitId': {'Task': GeneralStep, 'SubTask': PostExportGetCommitIdSubtask},

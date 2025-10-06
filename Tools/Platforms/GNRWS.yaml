@@ -36,7 +36,7 @@ Artifactory:
           SaveFile: BIOS\Release\BIOS_GNRWS_External_Dispatch_RELEASE.rom
   SrcRelFiles:
     # Pin File: must be save as PinFile.xml
-    - FileName: Gnrws_External_IP_Clean_Souce_PO.7z 
+    - FileName: GnrwsRp_main_gen3_GnrwsRp_External_IP_Clean_Source_GCC
       FileDir: GnrwsRp_External_IP_Clean_Source_GCC
       ExtractFiles:
         - ZipFile: PinFile.xml
