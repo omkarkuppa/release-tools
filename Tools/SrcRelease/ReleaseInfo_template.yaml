@@ -8,6 +8,8 @@ Setup:
   GitExternalRepo:
     Status: null
     Repo: []
+  StallWA:
+    Status: null
   PreExportGetCommitId:
     Status: null
     Repo: []
