@@ -3,6 +3,7 @@ import os
 import git
 from rich import console, progress
 from subprocess import call
+import logging
 
 class GitRemoteProgress(git.RemoteProgress):
     '''
@@ -88,7 +89,7 @@ def GitClone(Repo, Workspace):
     Return:
         RetCode[in]: Return code from git
     '''
-    print('Start Cloning {}'.format(Repo))
+    logging.info('Start Cloning {}'.format(Repo))
     RetCode = 0
     try:
         git.Repo.clone_from(Repo, Workspace, progress=GitRemoteProgress())
@@ -122,7 +123,7 @@ def GitPush(RepoPath, RemoteName='origin', BranchName=None , Force=False, Tags=F
         if Tags:
             remote.push(refspec=f'{BranchName}:{BranchName}', force=Force, tags=True)
     except Exception as e:
-        print(f"Error pushing to remote: {e}")
+        logging.error(f"Error pushing to remote: {e}")
         RetCode = -1
 
     return RetCode
@@ -150,7 +151,7 @@ def GitPull(RepoPath, RemoteName='origin', BranchName=None):
         
         remote.pull(BranchName)
     except Exception as e:
-        print(f"Error pulling from remote: {e}")
+        logging.error(f"Error pulling from remote: {e}")
         RetCode = -1
 
     return RetCode
@@ -172,7 +173,7 @@ def GitAdd(RepoPath, FilePattern='.'):
         repo = git.Repo(RepoPath)
         repo.index.add(FilePattern)
     except Exception as e:
-        print(f"Error adding files: {e}")
+        logging.error(f"Error adding files: {e}")
         RetCode = -1
     return RetCode
 
@@ -193,7 +194,7 @@ def GitCommit(RepoPath, message):
         repo = git.Repo(RepoPath)
         repo.index.commit(message)
     except Exception as e:
-        print(f"Error committing changes: {e}")
+        logging.error(f"Error committing changes: {e}")
         RetCode = -1
     return RetCode
 
@@ -209,7 +210,7 @@ def EdkRepoClone(ProjectName, Workspace):
         RetCode: Return code from EdkRepo Tool
     '''
     Command = 'EdkRepo clone {} {}'.format(Workspace, ProjectName)
-    print('Run Command: {}'.format(Command))
+    logging.info('Run Command: {}'.format(Command))
     RetCode = call(Command)
 
     return RetCode
@@ -236,8 +237,8 @@ def GetLastOriginalCommitIds(RepoPath, NumOfCommits=100):
     for line in LastCommitMsg.splitlines():
         if line.startswith('commit'):
             Commit = line.split(' ')[1]
-            print(line)
-            print(Commit)
+            logging.info(line)
+            logging.info(Commit)
 
         if 'Original commit hash:' in line:
             line = line.replace('Original commit hash:','')
@@ -268,7 +269,7 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
     TargetRepo = os.path.join(TargetWorkspace, RepoName)
     
     if BaseCommitId == TargetCommitId:
-        print("No changes to export.")
+        logging.info("No changes to export.")
         return
     
     
@@ -283,9 +284,9 @@ def GitExport(SourceWorkspace, TargetWorkspace, RepoName, BaseCommitId, TargetCo
     Command += ' -B {}'.format(BaseCommitId)
     Command += ' -E {}'.format(TargetCommitId)
 
-    print('current CWD: ' + os.getcwd())
+    logging.info('current CWD: ' + os.getcwd())
 
-    print('Run Command: {}'.format(Command))
+    logging.info('Run Command: {}'.format(Command))
     RetCode = call (Command)
 
     return RetCode
@@ -336,5 +337,5 @@ def GetOriginUrl(RepoPath):
         origin_url = repo.remotes.origin.url
         return origin_url
     except Exception as e:
-        print(f"Error getting origin URL: {e}")
+        logging.error(f"Error getting origin URL: {e}")
         return None

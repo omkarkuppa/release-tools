@@ -20,6 +20,8 @@ import stat
 import time
 import re
 import getpass
+import logging
+from datetime import datetime
 from subprocess import call
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -29,7 +31,11 @@ import Common.Artifactory as Artifactory
 import Common.GitHelper as Git
 import Common.PinFile as PinHelper
 import Common.Email as Email
+import Common.Logger as LoggerHelper
 
+# Create Logger
+Logger = logging.getLogger(__name__)
+    
 
 
 class StepInformation():
@@ -83,7 +89,7 @@ def SetupSrcRelWorkspace(UserConfig, Platform, Label):
 
     # CE Tool Directory
     Workspaces.Tools = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
-    print('Tool Directory: ' + Workspaces.Tools)
+    Logger.info(f'Tool Directory: {Workspaces.Tools}')
 
     return Workspaces
 
@@ -124,7 +130,7 @@ def FetchCommitLog(ToolDirPath, BeginCommit, EndCommit, OutputFilePath):
     Command += ' {}..{}'.format(BeginCommit, EndCommit)
     Command += ' > {}'.format(OutputFilePath)
 
-    print(Command)
+    Logger.info(f'Executing fetch log command:\n {Command}')
     RetCode = call(Command)
 
     return RetCode
@@ -149,7 +155,7 @@ def BackStopLog(ToolDirPath, LogFile, ProjectName, OutputFile = None):
     if OutputFile != None:
         Command += ' -o {}'.format(OutputFile)
 
-    print(Command)
+    Logger.info(f'Executing BackStop command:\n {Command}')
     RetCode = call(Command)
 
     return RetCode
@@ -291,10 +297,11 @@ def FetchLogStep(StepInfo):
 
         RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
         os.chdir(RepoPath)
-        print('Changed to directory: ', os.getcwd())
+        Logger.debug(f'Changed to directory: {os.getcwd()}')
 
         # ? Update to use repo name if we ever need to do checks for multiple repos?
         FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
+        Logger.info(f'Fetching commit log for repo: {Repo["Name"]}')
         FetchCommitLog(StepInfo.Workspaces.Tools, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'], FetchLog)
 
     return True
@@ -340,14 +347,15 @@ def RewordStep(StepInfo):
 
         RepoPath = os.path.join(StepInfo.Workspaces.ExternSource, Repo['Name'])
         os.chdir(RepoPath)
-        print('Changed to directory: ', os.getcwd())
+        Logger.debug(f'Changed to directory: {os.getcwd()}')
 
         # ? Update to use repo name if we ever need to do checks for multiple repos?
         FetchLog = os.path.join(StepInfo.Workspaces.Root, 'Staging.log')
 
+        Logger.info(f'Running Reword Tool for repo: {Repo["Name"]}')
         RetCode = RewordTool(StepInfo.Workspaces.Tools, FetchLog, RepoInfo['External']['BaseCommit'], RepoInfo['External']['TargetCommit'])
         if RetCode != 0:
-            print('Reword Tool failed with return code: {}'.format(RetCode))
+            Logger.error(f'Reword Tool failed with return code: {RetCode}')
             return False
     return True
 
@@ -369,7 +377,7 @@ def PreExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
     InternRepoExists = os.path.exists(InternRepoPath)
 
     if not ExternRepoExists or not InternRepoExists:
-        print('Error: Repo does not exist: {}'.format(Repo['Name']))
+        Logger.error(f'Repo does not exist: {Repo["Name"]} (External: {ExternRepoExists}, Internal: {InternRepoExists})')
         StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] = False
         RetCode = 1
         return RetCode
@@ -398,7 +406,7 @@ def PostExportGetCommitIdSubtask(StepInfo, Repo, FailedPervious):
     ExternRepoExists = os.path.exists(ExternRepoPath)
 
     if not ExternRepoExists:
-        print('Error: Repo does not exist: {}'.format(Repo['Name']))
+        Logger.error(f'External repo does not exist: {Repo["Name"]} at path: {ExternRepoPath}')
         StepInfo.RelInfo[StepInfo.Stage][StepInfo.StepName]['Repo'][Repo['Name']] = False
         RetCode = 1
         return RetCode
@@ -737,6 +745,18 @@ def main():
 
     # Setup Workspaces
     Workspaces = SetupSrcRelWorkspace(UserConfig, Args.Platform, Args.Label)
+    
+    # Setup logging with workspace path
+    LogLevel = logging.INFO
+    if Args.verbose:
+        LogLevel = logging.DEBUG
+    LoggerHelper.SetupLogging(Workspaces.Root, LogLevel)
+    
+    Logger.info(f"Starting Source Release Tool for Platform: {Args.Platform}, Label: {Args.Label}")
+    Logger.info(f"Command line arguments: {sys.argv}")
+    Logger.info(f"Workspace root: {Workspaces.Root}")
+    Logger.debug(f"User config: {UserConfig}")
+    Logger.debug(f"Platform config keys: {list(PlatConfig.keys()) if PlatConfig else 'None'}")
 
     RelInfo = GetReleaseInfo(Workspaces)
     StepInfo = StepInformation(PlatConfig, UserConfig, Workspaces, Args, RelInfo)
@@ -745,23 +765,25 @@ def main():
     # Set Work Week if not set
     if StepInfo.RelInfo['WorkWeek'] is None:
         if Args.workweek is None:
-            print('Error: Work week must be specified for Setup stage')
+            Logger.error('Work week must be specified for Setup stage')
             sys.exit(1)
         elif not ValidateWorkweekFormat(Args.workweek):
-            print('Error: Work week must be in format ww##_YYYY')
+            Logger.error('Work week must be in format ww##_YYYY')
             sys.exit(1)
         else:
+            Logger.info(f'Setting work week to: {Args.workweek}')
             StepInfo.RelInfo['WorkWeek'] = Args.workweek
             UpdateReleaseInfo(Workspaces.Root, RelInfo)
 
     StepInfo.Stage = Args.stage
+    Logger.info(f'Starting stage: {Args.stage}')
     StageSteps = StagesOfReleasePlan[StepInfo.Stage]
     for StepName, Task in StageSteps.items():
         StepInfo.StepName = StepName
         if StepInfo.RelInfo[StepInfo.Stage][StepName]['Status'] == True:
-            print('Skipping Step: ' + StepName)
+            Logger.info(f'Skipping Step: {StepName} (previously completed Successfully)')
         else:
-            print('Running Step: ' + StepName)
+            Logger.info(f'Running Step: {StepName}')
 
             #Start Task, Pass  in sub task if exists
             if Task['SubTask'] is None:
@@ -774,10 +796,10 @@ def main():
 
             if Status != True:
                 # stop if a step fails
-                print('Failed on Step: ' + StepName)
+                Logger.error(f'Failed on Step: {StepName}')
                 break
             else:
-                print('Finished Step: ' + StepName)
+                Logger.info(f'Finished Step: {StepName}')
     
 
 if __name__ == "__main__":

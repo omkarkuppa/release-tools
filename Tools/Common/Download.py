@@ -1,6 +1,7 @@
 import os
 from functools import partial
 import re
+import logging
 
 import requests
 from requests.auth import HTTPBasicAuth
@@ -14,6 +15,8 @@ from rich.progress import (
     TimeRemainingColumn,
     TransferSpeedColumn,
 )
+
+Logger = logging.getLogger(__name__)
 
 def DownloadFile(Url, DestFilePath, Username=None, Password=None):
     '''
@@ -34,7 +37,7 @@ def DownloadFile(Url, DestFilePath, Username=None, Password=None):
         TimeRemainingColumn(),
     )
 
-    print('Start Downloading File. From: {}'.format(Url))
+    Logger.info(f'Start Downloading File. From: {Url}')
 
     auth = HTTPBasicAuth(Username, Password) if Username and Password else None
 
@@ -54,7 +57,7 @@ def DownloadFile(Url, DestFilePath, Username=None, Password=None):
                         dest_file.write(chunk)
                         ProgessInfo.update(TaskId, advance=len(chunk))
 
-    print('Finished Download. File Location: {}'.format(DestFilePath))
+    Logger.info(f'Finished Download. File Location: {DestFilePath}')
 
 def FindUrlBaseOffStr(BaseUrl, Str, Username=None, Password=None):
     '''
@@ -74,9 +77,10 @@ def FindUrlBaseOffStr(BaseUrl, Str, Username=None, Password=None):
 
     if Str is None:
         return BaseUrl
-    print('*******************')
-    print('Searching for: {}'.format(BaseUrl))
-    print('*******************')
+    Logger.info('*******************')
+    Logger.info(f'Searching for: {Str}')
+    Logger.info(f'In URL: {BaseUrl}')
+    Logger.info('*******************')
 
     auth = HTTPBasicAuth(Username, Password) if Username and Password else None
 
@@ -88,16 +92,16 @@ def FindUrlBaseOffStr(BaseUrl, Str, Username=None, Password=None):
     FindRe = re.compile('.*{}.*'.format(Str))
     FoundLinks = soup.find_all('a', string=FindRe)
     
-    print(Str)
     if len(FoundLinks) == 1:
         FoundLink = os.path.join(BaseUrl, FoundLinks[0]['href'])
-        print(FoundLink)
+        Logger.info(FoundLink)
     elif len(FoundLinks) == 0:
-        raise Exception('No links were found matching the search criteria: {}'.format(Str))        
+        Logger.error(f'No links were found matching the search criteria: {Str}')
+        raise Exception(f'No links were found matching the search criteria: {Str}')        
     else:
-        print('Multiple links found')
+        Logger.error(f'Multiple links were found matching the search criteria: {Str}')
         for Link in FoundLinks:
-            print(Link)
-        raise Exception('Multiple links were found matching the search criteria: {}'.format(Str))
+            Logger.error(Link)
+        raise Exception(f'Multiple links were found matching the search criteria: {Str}')
     
     return FoundLink

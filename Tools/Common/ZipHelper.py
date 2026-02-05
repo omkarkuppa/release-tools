@@ -1,3 +1,4 @@
+import logging
 from subprocess import call
 
 
@@ -16,7 +17,7 @@ def Compress7z(ToolPath, SourcePath, ZipFilePath):
     Command += ' a "{}"'.format(ZipFilePath)
     Command += ' "{}"'.format(SourcePath)
 
-    print('Run command: {}'.format(Command))
+    logging.info('Run command: {}'.format(Command))
     RetCode = call(Command)
 
     return RetCode
@@ -37,7 +38,7 @@ def Extract7z(ToolPath, ZipFilePath, DestPath):
     Command += ' -aoa'
     Command += ' -o"{}" '.format(DestPath)
 
-    print('Run command: {}'.format(Command))
+    logging.info('Run command: {}'.format(Command))
     RetCode = call(Command)
 
     return RetCode

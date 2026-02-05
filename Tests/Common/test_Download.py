@@ -94,7 +94,8 @@ class TestDownload(unittest.TestCase):
 
     @patch('Tools.Common.Download.requests.get')
     @patch('Tools.Common.Download.BeautifulSoup')
-    def test_FindUrlBaseOffStr_multiple_links_raises_exception(self, MockBeautifulSoup, MockRequestsGet):
+    @patch('Tools.Common.Download.Logger')
+    def test_FindUrlBaseOffStr_multiple_links_raises_exception(self, MockLogger, MockBeautifulSoup, MockRequestsGet):
         # Mock the HTTP response
         MockResponse = MagicMock()
         MockResponse.text = "<html></html>"
@@ -113,17 +114,16 @@ class TestDownload(unittest.TestCase):
         BaseUrl = "http://example.com"
         Str = "file"
         
-        with patch('builtins.print') as mock_print:
-            with self.assertRaises(Exception) as context:
-                FindUrlBaseOffStr(BaseUrl, Str)
-            
-            # Should print 'Multiple links found' and both links
-            mock_print.assert_any_call('Multiple links found')
-            mock_print.assert_any_call(MockLink1)
-            mock_print.assert_any_call(MockLink2)
-            
-            # Should raise exception since multiple links found
-            self.assertIn('Multiple links were found matching the search criteria', str(context.exception))
+        with self.assertRaises(Exception) as context:
+            FindUrlBaseOffStr(BaseUrl, Str)
+        
+        # Should print 'Multiple links found' and both links
+        MockLogger.error.assert_any_call("Multiple links were found matching the search criteria: file")
+        MockLogger.error.assert_any_call(MockLink1)
+        MockLogger.error.assert_any_call(MockLink2)
+        
+        # Should raise exception since multiple links found
+        self.assertIn('Multiple links were found matching the search criteria', str(context.exception))
             
     def test_FindUrlBaseOffStr_none_string_returns_baseurl(self):
         BaseUrl = "http://example.com"

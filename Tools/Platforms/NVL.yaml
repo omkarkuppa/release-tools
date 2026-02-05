@@ -7,7 +7,7 @@ Build:
   FspWCommand: prep.bat fspw && bld.bat
   Directory: Intel\NovaLakeBoardPkg
 Artifactory:
-  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/NovaLakeJenkins/novalake_program_platform/
+  Path: https://ubit-artifactory-or.intel.com/artifactory/client-bios-or-local/Daily/NovaLake/novalake_program_platform/
   Auth: true
   BinRelFiles:
     # FSP Debug Binaries
@@ -23,7 +23,7 @@ Artifactory:
       FileDir: External_FSP_Binary_X64_VS_Release
       SaveFile: FSP\Unsigned\PantherLakeFspBinPkgVsRelWithSymbol.7z
     # BIOS Debug Rom
-    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS_65_BuildPkg.7z 
+    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS_ 
       FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Debug_NVLS
       ExtractFiles:
         - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_PreProd.rom
@@ -31,7 +31,7 @@ Artifactory:
         - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_Prod.rom
           SaveFile: BIOS\Debug\BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_DEBUG_Prod.rom
     # BIOS Release Rom
-    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS_43_BuildPkg.7z
+    - FileName: NovaLakeJenkins_novalake_program_platform_External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS_
       FileDir: External_FSP_Wrapper_X64_CLANGPDB_Linux_Release_NVLS
       ExtractFiles:
         - ZipFile: BIOS_NVL_S_External_{LabelPeriod}_Dispatch_CLANG_RELEASE_PreProd.rom

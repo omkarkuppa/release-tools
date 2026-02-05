@@ -18,6 +18,7 @@ import os
 import shutil
 import argparse
 import getpass
+import logging
 from pathlib import Path
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -25,6 +26,10 @@ from Common.UserConfig import *
 from Common.PlatformConfig import *
 from Common.Artifactory import *
 from Common.ZipHelper import *
+import Common.Logger as LoggerHelper
+
+# Create Logger
+Logger = logging.getLogger(__name__)
 
 class StructWorkspaces():
     Root = None         # Main Workspace for this release
@@ -82,7 +87,6 @@ def CopyBIOSLicense(BiosWorkspace):
     Args:
         BiosWorkspace[in]: BIOs folder to copy Lincense to 
     '''
-
     LicenseName = 'LICENSE'
     LicenseBios = 'BIOS'
     LicenseSrcPath = os.path.join(os.path.dirname(__file__), LicenseName, LicenseBios)
@@ -100,8 +104,6 @@ def BuildFspWBios(PlatConfig, BuildWorkspace):
     Return:
         RetCode: Return code
     '''
-    
-    
     BuildDir = os.path.join(BuildWorkspace, PlatConfig['Build']['Directory'])
     os.chdir(BuildDir)
     Command = PlatConfig['Build']['FspWCommand']
@@ -118,6 +120,7 @@ def ParseArgs ():
     Parser.add_argument('Platform', help='Platform that being release')
     Parser.add_argument('Label', help='Label of release')
     Parser.add_argument ("-fspw", "--Fspwrapper", help="Provide label to use as base for fspwrapper build that uses this label release", default=None)
+    Parser.add_argument('-v', '--verbose', action='store_true', help='Verbose output')
 
     return Parser.parse_args ()
 
@@ -130,6 +133,14 @@ def main():
 
     # Setup Workspaces
     Workspaces = SetupGcRelWorkspace(UserConfig, Args.Platform, Args.Label)
+    
+    # Setup logging with workspace path
+    LogLevel = logging.INFO
+    if Args.verbose:
+        LogLevel = logging.DEBUG
+    LoggerHelper.SetupLogging(Workspaces.Root, LogLevel)
+    Logger.info(f"Starting Binary Release Tool for Platform: {Args.Platform}, Label: {Args.Label}")
+    Logger.info(f"Command line arguments: {sys.argv}")
     if 'Auth' in PlatConfig['Artifactory'] and PlatConfig['Artifactory']['Auth']:
         Password = getpass.getpass("Enter Artifactory Password for {}: ".format(UserConfig['UserName']))
     ReleaseFilesKey = 'BinRelFiles'
