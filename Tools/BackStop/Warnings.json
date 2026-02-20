@@ -111,16 +111,14 @@
         {
             "Type":"Code Name",
             "List": [
-                {"Keyword":"WCL", "SearchFilePath": false},
-                {"Keyword":"WildCat", "SearchFilePath": false},
                 {"Keyword":"RZL", "SearchFilePath": false},
                 {"Keyword":"Razer", "SearchFilePath": false},
-                {"Keyword":"NVL", "SearchFilePath": false},
-                {"Keyword":"Nova", "SearchFilePath": false},
-                {"Keyword":"PTL", "SearchFilePath": false},
-                {"Keyword":"Panther", "SearchFilePath": false},
                 {"Keyword":"TTL", "SearchFilePath": false},
-                {"Keyword":"Titan", "SearchFilePath": false}
+                {"Keyword":"Titan", "SearchFilePath": false},
+                {"Keyword":"SPL", "SearchFilePath": false},
+                {"Keyword":"Serpent", "SearchFilePath": false},
+                {"Keyword":"HML", "SearchFilePath": false},
+                {"Keyword":"Hammer", "SearchFilePath": false}
             ]
         }
    ]
